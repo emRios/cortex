@@ -1,0 +1,348 @@
+text,intent
+ya quedó pagado hoy,ya_pague
+ya hice el depósito,ya_pague
+ya mandé la transferencia,ya_pague
+ya lo cancelé hoy,ya_pague
+ya se pagó eso,ya_pague
+eso ya lo cubrí,ya_pague
+ya quedó saldado,ya_pague
+ya hice el abono hoy,ya_pague
+ya transferí ese pago,ya_pague
+ese saldo ya lo pagué,ya_pague
+ya deposité el dinero,ya_pague
+hoy mismo ya pagué,ya_pague
+ya quedó cancelada la cuenta,ya_pague
+ya pasé haciendo el pago,ya_pague
+ya lo dejé pagado,ya_pague
+ya pagué ayer,ya_pague
+hice el pago el lunes,ya_pague
+deposité esta mañana,ya_pague
+ya realicé el pago,ya_pague
+pagué por transferencia,ya_pague
+hice el abono,ya_pague
+ya cancelé la deuda,ya_pague
+pagué todo ayer,ya_pague
+deposité en la cuenta,ya_pague
+ya está pagado,ya_pague
+hice el pago completo,ya_pague
+transferí el monto,ya_pague
+ya abonamos,ya_pague
+pagamos el viernes,ya_pague
+ya se pagó,ya_pague
+deposité en sucursal,ya_pague
+hice el pago en línea,ya_pague
+ya está cubierto,ya_pague
+pagué por banca móvil,ya_pague
+transferí desde otra cuenta,ya_pague
+ya liquidé,ya_pague
+hice el depósito ayer,ya_pague
+pagué el saldo,ya_pague
+ya está cancelado,ya_pague
+abonamos esta semana,ya_pague
+yo ya deposité,ya_pague
+ya le pagamos,ya_pague
+hice el pago completo ayer,ya_pague
+ya transferí todo,ya_pague
+pagué el monto completo,ya_pague
+lo pago mañana,promesa_pago
+el viernes le deposito,promesa_pago
+pago el lunes,promesa_pago
+esta semana le pago,promesa_pago
+le pago la próxima semana,promesa_pago
+el día de pago deposito,promesa_pago
+en dos días le pago,promesa_pago
+mañana sin falta,promesa_pago
+el quince le abono,promesa_pago
+cuando me paguen deposito,promesa_pago
+este fin de semana pago,promesa_pago
+el otro lunes,promesa_pago
+mañana paso a sucursal,promesa_pago
+en estos días pago,promesa_pago
+voy a pagar pronto,promesa_pago
+le pago el treinta,promesa_pago
+esta quincena deposito,promesa_pago
+el próximo mes pago,promesa_pago
+cuando reciba mi sueldo,promesa_pago
+en unos días le abono,promesa_pago
+pago la próxima,promesa_pago
+el viernes que viene,promesa_pago
+dentro de una semana,promesa_pago
+mañana en la tarde,promesa_pago
+cuando tenga pago,promesa_pago
+ahorita le deposito,promesa_pago
+al ratito le pago,promesa_pago
+apenas pueda pago,promesa_pago
+hoy en la noche,promesa_pago
+ya merito le pago,promesa_pago
+no puedo pagar,no_puedo_pagar
+no tengo dinero,no_puedo_pagar
+no tengo para pagar,no_puedo_pagar
+estoy sin trabajo,no_puedo_pagar
+no tengo cómo pagar,no_puedo_pagar
+me quedé sin empleo,no_puedo_pagar
+no me alcanza,no_puedo_pagar
+no tengo los fondos,no_puedo_pagar
+está difícil la situación,no_puedo_pagar
+no tengo recursos,no_puedo_pagar
+perdí mi trabajo,no_puedo_pagar
+no puedo ahorita,no_puedo_pagar
+no me es posible,no_puedo_pagar
+estoy quebrado,no_puedo_pagar
+no tengo efectivo,no_puedo_pagar
+no puedo por ahora,no_puedo_pagar
+está complicado,no_puedo_pagar
+no tengo ese dinero,no_puedo_pagar
+imposible pagar,no_puedo_pagar
+no cuento con eso,no_puedo_pagar
+no tengo cómo,no_puedo_pagar
+no me da el dinero,no_puedo_pagar
+estoy apretado,no_puedo_pagar
+no hay manera,no_puedo_pagar
+no dispongo de fondos,no_puedo_pagar
+no tengo en este momento,no_puedo_pagar
+no puedo completar el pago,no_puedo_pagar
+está muy difícil,no_puedo_pagar
+no tengo para el monto completo,no_puedo_pagar
+no puedo pagar todo,no_puedo_pagar
+me pueden hacer un descuento,solicita_descuento
+hay algún descuento,solicita_descuento
+pueden bajar el monto,solicita_descuento
+pueden dar una rebaja,solicita_descuento
+algún convenio,solicita_descuento
+me perdonan algo,solicita_descuento
+pueden negociar,solicita_descuento
+me hacen un arreglo,solicita_descuento
+puedo pagar menos,solicita_descuento
+hay descuento por pago rápido,solicita_descuento
+pueden condonar intereses,solicita_descuento
+alguna quita,solicita_descuento
+pueden hacer una excepción,solicita_descuento
+me ayudan con el monto,solicita_descuento
+puedo pagar la mitad,solicita_descuento
+pueden dar facilidades,solicita_descuento
+me descuentan algo,solicita_descuento
+hay plan de pagos,solicita_descuento
+pueden reducir la deuda,solicita_descuento
+algún arreglo especial,solicita_descuento
+me quitan los intereses,solicita_descuento
+rebajan algo,solicita_descuento
+me hacen un precio,solicita_descuento
+pueden perdonar parte,solicita_descuento
+hay promoción,solicita_descuento
+me dan una rebaja,solicita_descuento
+pueden bajar los intereses,solicita_descuento
+me hacen una consideración,solicita_descuento
+pueden negociar el monto,solicita_descuento
+me ayudan con algo,solicita_descuento
+quiero hablar con supervisor,quiere_hablar_supervisor
+páseme con su jefe,quiere_hablar_supervisor
+comuníqueme con gerente,quiere_hablar_supervisor
+quiero hablar con alguien más,quiere_hablar_supervisor
+páseme con encargado,quiere_hablar_supervisor
+necesito gerente,quiere_hablar_supervisor
+quiero supervisor,quiere_hablar_supervisor
+páseme con otro,quiere_hablar_supervisor
+hable con superior,quiere_hablar_supervisor
+comunique con jefe,quiere_hablar_supervisor
+quiero hablar con otro,quiere_hablar_supervisor
+páseme arriba,quiere_hablar_supervisor
+necesito hablar con gerente,quiere_hablar_supervisor
+quiero otro agente,quiere_hablar_supervisor
+no quiero hablar con usted,quiere_hablar_supervisor
+páseme con manager,quiere_hablar_supervisor
+quiero quejarme,quiere_hablar_supervisor
+quiero jefatura,quiere_hablar_supervisor
+necesito supervisor,quiere_hablar_supervisor
+hablo con responsable,quiere_hablar_supervisor
+comuníqueme con otro,quiere_hablar_supervisor
+quiero hablar con su jefe,quiere_hablar_supervisor
+páseme con encargado de cobranza,quiere_hablar_supervisor
+necesito hablar con alguien más,quiere_hablar_supervisor
+quiero reportar esto,quiere_hablar_supervisor
+hola,saludo
+buenas tardes,saludo
+buenos días,saludo
+buenas,saludo
+aló,saludo
+diga,saludo
+qué tal,saludo
+cómo está,saludo
+sí,saludo
+presente,saludo
+ajá,saludo
+dígame,saludo
+buenas noches,saludo
+hola buenas,saludo
+sí señor,saludo
+hola buenas tardes,saludo
+buenas buenas,saludo
+sí dígame,saludo
+qué dice,saludo
+cómo le va,saludo
+eh,unknown
+este,unknown
+mmm,unknown
+sí pues,unknown
+bueno,unknown
+okay,unknown
+el día,unknown
+entonces,unknown
+o sea,unknown
+verdad,unknown
+pues,unknown
+va,unknown
+está bien,unknown
+ya,unknown
+y,unknown
+pero,unknown
+a ver,unknown
+qué,unknown
+no sé,unknown
+tal vez,unknown
+puede ser,unknown
+quizá,unknown
+ahí,unknown
+de que,unknown
+es que,unknown
+lo que,unknown
+porque,unknown
+para que,unknown
+no no,unknown
+sí sí,unknown
+ya ya,unknown
+bueno bueno,unknown
+eh eh,unknown
+tengo una duda,unknown
+quiero saber,unknown
+me puede decir,unknown
+quisiera,unknown
+necesito,unknown
+me ayuda,unknown
+por favor,unknown
+disculpe,unknown
+oiga,unknown
+explíqueme,unknown
+dígame,unknown
+cuénteme,unknown
+ayúdeme,unknown
+información,unknown
+tarjeta,unknown
+cuenta,unknown
+saldo,unknown
+pago,unknown
+deuda,unknown
+intereses,unknown
+banco,unknown
+sucursal,unknown
+cajero,unknown
+transferencia,unknown
+depósito,unknown
+ah,unknown
+aha,unknown
+sí ajá,unknown
+ok ok,unknown
+bueno pues,unknown
+este pues,unknown
+mmm bueno,unknown
+eh bueno,unknown
+ah ok,unknown
+aha aha,unknown
+eso,unknown
+eso mismo,unknown
+así es,unknown
+exacto,unknown
+claro,unknown
+seguro,unknown
+vaya,unknown
+uy,unknown
+ah sí,unknown
+ah bueno,unknown
+cómo,unknown
+cuándo,unknown
+dónde,unknown
+cuánto,unknown
+quién,unknown
+qué pasó,unknown
+cómo así,unknown
+por qué,unknown
+ah ok bueno,unknown
+mmm no sé,unknown
+este no,unknown
+pues sí,unknown
+no pues,unknown
+ajá pues,unknown
+bueno va,unknown
+ok entiendo,unknown
+ah ya,unknown
+ya veo,unknown
+entiendo,unknown
+comprendo,unknown
+ok gracias,unknown
+gracias,unknown
+muchas gracias,unknown
+bien gracias,unknown
+está bien gracias,unknown
+ok perfecto,unknown
+perfecto,unknown
+excelente,unknown
+muy bien,unknown
+el pago,unknown
+mañana,unknown
+mañana a primera hora pago,promesa_pago
+el viernes le hago el depósito,promesa_pago
+pago el lunes temprano,promesa_pago
+le deposito el próximo martes,promesa_pago
+el día de quincena le pago,promesa_pago
+cuando me paguen yo le deposito,promesa_pago
+apenas cobre hago el pago,promesa_pago
+si me cae el dinero le pago,promesa_pago
+cuando tenga el dinero deposito,promesa_pago
+apenas junte lo pago,promesa_pago
+voy a pagar en estos días,promesa_pago
+después le deposito,promesa_pago
+pronto le pago,promesa_pago
+en estos días arreglo eso,promesa_pago
+yo le pago pero no ahorita,promesa_pago
+hoy en la noche deposito,promesa_pago
+al rato paso a pagar,promesa_pago
+ahorita más tarde le abono,promesa_pago
+ya merito le pago eso,promesa_pago
+de aquí al viernes le deposito,promesa_pago
+ya hice el depósito ayer en la tarde,ya_pague
+deposité el viernes pasado,ya_pague
+ya le transferí todo el monto,ya_pague
+ahorita no tengo nada para pagar,no_puedo_pagar
+no cuento con dinero en este momento,no_puedo_pagar
+no tengo cómo pagarle ahorita,no_puedo_pagar
+pueden rebajar algo para pagar hoy,solicita_descuento
+si me bajan los intereses pago de una vez,solicita_descuento
+hola buenos días,saludo
+buenas tardes señorita,saludo
+aló buenas,saludo
+sí con quién hablo,saludo
+buenas le atiende,saludo
+hola qué tal cómo está,saludo
+sí buenas tardes,saludo
+aló quién me llama,saludo
+buenas noches disculpe,saludo
+hola sí diga,saludo
+quiero que me atienda otra persona,quiere_hablar_supervisor
+necesito hablar con alguien de más arriba,quiere_hablar_supervisor
+páseme con el responsable del área,quiere_hablar_supervisor
+exijo hablar con un superior suyo,quiere_hablar_supervisor
+no me resuelve nada comuníqueme con otro,quiere_hablar_supervisor
+ya le hice la transferencia el martes,ya_pague
+pagué en ventanilla del banco ayer,ya_pague
+mi esposa depositó esta mañana temprano,ya_pague
+ya lo abonamos por aplicación,ya_pague
+hice el pago el fin de semana pasado,ya_pague
+estoy desempleado desde hace dos meses,no_puedo_pagar
+no me alcanza ni para comer,no_puedo_pagar
+me recortaron en la empresa la semana pasada,no_puedo_pagar
+no tengo de dónde sacar para pagarles,no_puedo_pagar
+la situación está bien crítica ahorita,no_puedo_pagar
+si me quitan la mora yo pago hoy mismo,solicita_descuento
+no hay forma de que me rebajen los recargos,solicita_descuento
+me pueden hacer un plan de cuotas más pequeñas,solicita_descuento
+si me perdonan parte de los intereses pago completo,solicita_descuento
+necesito que me den un arreglo porque así no puedo,solicita_descuento

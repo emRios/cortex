@@ -1,0 +1,19 @@
+# Decision Engine
+asyncpg>=0.29
+psycopg2-binary>=2.9
+python-dotenv>=1.0
+
+# Intent Router
+scikit-learn>=1.3
+pandas>=2.0
+numpy<2
+scipy>=1.10
+onnxruntime>=1.16
+transformers>=4.30
+joblib>=1.3
+
+# Shared / testing
+structlog>=23.0
+pytest>=8.0
+pytest-asyncio>=0.21
+pytest-cov>=4.1

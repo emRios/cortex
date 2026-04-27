@@ -1,0 +1,249 @@
+{
+  "timestamp": "2026-04-22 15:57:21",
+  "scenarios": {
+    "A:thr=0.60": {
+      "label": "thr_0.60",
+      "n_examples": 347,
+      "n_test": 70,
+      "acc_raw": 0.8571428571428571,
+      "acc_abs": 0.7428571428571429,
+      "abs_rate": 0.4714285714285714,
+      "macro_f1": 0.7513902763902764,
+      "pp_total": "10",
+      "pp_correct": 8,
+      "pp_to_unk": 2,
+      "pp_to_other": 0,
+      "pp_recall": 0.8,
+      "dangerous": 0,
+      "mean_top_p": 0.6227813335249616,
+      "cv_mean": 0.8932505175983436,
+      "cv_std": 0.03139404590850584,
+      "pp_details": [
+        {
+          "text": "el quince le abono",
+          "pred_raw": "promesa_pago",
+          "pred_abs": "unknown",
+          "top1": "promesa_pago",
+          "p1": 0.4163983963785362,
+          "top2": "ya_pague",
+          "p2": 0.1980990634687282,
+          "margin": 0.21829933290980802
+        },
+        {
+          "text": "en estos días pago",
+          "pred_raw": "promesa_pago",
+          "pred_abs": "promesa_pago",
+          "top1": "promesa_pago",
+          "p1": 0.7865954325374048,
+          "top2": "ya_pague",
+          "p2": 0.06451171195896305,
+          "margin": 0.7220837205784418
+        },
+        {
+          "text": "el próximo mes pago",
+          "pred_raw": "promesa_pago",
+          "pred_abs": "promesa_pago",
+          "top1": "promesa_pago",
+          "p1": 0.6796337641831084,
+          "top2": "ya_pague",
+          "p2": 0.10296652506453031,
+          "margin": 0.5766672391185781
+        },
+        {
+          "text": "cuando tenga el dinero deposito",
+          "pred_raw": "promesa_pago",
+          "pred_abs": "promesa_pago",
+          "top1": "promesa_pago",
+          "p1": 0.6185682789986313,
+          "top2": "ya_pague",
+          "p2": 0.12315621744605752,
+          "margin": 0.4954120615525738
+        },
+        {
+          "text": "en dos días le pago",
+          "pred_raw": "promesa_pago",
+          "pred_abs": "promesa_pago",
+          "top1": "promesa_pago",
+          "p1": 0.8209198224535734,
+          "top2": "ya_pague",
+          "p2": 0.05562856142453771,
+          "margin": 0.7652912610290357
+        },
+        {
+          "text": "cuando tenga pago",
+          "pred_raw": "promesa_pago",
+          "pred_abs": "promesa_pago",
+          "top1": "promesa_pago",
+          "p1": 0.6725797381510447,
+          "top2": "unknown",
+          "p2": 0.08020209142056722,
+          "margin": 0.5923776467304774
+        },
+        {
+          "text": "ahorita más tarde le abono",
+          "pred_raw": "promesa_pago",
+          "pred_abs": "unknown",
+          "top1": "promesa_pago",
+          "p1": 0.5144091010151283,
+          "top2": "ya_pague",
+          "p2": 0.11448180839464887,
+          "margin": 0.3999272926204794
+        },
+        {
+          "text": "pago la próxima",
+          "pred_raw": "promesa_pago",
+          "pred_abs": "promesa_pago",
+          "top1": "promesa_pago",
+          "p1": 0.6462889332919182,
+          "top2": "ya_pague",
+          "p2": 0.11542199705043842,
+          "margin": 0.5308669362414797
+        },
+        {
+          "text": "ahorita le deposito",
+          "pred_raw": "promesa_pago",
+          "pred_abs": "promesa_pago",
+          "top1": "promesa_pago",
+          "p1": 0.6696343435161272,
+          "top2": "ya_pague",
+          "p2": 0.09671392857596861,
+          "margin": 0.5729204149401586
+        },
+        {
+          "text": "esta semana le pago",
+          "pred_raw": "promesa_pago",
+          "pred_abs": "promesa_pago",
+          "top1": "promesa_pago",
+          "p1": 0.8505412763259668,
+          "top2": "ya_pague",
+          "p2": 0.05412107935703583,
+          "margin": 0.796420196968931
+        }
+      ],
+      "threshold": 0.6,
+      "margin": 0.2
+    },
+    "B:thr=0.40": {
+      "label": "thr_0.40",
+      "n_examples": 347,
+      "n_test": 70,
+      "acc_raw": 0.8571428571428571,
+      "acc_abs": 0.8857142857142857,
+      "abs_rate": 0.1,
+      "macro_f1": 0.8866611649220345,
+      "pp_total": "10",
+      "pp_correct": 10,
+      "pp_to_unk": 0,
+      "pp_to_other": 0,
+      "pp_recall": 1.0,
+      "dangerous": 2,
+      "mean_top_p": 0.6227813335249616,
+      "cv_mean": 0.8932505175983436,
+      "cv_std": 0.03139404590850584,
+      "pp_details": [
+        {
+          "text": "el quince le abono",
+          "pred_raw": "promesa_pago",
+          "pred_abs": "promesa_pago",
+          "top1": "promesa_pago",
+          "p1": 0.4163983963785362,
+          "top2": "ya_pague",
+          "p2": 0.1980990634687282,
+          "margin": 0.21829933290980802
+        },
+        {
+          "text": "en estos días pago",
+          "pred_raw": "promesa_pago",
+          "pred_abs": "promesa_pago",
+          "top1": "promesa_pago",
+          "p1": 0.7865954325374048,
+          "top2": "ya_pague",
+          "p2": 0.06451171195896305,
+          "margin": 0.7220837205784418
+        },
+        {
+          "text": "el próximo mes pago",
+          "pred_raw": "promesa_pago",
+          "pred_abs": "promesa_pago",
+          "top1": "promesa_pago",
+          "p1": 0.6796337641831084,
+          "top2": "ya_pague",
+          "p2": 0.10296652506453031,
+          "margin": 0.5766672391185781
+        },
+        {
+          "text": "cuando tenga el dinero deposito",
+          "pred_raw": "promesa_pago",
+          "pred_abs": "promesa_pago",
+          "top1": "promesa_pago",
+          "p1": 0.6185682789986313,
+          "top2": "ya_pague",
+          "p2": 0.12315621744605752,
+          "margin": 0.4954120615525738
+        },
+        {
+          "text": "en dos días le pago",
+          "pred_raw": "promesa_pago",
+          "pred_abs": "promesa_pago",
+          "top1": "promesa_pago",
+          "p1": 0.8209198224535734,
+          "top2": "ya_pague",
+          "p2": 0.05562856142453771,
+          "margin": 0.7652912610290357
+        },
+        {
+          "text": "cuando tenga pago",
+          "pred_raw": "promesa_pago",
+          "pred_abs": "promesa_pago",
+          "top1": "promesa_pago",
+          "p1": 0.6725797381510447,
+          "top2": "unknown",
+          "p2": 0.08020209142056722,
+          "margin": 0.5923776467304774
+        },
+        {
+          "text": "ahorita más tarde le abono",
+          "pred_raw": "promesa_pago",
+          "pred_abs": "promesa_pago",
+          "top1": "promesa_pago",
+          "p1": 0.5144091010151283,
+          "top2": "ya_pague",
+          "p2": 0.11448180839464887,
+          "margin": 0.3999272926204794
+        },
+        {
+          "text": "pago la próxima",
+          "pred_raw": "promesa_pago",
+          "pred_abs": "promesa_pago",
+          "top1": "promesa_pago",
+          "p1": 0.6462889332919182,
+          "top2": "ya_pague",
+          "p2": 0.11542199705043842,
+          "margin": 0.5308669362414797
+        },
+        {
+          "text": "ahorita le deposito",
+          "pred_raw": "promesa_pago",
+          "pred_abs": "promesa_pago",
+          "top1": "promesa_pago",
+          "p1": 0.6696343435161272,
+          "top2": "ya_pague",
+          "p2": 0.09671392857596861,
+          "margin": 0.5729204149401586
+        },
+        {
+          "text": "esta semana le pago",
+          "pred_raw": "promesa_pago",
+          "pred_abs": "promesa_pago",
+          "top1": "promesa_pago",
+          "p1": 0.8505412763259668,
+          "top2": "ya_pague",
+          "p2": 0.05412107935703583,
+          "margin": 0.796420196968931
+        }
+      ],
+      "threshold": 0.4,
+      "margin": 0.2
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(cp '/c/Users/GESTION/Documents/proyectos/desicion engine/rule engine/src/engine.py' /c/Users/GESTION/Documents/proyectos/cortex/src/decision_engine/engine.py)",
+      "Bash(cp '/c/Users/GESTION/Documents/proyectos/desicion engine/rule engine/src/adapter.py' /c/Users/GESTION/Documents/proyectos/cortex/src/decision_engine/adapter.py)",
+      "Bash(cp '/c/Users/GESTION/Documents/proyectos/desicion engine/intent_router/src/intent_router/__init__.py' /c/Users/GESTION/Documents/proyectos/cortex/src/intent_router/__init__.py)",
+      "Bash(cp '/c/Users/GESTION/Documents/proyectos/desicion engine/intent_router/src/intent_router/classifier.py' /c/Users/GESTION/Documents/proyectos/cortex/src/intent_router/classifier.py)",
+      "Bash(cp '/c/Users/GESTION/Documents/proyectos/desicion engine/intent_router/src/intent_router/embedder.py' /c/Users/GESTION/Documents/proyectos/cortex/src/intent_router/embedder.py)",
+      "Bash(cp '/c/Users/GESTION/Documents/proyectos/desicion engine/intent_router/src/intent_router/features.py' /c/Users/GESTION/Documents/proyectos/cortex/src/intent_router/features.py)",
+      "Bash(cp '/c/Users/GESTION/Documents/proyectos/desicion engine/intent_router/src/intent_router/abstention.py' /c/Users/GESTION/Documents/proyectos/cortex/src/intent_router/abstention.py)",
+      "Bash(cp '/c/Users/GESTION/Documents/proyectos/desicion engine/intent_router/data/utterances_bam_mora30.csv' /c/Users/GESTION/Documents/proyectos/cortex/data/utterances_bam_mora30.csv)",
+      "Bash(cp '/c/Users/GESTION/Documents/proyectos/desicion engine/intent_router/models/.gitkeep' /c/Users/GESTION/Documents/proyectos/cortex/models/.gitkeep)",
+      "Bash(cp '/c/Users/GESTION/Documents/proyectos/desicion engine/rule engine/db/schema/*' /c/Users/GESTION/Documents/proyectos/cortex/db/schema/)",
+      "Bash(cp '/c/Users/GESTION/Documents/proyectos/desicion engine/rule engine/db/seed/*' /c/Users/GESTION/Documents/proyectos/cortex/db/seed/)",
+      "Bash(cp '/c/Users/GESTION/Documents/proyectos/desicion engine/intent_router/scripts/train.py' /c/Users/GESTION/Documents/proyectos/cortex/scripts/train.py)",
+      "Bash(cp '/c/Users/GESTION/Documents/proyectos/desicion engine/rule engine/tests/conftest.py' /c/Users/GESTION/Documents/proyectos/cortex/tests/conftest.py)",
+      "Bash(cp '/c/Users/GESTION/Documents/proyectos/desicion engine/rule engine/tests/__TRACKED_VAR__' /c/Users/GESTION/Documents/proyectos/cortex/tests/decision_engine/__TRACKED_VAR__)",
+      "Bash(cp '/c/Users/GESTION/Documents/proyectos/desicion engine/rule engine/tests/test_intent_accuracy.py' /c/Users/GESTION/Documents/proyectos/cortex/tests/legacy/test_intent_accuracy.py)",
+      "Bash(cp '/c/Users/GESTION/Documents/proyectos/desicion engine/intent_router/tests/integration/test_e2e.py' __TRACKED_VAR__/test_e2e.py)",
+      "Bash(cp '/c/Users/GESTION/Documents/proyectos/desicion engine/intent_router/experiments/test_hybrid_tfidf_bge.py' /c/Users/GESTION/Documents/proyectos/cortex/experiments/)",
+      "Bash(cp '/c/Users/GESTION/Documents/proyectos/desicion engine/intent_router/experiments/test_abstention_tuning.py' /c/Users/GESTION/Documents/proyectos/cortex/experiments/)",
+      "Bash(cp '/c/Users/GESTION/Documents/proyectos/desicion engine/intent_router/experiments/test_expansion_promesa_pago.py' /c/Users/GESTION/Documents/proyectos/cortex/experiments/)",
+      "Bash(cp '/c/Users/GESTION/Documents/proyectos/desicion engine/intent_router/experiments/results_abstention_tuning.json' /c/Users/GESTION/Documents/proyectos/cortex/experiments/)",
+      "Bash(cp '/c/Users/GESTION/Documents/proyectos/desicion engine/intent_router/experiments/results_expansion_pp.json' /c/Users/GESTION/Documents/proyectos/cortex/experiments/)",
+      "Bash(cp '/c/Users/GESTION/Documents/proyectos/desicion engine/rule engine/examples/DECISION_ENGINE_CAMPAIGN_SPECIFIC_CASES.md' /c/Users/GESTION/Documents/proyectos/cortex/examples/)",
+      "Bash(cp '/c/Users/GESTION/Documents/proyectos/desicion engine/rule engine/examples/DECISION_ENGINE_LLM_COLLABORATION_CORRECTED.md' /c/Users/GESTION/Documents/proyectos/cortex/examples/)",
+      "Bash(cp '/c/Users/GESTION/Documents/proyectos/desicion engine/rule engine/examples/DECISION_ENGINE_USE_CASES_EXPANDED.md' /c/Users/GESTION/Documents/proyectos/cortex/examples/)",
+      "Bash(cp '/c/Users/GESTION/Documents/proyectos/desicion engine/rule engine/.env.example' /c/Users/GESTION/Documents/proyectos/cortex/.env.example)",
+      "Bash(cp '/c/Users/GESTION/Documents/proyectos/desicion engine/rule engine/CLAUDE.md' /c/Users/GESTION/Documents/proyectos/cortex/CLAUDE.md)",
+      "Bash(cp '/c/Users/GESTION/Documents/proyectos/desicion engine/rule engine/docker-compose.yml' /c/Users/GESTION/Documents/proyectos/cortex/docker-compose.yml)",
+      "Bash(python -)",
+      "Bash(python -c ' *)",
+      "Bash(python -m pytest --version)",
+      "Bash(python -m pytest tests/decision_engine/test_engine.py -v --no-header)",
+      "Bash(python -m pytest tests/intent_router/ -v --no-header)",
+      "Bash(\"/c/Users/GESTION/Documents/proyectos/desicion engine/rule engine/.venv/bin/python\" --version)",
+      "Bash(\"/c/Users/GESTION/Documents/proyectos/desicion engine/rule engine/.venv/bin/python\" -c \"import numpy; print\\(numpy.__version__\\)\")",
+      "Bash(python -m pytest tests/ --collect-only -q)",
+      "Bash(python -m pytest tests/decision_engine/ -v --no-header)",
+      "Read(//c/c/Users/GESTION/Documents/proyectos/**)"
+    ],
+    "additionalDirectories": [
+      "C:\\Users\\GESTION\\Documents\\proyectos\\desicion engine\\intent_router\\docs"
+    ]
+  }
+}

@@ -1,0 +1,24 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: decision_engine_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: decision_engine
+      POSTGRES_USER: de_user
+      POSTGRES_PASSWORD: de_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./db/schema/001_initial.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./db/seed/003_bam_mora30.sql:/docker-entrypoint-initdb.d/02_seed_bam_mora30.sql:ro
+      - ./db/seed/004_cobranza_q2.sql:/docker-entrypoint-initdb.d/03_seed_cobranza_q2.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U de_user -d decision_engine"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
