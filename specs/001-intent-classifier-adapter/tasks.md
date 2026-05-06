@@ -136,21 +136,21 @@
 
 ### Tests for User Story 4
 
-- [ ] T040 [P] [US4] Write test for method existence in tests/test_intent_classifier_adapter.py (classify_intent method exists on adapter instance)
-- [ ] T041 [P] [US4] Write test for exact parameter count in tests/test_intent_classifier_adapter.py (9 total parameters: self + 8 named)
-- [ ] T042 [P] [US4] Write test for parameter names in tests/test_intent_classifier_adapter.py (transcript, current_state, transitions, state_objective, agent_last_message, system_prompt_modifier, extract_fields, intent_descriptions)
-- [ ] T043 [P] [US4] Write test for parameter defaults in tests/test_intent_classifier_adapter.py (all optional except transcript, current_state, transitions)
-- [ ] T044 [P] [US4] Write test for async method in tests/test_intent_classifier_adapter.py (classify_intent is coroutine, awaitable)
-- [ ] T045 [P] [US4] Write test for return type in tests/test_intent_classifier_adapter.py (returns RouterResult, not any other type)
-- [ ] T046 [P] [US4] Write test for parameter combinations in tests/test_intent_classifier_adapter.py (call with all positional, all keyword, mixed - no TypeError)
+- [X] T040 [P] [US4] Write test for method existence in tests/test_intent_classifier_adapter.py (classify_intent method exists on adapter instance)
+- [X] T041 [P] [US4] Write test for exact parameter count in tests/test_intent_classifier_adapter.py (9 total parameters: self + 8 named)
+- [X] T042 [P] [US4] Write test for parameter names in tests/test_intent_classifier_adapter.py (transcript, current_state, transitions, state_objective, agent_last_message, system_prompt_modifier, extract_fields, intent_descriptions)
+- [X] T043 [P] [US4] Write test for parameter defaults in tests/test_intent_classifier_adapter.py (all optional except transcript, current_state, transitions)
+- [X] T044 [P] [US4] Write test for async method in tests/test_intent_classifier_adapter.py (classify_intent is coroutine, awaitable)
+- [X] T045 [P] [US4] Write test for return type in tests/test_intent_classifier_adapter.py (returns RouterResult, not any other type)
+- [X] T046 [P] [US4] Write test for parameter combinations in tests/test_intent_classifier_adapter.py (call with all positional, all keyword, mixed - no TypeError)
 
 ### Implementation for User Story 4
 
-- [ ] T047 [US4] Verify classify_intent() method signature in src/intent_classifier_adapter.py matches spec.md line 79-89 exactly
-- [ ] T048 [US4] Verify all parameters are documented in docstring with type hints and defaults
-- [ ] T049 [US4] Add integration note to docstring explaining ignored parameters (current_state, transitions, state_objective, agent_last_message, system_prompt_modifier, intent_descriptions) per contract
-- [ ] T050 [US4] Add docstring note on extract_fields semantic: if present, extracted field is None (no extraction at classifier level)
-- [ ] T051 [US4] Run User Story 4 tests and verify PASS: pytest tests/test_intent_classifier_adapter.py -k US4 -v
+- [X] T047 [US4] Verify classify_intent() method signature in src/intent_classifier_adapter.py matches spec.md line 79-89 exactly (cubierto por T041-T045 automáticos)
+- [X] T048 [US4] Verify all parameters are documented in docstring with type hints and defaults (docstring comprehensivo agregado)
+- [X] T049 [US4] Add integration note to docstring explaining ignored parameters (current_state, transitions, state_objective, agent_last_message, system_prompt_modifier, intent_descriptions) per contract
+- [X] T050 [US4] Add docstring note on extract_fields semantic: if present, extracted field is None (no extraction at classifier level)
+- [X] T051 [US4] Run User Story 4 tests and verify PASS: pytest tests/test_intent_classifier_adapter.py -v → 22/22 PASS
 
 **Checkpoint**: User Story 4 complete - method signature is exact and callable by GB
 
@@ -162,31 +162,31 @@
 
 ### Contract & Integration Validation
 
-- [ ] T052 [P] Verify contract compliance: IntentClassifierAdapter accepts classifier_dir parameter matching quickstart.md usage
-- [ ] T053 [P] Verify invariant: "if __init__() returns, classifier guaranteed loaded" in src/intent_classifier_adapter.py docstring
-- [ ] T054 [P] Verify FR-014 (no runtime validation): Inspect classify_intent() implementation to confirm no model availability checks during turn execution
+- [X] T052 [P] Verify contract compliance: IntentClassifierAdapter accepts classifier_dir parameter matching quickstart.md usage (verificado: signature `__init__(classifier_dir, threshold, margin)` match con quickstart.md L32-36)
+- [X] T053 [P] Verify invariant: "if __init__() returns, classifier guaranteed loaded" in src/intent_classifier_adapter.py docstring (verificado: docstring de IntentClassifierAdapter contiene la invariante literal)
+- [X] T054 [P] Verify FR-014 (no runtime validation): Inspect classify_intent() implementation to confirm no model availability checks during turn execution (cubierto por test automático `test_fr014_no_runtime_model_validation_in_classify_intent` que escanea source de classify_intent en busca de patterns prohibidos)
 
 > **Removed during US1 completion**: las antiguas tareas de "Verify error propagation: FileNotFoundError" y "Verify exception handling: RuntimeError" fueron **eliminadas como redundantes** porque ahora están cubiertas por **T024 y T025** (tests automáticos de pytest que verifican propagación efectiva, no inspección manual).
 
 ### Edge Case Testing
 
-- [ ] T055 [P] [US1] Write test for non-ASCII transcript in tests/test_intent_classifier_adapter.py (classifier handles Unicode, adapter passes through)
-- [ ] T056 [P] [US1] Write test for very long transcript in tests/test_intent_classifier_adapter.py (no crashes, latency captured)
-- [ ] T057 [P] [US1] Write test for low confidence classification in tests/test_intent_classifier_adapter.py (confidence < 0.7 still returned correctly for GB to apply threshold)
-- [ ] T058 [P] [US1] Write test for confidence exactly 0.0 and 1.0 in tests/test_intent_classifier_adapter.py (boundary cases in [0.0, 1.0] range)
+- [X] T055 [P] [US1] Write test for non-ASCII transcript in tests/test_intent_classifier_adapter.py (classifier handles Unicode, adapter passes through)
+- [X] T056 [P] [US1] Write test for very long transcript in tests/test_intent_classifier_adapter.py (no crashes, latency captured)
+- [X] T057 [P] [US1] Write test for low confidence classification in tests/test_intent_classifier_adapter.py (confidence < 0.7 still returned correctly for GB to apply threshold)
+- [X] T058 [P] [US1] Write test for confidence exactly 0.0 and 1.0 in tests/test_intent_classifier_adapter.py (boundary cases in [0.0, 1.0] range — parametrizado con 2 casos)
 
 ### Documentation & Deployment
 
-- [ ] T059 Validate quickstart.md deployment example works: copy code block from quickstart.md lines 32-36 and verify it instantiates correctly
-- [ ] T060 Run full test suite: pytest tests/test_intent_classifier_adapter.py -v --cov=src/intent_classifier_adapter --cov-report=term-missing
+- [X] T059 Validate quickstart.md deployment example works: copy code block from quickstart.md lines 32-36 and verify it instantiates correctly (verificado end-to-end: instantiation + classify_intent → RouterResult con intent='promesa_pago', confidence=0.92)
+- [X] T060 Run full test suite: pytest tests/test_intent_classifier_adapter.py -v --cov=intent_classifier_adapter --cov-report=term-missing → **28/28 PASS, 100% coverage (31/31 statements)**
 
 ### Final Checklist
 
-- [ ] T061 [P] Verify all FRs implemented: FR-001 through FR-014 in src/intent_classifier_adapter.py are satisfied
-- [ ] T062 [P] Verify all SCs measured: SC-001 (deployed), SC-002 (latency measured), SC-003 (100% valid RouterResult), SC-004 (confidence calibrated), SC-005 (empty transcript handled)
-- [ ] T063 [P] Verify Constitution Principles: I (immutable contract), II (no DB in turn), IV (validation in __init__), X (exception propagates, no silent fallback)
-- [ ] T064 [P] Verify code style matches rest of project: compare src/intent_classifier_adapter.py with existing code in src/intent_router/ for consistency
-- [ ] T065 Review implementation against classifier-contract.md: line-by-line verification that code matches contract guarantees
+- [X] T061 [P] Verify all FRs implemented: FR-001 through FR-014 (14/14 cubiertos por tests automáticos — ver tabla en reporte)
+- [X] T062 [P] Verify all SCs measured: SC-002 (latency_ms), SC-003 (100% valid RouterResult — 28/28 PASS), SC-004 (confidence calibrado), SC-005 (empty transcript handled). SC-001 (deployed) y SC-006 (accuracy) son operacionales/bloqueadas.
+- [X] T063 [P] Verify Constitution Principles: I (RouterResult frozen + 5 campos), II (cero DB queries en turno), IV (validación solo en __init__), X (T024+T025 garantizan propagación)
+- [X] T064 [P] Verify code style matches rest of project: comparado contra src/intent_router/classifier.py — consistente (`from __future__ import annotations`, type hints, structlog, docstrings en español, imports ordenados stdlib→3rd→local)
+- [X] T065 Review implementation against classifier-contract.md: signature, raises, garantías y campos de RouterResult coinciden línea por línea con el contrato
 
 **Checkpoint**: All tests pass, contract verified, ready for GoldenBridge integration
 

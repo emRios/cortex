@@ -224,7 +224,7 @@ async def classify_intent(
 
 ### Potential Conflicts Requiring Clarification
 
-- **docs/PROMPT_INTEGRACION_GB.md**: [NEEDS REVIEW] User mentioned "Prompt en `docs/PROMPT_INTEGRACION_GB.md`" for IntentClassifierAdapter implementation. This prompt should be reviewed to ensure it aligns with this spec and Acuerdos. If prompt contains contradictory requirements, Acuerdos prevails.
+- **docs/PROMPT_INTEGRACION_GB.md**: documento actualizado a v2.0 (2026-05-06) — ahora alineado con Acuerdos sec. 3 + sec. 11. La versión v1 mezclaba Integración 1 con Integración 2; v2 mantiene el adapter como drop-in simple (solo clasifica). Resuelto.
 
 - **Current Intent Router Code**: [NEEDS REVIEW] The legacy `IntentRouter` class in code may have additional features or assumptions not listed in contract. This spec should be validated against actual codebase to identify drift.
 

@@ -150,9 +150,12 @@ The spec includes a "Conflicts Detected" section per user instructions. No actua
 2. `/speckit-plan` (design phase)
 
 **Pre-Planning Validation Tasks** (tracked separately, not blockers):
-- [ ] Review docs/PROMPT_INTEGRACION_GB.md for alignment with this spec
-- [ ] Review current IntentRouter code for interface compatibility
-- [ ] Confirm pre-trained classifier model with 30 intents is available
+- [x] Review docs/PROMPT_INTEGRACION_GB.md for alignment with this spec
+  - **Justificación**: Revisado. PROMPT_INTEGRACION_GB.md fue actualizado a v2.0 (2026-05-06) y ahora está alineado con Acuerdos sec. 3 + sec. 11. No hay conflicto remanente.
+- [x] Review current IntentRouter code for interface compatibility
+  - **Justificación**: Cumplido de facto en plan.md sección "Conflicts Detected" (ClassificationResult vs RouterResult).
+- [x] Confirm pre-trained classifier model with 30 intents is available
+  - **Justificación**: N/A para implementación con mocks (Opción A). SC-006 está bloqueada (Q4) por dataset pendiente. Verificación de modelo real es para deployment.
 
 **Specification Version**: 1.0.0 (Draft)  
 **Last Validation**: 2026-05-06

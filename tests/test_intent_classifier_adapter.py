@@ -313,3 +313,245 @@ async def test_us3_transitions_dict_not_mutated(adapter):
     assert id(transitions) == original_id
     # Contenido idéntico (sin keys agregados/quitados/modificados).
     assert transitions == snapshot
+
+
+# ---------------------------------------------------------------------------
+# Phase 6 — User Story 4: Method Signature Exactness (FR-001, FR-012)
+# ---------------------------------------------------------------------------
+
+# T040 — Method exists on adapter instance
+def test_us4_classify_intent_method_exists(adapter):
+    """FR-001: classify_intent debe existir como método callable en la instancia."""
+    assert hasattr(adapter, "classify_intent")
+    assert callable(adapter.classify_intent)
+
+
+# T041 — Exact parameter count (9: self + 8 named)
+def test_us4_parameter_count_is_exactly_nine():
+    """FR-001: classify_intent tiene exactamente 9 parámetros (self + 8)."""
+    import inspect
+
+    from intent_classifier_adapter import IntentClassifierAdapter
+
+    sig = inspect.signature(IntentClassifierAdapter.classify_intent)
+    assert len(sig.parameters) == 9
+
+
+# T042 — Parameter names match contract exactly
+def test_us4_parameter_names_match_contract():
+    """FR-001: nombres de parámetros idénticos a CORTEX_ACUERDOS.md sec. 3."""
+    import inspect
+
+    from intent_classifier_adapter import IntentClassifierAdapter
+
+    sig = inspect.signature(IntentClassifierAdapter.classify_intent)
+    names = list(sig.parameters.keys())
+    assert names == [
+        "self",
+        "transcript",
+        "current_state",
+        "transitions",
+        "state_objective",
+        "agent_last_message",
+        "system_prompt_modifier",
+        "extract_fields",
+        "intent_descriptions",
+    ]
+
+
+# T043 — Parameter defaults match contract
+def test_us4_parameter_defaults_match_contract():
+    """FR-001: transcript, current_state, transitions son REQUIRED (sin
+    default); el resto tiene default ("" para strings, None para colecciones).
+    """
+    import inspect
+
+    from intent_classifier_adapter import IntentClassifierAdapter
+
+    sig = inspect.signature(IntentClassifierAdapter.classify_intent)
+    P = inspect.Parameter
+
+    # Required: sin default.
+    assert sig.parameters["transcript"].default is P.empty
+    assert sig.parameters["current_state"].default is P.empty
+    assert sig.parameters["transitions"].default is P.empty
+
+    # Optional con default específico.
+    assert sig.parameters["state_objective"].default == ""
+    assert sig.parameters["agent_last_message"].default == ""
+    assert sig.parameters["system_prompt_modifier"].default == ""
+    assert sig.parameters["extract_fields"].default is None
+    assert sig.parameters["intent_descriptions"].default is None
+
+
+# T044 — Method is async (coroutine function)
+def test_us4_classify_intent_is_async():
+    """FR-012: classify_intent debe ser async para integrar con event loop GB."""
+    import inspect
+
+    from intent_classifier_adapter import IntentClassifierAdapter
+
+    assert inspect.iscoroutinefunction(IntentClassifierAdapter.classify_intent)
+
+
+# T045 — Returned object is actually a RouterResult instance (runtime check)
+async def test_us4_returns_router_result_instance(adapter):
+    """FR-002: el valor real retornado por classify_intent es RouterResult
+    (no sólo la anotación; verificación de comportamiento, no de tipos)."""
+    from intent_classifier_adapter import RouterResult
+
+    result = await adapter.classify_intent(
+        transcript="cliente paga",
+        current_state="X",
+        transitions={},
+    )
+    assert isinstance(result, RouterResult)
+
+
+# T046 — Parameter combinations: positional, keyword, mixed
+async def test_us4_parameter_combinations_no_type_error(adapter):
+    """FR-001: el método acepta combinaciones válidas de positional/keyword
+    sin TypeError. Replica posibles formas de invocación de GB."""
+    # Solo required, todo posicional.
+    r1 = await adapter.classify_intent("a", "S", {})
+    # Solo required, todo keyword.
+    r2 = await adapter.classify_intent(transcript="b", current_state="S", transitions={})
+    # Mezcla: required posicional + opcional keyword.
+    r3 = await adapter.classify_intent(
+        "c", "S", {}, state_objective="obj", extract_fields=[{"name": "x"}]
+    )
+    # Todos los opcionales explícitos.
+    r4 = await adapter.classify_intent(
+        transcript="d",
+        current_state="S",
+        transitions={},
+        state_objective="o",
+        agent_last_message="hola",
+        system_prompt_modifier="mod",
+        extract_fields=None,
+        intent_descriptions={"intent_a": "desc"},
+    )
+    # Todas las llamadas exitosas, RouterResult válido.
+    for r in (r1, r2, r3, r4):
+        from intent_classifier_adapter import RouterResult
+        assert isinstance(r, RouterResult)
+
+
+# ---------------------------------------------------------------------------
+# Phase 7 — Validation & Cross-Cutting Concerns
+# ---------------------------------------------------------------------------
+
+# T054 — FR-014: classify_intent() does NOT check model availability at runtime
+def test_fr014_no_runtime_model_validation_in_classify_intent():
+    """FR-014 + Constitution Principio II (Plano 3): classify_intent() NO
+    debe contener checks de disponibilidad del modelo durante el turno
+    (validación es exclusiva de __init__).
+
+    Este test inspecciona el source de classify_intent y falla si alguien
+    añade defensiveness contra `self.classifier is None`, hasattr-checks,
+    re-loads, etc. Bloquea regresión silenciosa de Principio IV/X.
+    """
+    import inspect
+
+    from intent_classifier_adapter import IntentClassifierAdapter
+
+    src = inspect.getsource(IntentClassifierAdapter.classify_intent)
+
+    forbidden_patterns = [
+        "self.classifier is None",
+        "self.classifier == None",
+        "self.classifier != None",
+        "self.classifier is not None",
+        "hasattr(self, 'classifier')",
+        "hasattr(self, \"classifier\")",
+        "getattr(self, 'classifier'",
+        "getattr(self, \"classifier\"",
+    ]
+    for pattern in forbidden_patterns:
+        assert pattern not in src, (
+            f"FR-014 violado: classify_intent() contiene runtime check "
+            f"prohibido: '{pattern}'"
+        )
+
+
+# T055 — Edge case: non-ASCII transcript (Unicode passes through)
+async def test_us1_non_ascii_transcript_passed_through(adapter, patched_classifier):
+    """Edge case: transcript con caracteres Unicode (acentos, em dash) se
+    pasa al classifier sin modificación; el adapter no normaliza ni filtra."""
+    transcript = "aceptaré pagar mañana — está bien, ¿cuánto?"
+
+    result = await adapter.classify_intent(
+        transcript=transcript,
+        current_state="X",
+        transitions={},
+    )
+
+    # Verificar que classifier.predict fue llamado con el transcript exacto.
+    instance = patched_classifier.return_value
+    instance.predict.assert_called_once_with(transcript)
+    assert isinstance(result.intent, str)
+
+
+# T056 — Edge case: very long transcript (no crash, latency captured)
+async def test_us1_very_long_transcript_no_crash(adapter):
+    """Edge case: transcript de muchos KB no debe causar crash en el adapter
+    (el classifier mockeado siempre retorna el mismo resultado)."""
+    long_text = "cliente paga la deuda de mil pesos " * 500  # ~17 KB
+
+    result = await adapter.classify_intent(
+        transcript=long_text,
+        current_state="X",
+        transitions={},
+    )
+
+    from intent_classifier_adapter import RouterResult
+    assert isinstance(result, RouterResult)
+    assert result.latency_ms >= 0.0
+
+
+# T057 — Edge case: low confidence returned unchanged (GB applies threshold)
+async def test_us1_low_confidence_returned_unfiltered(patched_classifier):
+    """Edge case + FR-006: confidence < 0.7 se retorna tal cual.
+    El adapter NO aplica threshold (per Acuerdos: GB es responsable)."""
+    from intent_classifier_adapter import IntentClassifierAdapter
+    from intent_router.schemas import ClassificationResult
+
+    instance = patched_classifier.return_value
+    instance.predict.return_value = ClassificationResult(
+        intent="negociacion",
+        confidence=0.45,
+        margin=0.05,
+        abstained=False,
+        top2_intent="rechaza",
+        top2_confidence=0.40,
+    )
+
+    adapter = IntentClassifierAdapter(classifier_dir="/fake")
+    result = await adapter.classify_intent("texto ambiguo", "X", {})
+
+    assert result.confidence == 0.45
+    assert result.intent == "negociacion"
+
+
+# T058 — Edge case: confidence boundaries 0.0 and 1.0 (closed interval)
+@pytest.mark.parametrize("boundary_value", [0.0, 1.0])
+async def test_us1_confidence_at_softmax_boundaries(patched_classifier, boundary_value):
+    """Edge case + FR-006: confidence en frontera del intervalo cerrado
+    [0.0, 1.0] se retorna sin truncado ni clamping."""
+    from intent_classifier_adapter import IntentClassifierAdapter
+    from intent_router.schemas import ClassificationResult
+
+    instance = patched_classifier.return_value
+    instance.predict.return_value = ClassificationResult(
+        intent="x",
+        confidence=boundary_value,
+        margin=0.0,
+        abstained=False,
+        top2_intent="y",
+        top2_confidence=0.0,
+    )
+
+    adapter = IntentClassifierAdapter(classifier_dir="/fake")
+    result = await adapter.classify_intent("texto", "X", {})
+
+    assert result.confidence == boundary_value
