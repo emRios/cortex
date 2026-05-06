@@ -1,0 +1,192 @@
+# Contrato: IntentClassifierAdapter
+
+**Versión**: 1.0.0  
+**Fecha**: 2026-05-06  
+**Estabilidad**: Inmutable (per Constitution Principle I)  
+
+---
+
+## Propósito
+
+Define el contrato técnico entre IntentClassifierAdapter y GoldenBridge. Este contrato es drop-in compatible con el `IntentRouter` legacy.
+
+---
+
+## Interfaz Pública
+
+### Clase: `IntentClassifierAdapter`
+
+#### Constructor
+
+```python
+def __init__(
+    self,
+    classifier_dir: str = MODEL_DIR,
+    threshold: float = DEFAULT_THRESHOLD,
+    margin: float = DEFAULT_MARGIN,
+) -> None
+```
+
+**Responsabilidades**:
+1. Cargar modelo desde `classifier_dir` (IntentClassifier interno)
+2. Validar disponibilidad de tokenizer + ONNX session (per FR-013)
+3. Guardar threshold + margin para abstención (comportamiento legacy)
+
+**Excepciones**:
+- `FileNotFoundError`: Si archivos del modelo no existen en `classifier_dir`
+- `RuntimeError`: Si ONNX session no puede iniciar (ej: incompatibilidad)
+
+**Garantías**:
+- Después de `__init__` exitoso, adapter es truthy (`bool(adapter) == True`)
+- Modelo está cargado en memoria, listo para predicción
+
+#### Método: `classify_intent`
+
+```python
+async def classify_intent(
+    self,
+    transcript: str,
+    current_state: str,
+    transitions: Dict[str, str],
+    state_objective: str = "",
+    agent_last_message: str = "",
+    system_prompt_modifier: str = "",
+    extract_fields: Optional[List[Dict[str, Any]]] = None,
+    intent_descriptions: Optional[Dict[str, str]] = None,
+) -> RouterResult
+```
+
+**Responsabilidades**:
+1. Validar: si transcript está vacío, retornar RouterResult() (todos campos None/0)
+2. Predecir: usar self.classifier.predict(transcript)
+3. Medir: latencia total (start a return)
+4. Retornar: RouterResult con campos poblados
+
+**Semántica de Parámetros**:
+- `transcript` (str): Texto del cliente a clasificar. **Obligatorio**. Si vacío → RouterResult()
+- `current_state` (str): Estado actual del FSM en GB. **Informativo**; adapter NO lo usa
+- `transitions` (Dict[str, str]): Estados posibles desde current_state. **Informativo**; adapter NO lo usa
+- `state_objective` (str): Objetivo del estado. **Ignorado por adapter**
+- `agent_last_message` (str): Último mensaje del agente. **Ignorado por adapter**
+- `system_prompt_modifier` (str): Modificador de prompt. **Ignorado por adapter**
+- `extract_fields` (Optional[List[...]]): Campos a extraer. **Señal para GB**: si presente, adapter retorna extracted=None
+- `intent_descriptions` (Optional[Dict[str, str]]): Descripciones de intents. **Ignorado por adapter**
+
+**Excepciones**:
+- Si modelo NO se cargó exitosamente en `__init__`, llamar a `classify_intent()` causará AttributeError (modelo es None). Esto es excepción programática que debe propagarse (no catchear).
+- No hay rate limiting, timeout, o graceful degradation en esta versión (Fase 1).
+
+**Garantías**:
+- Siempre retorna RouterResult válido (nunca None)
+- latency_ms ≥ 0 (tiempo medido)
+- confidence ∈ [0.0, 1.0) (rango softmax)
+- transition siempre None (reservado para future)
+- extracted siempre None (adapter no extrae)
+
+---
+
+## Estructura: RouterResult
+
+```python
+@dataclass(frozen=True)
+class RouterResult:
+    intent: Optional[str] = None
+    transition: Optional[str] = None
+    confidence: float = 0.0
+    extracted: Optional[Dict[str, Any]] = None
+    latency_ms: float = 0.0
+```
+
+**Inmutable**: frozen=True; no puede modificarse después de creación.
+
+**Campos**:
+
+| Campo | Tipo | Valor | Semántica |
+|---|---|---|---|
+| `intent` | Optional[str] | Label del intent predicho, ej "promesa_pago" | Predicción del clasificador; None si transcript vacío |
+| `transition` | Optional[str] | Siempre None | Reservado para future integration; nunca usado en Fase 1 |
+| `confidence` | float | ∈ [0.0, 1.0) | Softmax probability; 0.0 si transcript vacío |
+| `extracted` | Optional[Dict[str, Any]] | Siempre None | Adapter no extrae; LLM es responsable |
+| `latency_ms` | float | ≥ 0.0 | Tiempo total classify_intent() en milisegundos; 0.0 si transcript vacío |
+
+---
+
+## Comportamiento
+
+### Empty Transcript Handling
+
+```python
+if transcript in ("", None):
+    return RouterResult()  # Todos campos en default (None/0.0)
+```
+
+**Garantía**: Empty transcript SIEMPRE retorna empty RouterResult sin exception.
+
+### Normal Classification
+
+```python
+if transcript:
+    result = self.classifier.predict(transcript)  # ClassificationResult
+    return RouterResult(
+        intent=result.intent,
+        transition=None,
+        confidence=result.confidence,
+        extracted=None,
+        latency_ms=measured_time_ms,
+    )
+```
+
+### Exception Propagation
+
+Si modelo no está disponible en runtime:
+```python
+# En classify_intent():
+# self.classifier es None → self.classifier.predict() → AttributeError
+# NO catchear. Excepción propaga a GB.
+```
+
+---
+
+## Responsabilidades: Adapter vs GoldenBridge
+
+### Responsabilidad del Adapter
+
+- ✅ Cargar modelo en `__init__`; validar disponibilidad
+- ✅ Medir latencia de classify_intent()
+- ✅ Retornar RouterResult con signature exacta
+- ✅ Validar: transcript vacío → RouterResult()
+- ✅ No modificar transitions dict (read-only)
+- ✅ Ser truthy (`bool(adapter)`)
+
+### Responsabilidad de GoldenBridge
+
+- ✅ Instanciar IntentClassifierAdapter (~2 líneas)
+- ✅ Garantizar que `transcript`, `current_state`, `transitions` son válidos (tipos correctos)
+- ✅ Aplicar confidence threshold (default 0.7 per Acuerdos)
+- ✅ Decidir qué hacer con RouterResult (next state, fallback, etc.)
+- ✅ Check `if self.intent_router:` antes de llamar
+- ✅ Usar `extracted` (None en Fase 1) como signal: si presente pero extracted=None, usar LLM extractor
+
+---
+
+## Compatibilidad
+
+**Drop-in Replacement**: Cualquier código que usaba `IntentRouter` puede usar `IntentClassifierAdapter` sin cambios, salvo instanciación.
+
+**Incompatibilidades Documentadas**: Ninguna. El contrato es compatible.
+
+---
+
+## Versionado
+
+- **1.0.0** (2026-05-06): Fase 1, contrato inmutable con GB, compatible drop-in
+
+Cambios MAJOR (incompatibles) requieren actualización de número versión y comunicación a GoldenBridge.
+
+---
+
+## Referencias
+
+- Spec: `specs/001-intent-classifier-adapter/spec.md`
+- Acuerdos: `docs/CORTEX_ACUERDOS.md` Sección 3
+- Constitución: `.specify/memory/constitution.md` Principio I (Immutable Contracts)
