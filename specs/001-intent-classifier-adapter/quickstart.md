@@ -117,7 +117,7 @@ async def test_classify_simple(adapter):
         transitions={},
     )
     assert result.intent is not None
-    assert 0.0 <= result.confidence < 1.0
+    assert 0.0 <= result.confidence <= 1.0  # Softmax range [0.0, 1.0]
     assert result.latency_ms >= 0.0
     assert result.extracted is None
     assert result.transition is None

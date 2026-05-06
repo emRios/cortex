@@ -33,8 +33,8 @@ def __init__(
 3. Guardar threshold + margin para abstención (comportamiento legacy)
 
 **Excepciones**:
-- `FileNotFoundError`: Si archivos del modelo no existen en `classifier_dir`
-- `RuntimeError`: Si ONNX session no puede iniciar (ej: incompatibilidad)
+- `FileNotFoundError`: Si archivos del modelo (metadata.json, tfidf.joblib, logreg.joblib, model.onnx, tokenizer.json) no existen en `classifier_dir`
+- `RuntimeError`: Si ONNX session no puede iniciar o tokenizer no carga (ej: incompatibilidad, entorno incorrecto)
 
 **Garantías**:
 - Después de `__init__` exitoso, adapter es truthy (`bool(adapter) == True`)
@@ -105,7 +105,7 @@ class RouterResult:
 |---|---|---|---|
 | `intent` | Optional[str] | Label del intent predicho, ej "promesa_pago" | Predicción del clasificador; None si transcript vacío |
 | `transition` | Optional[str] | Siempre None | Reservado para future integration; nunca usado en Fase 1 |
-| `confidence` | float | ∈ [0.0, 1.0) | Softmax probability; 0.0 si transcript vacío |
+| `confidence` | float | ∈ [0.0, 1.0] | Softmax probability (rango cerrado); 0.0 si transcript vacío |
 | `extracted` | Optional[Dict[str, Any]] | Siempre None | Adapter no extrae; LLM es responsable |
 | `latency_ms` | float | ≥ 0.0 | Tiempo total classify_intent() en milisegundos; 0.0 si transcript vacío |
 
@@ -138,11 +138,15 @@ if transcript:
 
 ### Exception Propagation
 
-Si modelo no está disponible en runtime:
+Por contrato: Si `__init__()` retorna exitosamente, `self.classifier` está garantizado cargado.
+
+Estado `self.classifier = None` en `classify_intent()` es **imposible por construcción**.
+
+Si modelo falla **excepcionalmente en runtime** (ej: crash mid-call, OOM, corrupción de memoria):
 ```python
-# En classify_intent():
-# self.classifier es None → self.classifier.predict() → AttributeError
+# self.classifier.predict() → RuntimeError (o excepción del OS)
 # NO catchear. Excepción propaga a GB.
+# GB decide: reintentar, usar fallback LLM, o error recovery.
 ```
 
 ---

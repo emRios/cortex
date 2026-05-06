@@ -27,7 +27,7 @@
 **Testing**: pytest ≥8.0, pytest-asyncio ≥0.21, pytest-cov ≥4.1  
 **Plataforma Destino**: Linux server (producción en 16.58.43.143)  
 **Tipo de Proyecto**: Biblioteca (librería importada por GoldenBridge)  
-**Objetivos de Performance**: Sub-100ms latencia aspiracional (NO hard requirement per SC-002 revisado); medido vía latency_ms  
+**Objetivos de Performance**: Latencia medida vía `latency_ms` en RouterResult para observabilidad; sin objetivo cuantitativo en Fase 1 (ver SC-002 — target será definido post-deployment con datos reales)  
 **Constraints**: Cero queries a DB en turno; async-compatible; drop-in replacement (no cambios GB)  
 **Escala/Scope**: Una sola clase (`IntentClassifierAdapter`); reutiliza `IntentClassifier` existente; compatible con 30 intents consolidados
 
@@ -157,8 +157,8 @@ class IntentClassifierAdapter:
     __init__(
         self,
         classifier_dir: str = MODEL_DIR,
-        threshold: float = DEFAULT_THRESHOLD,  # Para abstención
-        margin: float = DEFAULT_MARGIN,         # Para abstención
+        threshold: float = DEFAULT_THRESHOLD,  # Threshold INTERNO para abstención del classifier
+        margin: float = DEFAULT_MARGIN,         # Margin INTERNO para abstención del classifier
     )
         # Valida: modelo existe en classifier_dir
         # Carga: IntentClassifier (reutiliza src/intent_router/classifier.py)
@@ -177,14 +177,19 @@ class IntentClassifierAdapter:
     ) -> RouterResult
         # Valida: transcript vacío → RouterResult()
         # Ignora: todos los parámetros excepto transcript (per Assumptions)
-        # Predice: classifier.predict(transcript)
+        # Predice: classifier.predict(transcript) usando threshold/margin internos
         # Retorna: RouterResult con latency_ms medido
+        
+        # NOTA DE ARQUITECTURA: threshold/margin son parámetros INTERNOS del classifier (abstención).
+        # GB aplica su PROPIO threshold (default 0.7 per Acuerdos) sobre RouterResult.confidence.
+        # El adapter no aplica threshold a la salida; GoldenBridge es responsable de eso.
 ```
 
 **Validaciones**:
 - FR-003: `transcript in ("", None)` → `RouterResult()` (all None/0)
-- FR-013: `__init__` valida modelo disponible; raises si no
-- FR-014: `classify_intent()` no valida (asume modelo disponible)
+- FR-013: `__init__` valida modelo disponible; raises si no; post-return, model está garantizado cargado
+- FR-014: `classify_intent()` no valida (por contrato: __init__ exitoso ⟹ modelo disponible)
+- **Invariante de Contrato**: Si `__init__` retorna exitosamente, `self.classifier` está cargado. Estado `classifier=None` es imposible por construcción. No puede llegarse a `classify_intent()` con modelo indisponible.
 
 **Relaciones**:
 - IntentClassifierAdapter **usa** IntentClassifier (composición)
