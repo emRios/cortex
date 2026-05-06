@@ -73,13 +73,14 @@ async def classify_intent(
 - `intent_descriptions` (Optional[Dict[str, str]]): Descripciones de intents. **Ignorado por adapter**
 
 **Excepciones**:
-- Si modelo NO se cargó exitosamente en `__init__`, llamar a `classify_intent()` causará AttributeError (modelo es None). Esto es excepción programática que debe propagarse (no catchear).
+- Por contrato: Si `__init__()` retorna exitosamente, `self.classifier` está garantizado cargado. Estado `classifier=None` en `classify_intent()` es **imposible por construcción**. No puede ocurrir.
+- Si modelo falla **excepcionalmente en runtime** (crash mid-call, OOM, etc.), excepción propaga a GB (no catchear).
 - No hay rate limiting, timeout, o graceful degradation en esta versión (Fase 1).
 
 **Garantías**:
 - Siempre retorna RouterResult válido (nunca None)
 - latency_ms ≥ 0 (tiempo medido)
-- confidence ∈ [0.0, 1.0) (rango softmax)
+- confidence ∈ [0.0, 1.0] (rango softmax, intervalo cerrado)
 - transition siempre None (reservado para future)
 - extracted siempre None (adapter no extrae)
 

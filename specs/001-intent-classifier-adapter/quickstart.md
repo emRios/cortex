@@ -167,8 +167,8 @@ Cada `RouterResult` incluye `latency_ms`. Ejemplo:
 result = await adapter.classify_intent(...)
 print(f"Classification took {result.latency_ms}ms")
 
-# Para observabilidad: enviar a Prometheus/datadog/etc.
-# (No es responsabilidad del adapter; es del caller)
+# Latencia disponible vía RouterResult.latency_ms para consumo del llamador.
+# No es responsabilidad del adapter; es decisión del consumidor qué hacer con la métrica.
 ```
 
 ---
