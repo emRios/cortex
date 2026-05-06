@@ -136,6 +136,47 @@ class IntentClassifierAdapter:
         extract_fields: Optional[List[Dict[str, Any]]] = None,
         intent_descriptions: Optional[Dict[str, str]] = None,
     ) -> RouterResult:
+        """Clasifica el intent del cliente y retorna `RouterResult`.
+
+        Signature drop-in compatible con `IntentRouter` legacy: 9 parámetros
+        idénticos a CORTEX_ACUERDOS.md sec. 3.
+
+        Args:
+            transcript: Texto del cliente a clasificar. **Requerido**. Si
+                vacío o None → retorna `RouterResult()` (FR-003) sin invocar
+                al classifier.
+            current_state: Estado actual del FSM en GoldenBridge. **Requerido
+                por contrato** (drop-in con legacy), pero **ignorado por el
+                adapter** — el classifier opera sólo sobre `transcript`.
+            transitions: Estados posibles desde `current_state`. **Requerido
+                por contrato**, **ignorado y NO mutado por el adapter**
+                (FR-009). Sólo se lee como referencia documental.
+            state_objective: Objetivo del estado. **Ignorado por el adapter**.
+            agent_last_message: Último mensaje del agente. **Ignorado**.
+            system_prompt_modifier: Modificador de prompt. **Ignorado**.
+            extract_fields: Lista de campos a extraer del transcript. Si está
+                presente, **el adapter retorna `extracted=None`** (FR-008):
+                la extracción es responsabilidad del LLM downstream, no del
+                clasificador.
+            intent_descriptions: Descripciones de intents. **Ignorado**.
+
+        Returns:
+            `RouterResult` inmutable con `intent`, `confidence` (softmax
+            ∈ [0.0, 1.0]) y `latency_ms` poblados; `transition` y
+            `extracted` siempre `None` en Fase 1.
+
+        Raises:
+            Cualquier excepción que propague desde `self.classifier.predict()`
+            (RuntimeError, etc.). **No catchear** — Constitution Principio X:
+            sin silent fallback.
+
+        Notes:
+            - **Constitution Principio II (Plano 3)**: cero queries DB, cero
+              validación de modelo en runtime. Si `__init__` retornó, el
+              modelo está garantizado cargado por construcción (FR-014).
+            - Latencia medida con `time.monotonic()` cubriendo embedding +
+              TF-IDF + LogReg + abstención (todo el pipeline).
+        """
         # FR-003: transcript vacío → RouterResult vacío sin invocar al classifier.
         if not transcript:
             return RouterResult()
