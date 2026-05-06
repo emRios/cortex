@@ -109,8 +109,26 @@ async def classify_intent(
 - What happens when transcript contains non-ASCII characters? (handled by classifier; adapter passes through)
 - What happens when `transitions` dict is empty? (adapter still classifies intent; GoldenBridge logic determines next state)
 - What happens when state is unknown to classifier? (adapter classifies based on transcript; state is context, not blocker)
-- What happens if classifier model is not loaded? (adapter raises exception; GoldenBridge can choose to skip/fallback)
+- What happens if classifier model is not loaded? (validation occurs at adapter instantiation during boot/reload; if model fails to load, adapter is not instantiated and GB never starts with broken adapter; if model fails exceptionally at runtime, exception propagates)
 - What happens if classifier classifies an intent not in current state's transitions? (adapter returns the intent; GoldenBridge applies confidence threshold and flow logic)
+
+---
+
+## Clarifications
+
+### Session 2026-05-06
+
+- Q1: Error handling strategy for unavailable classifier model → A: Validate classifier model availability at adapter instantiation (boot/reload time, per Constitution Principle IV). If model load fails, adapter does not instantiate and GoldenBridge never starts with broken adapter. During turn execution, assume classifier is available (no runtime validation). If model fails exceptionally at runtime, exception propagates (no masking with empty RouterResult, as per Constitution Principle X).
+  - **Rationale**: Respects Principle IV (validation in activation, not turn), maintains turn path performance (Principle II, Plane 3), aligns with Acuerdos Sección 2 (strict plane separation), prevents silent failures (Principle X).
+
+- Q2: Performance target strictness for latency → A: Remove invented target (SC-002's "sub-100ms p95" has no source in CORTEX_ACUERDOS.md). Measure latency via RouterResult.latency_ms for observability; define quantitative target post-deployment with real baseline data. No hard-coded threshold in Fase 1.
+  - **Rationale**: Respects "no invented requirements" principle; Constitution Principle II defines Plane 3 as zero-DB-queries (achieved), not latency targets; Acuerdos defines no SLA; measure first, optimize after data.
+
+- Q3: Input validation responsibility boundary → A: Minimal validation per Acuerdos: only FR-003 (empty/None transcript → empty RouterResult). GoldenBridge guarantees structural validity of all other parameters (current_state, transitions, etc.) per existing contract; adapter performs no additional validation to maintain drop-in replacement property with legacy IntentRouter. Classifier output not validated (softmax enforces confidence range 0.0–1.0).
+  - **Rationale**: Option A duplicates GB validation and breaks drop-in property; Option B is vague; Option C invents validation layer without Acuerdos basis or real failure mode. Respects "no invented requisites" principle and Constitution Principle I (immutable drop-in contract).
+
+- Q4: Success criteria for classification accuracy (SC-006) → A: Convert SC-006 to [TBD — BLOCKED] status. No baseline exists; test dataset (30 intents) is P1 pending per Acuerdos Sección 11 (docs/PROMPT_DATASET_30_INTENTS.md). Legacy IntentRouter accuracy not recorded. Accuracy criterion will be defined post-dataset-generation. Expected completion before Fase 1 production deployment.
+  - **Rationale**: SC-006's original "matches baseline" is unquantifiable (no baseline, no dataset, no legacy accuracy data). Respects "no invented requirements" principle. Maintains traceability of blocker (dataset generation) instead of silent omission.
 
 ---
 
@@ -142,6 +160,10 @@ async def classify_intent(
 
 - **FR-012**: Adapter MUST be async-compatible (`async def classify_intent`)
 
+- **FR-013**: Adapter MUST validate classifier model availability at instantiation (boot/reload time, per Constitution Principle IV); instantiation fails if model is not available
+
+- **FR-014**: Adapter MUST NOT perform runtime validation of model availability during `classify_intent()` calls; assumes model is available once instantiated (turn-time validation prohibited per Constitution Principle II, Plane 3)
+
 ### Key Entities
 
 - **RouterResult**: Immutable return contract (dataclass) with 5 fields (intent, transition, confidence, extracted, latency_ms)
@@ -156,7 +178,7 @@ async def classify_intent(
 
 - **SC-001**: Adapter is deployed to production and called by GoldenBridge without code changes to GoldenBridge
 
-- **SC-002**: Classification latency is sub-100ms p95 (measurable via `latency_ms` field)
+- **SC-002**: Classification latency is measured and exposed via `RouterResult.latency_ms` for observability. No latency target is defined in Fase 1; quantitative objective will be established post-deployment based on baseline data. Severe degradation affecting conversational flow will be investigated, but no hard-coded threshold applies (per Constitution Principle II: Plane 3 prohibits DB queries, not latency targets; per Acuerdos: no specific latency SLA defined)
 
 - **SC-003**: Adapter returns valid `RouterResult` for 100% of calls (no unhandled exceptions)
 
@@ -164,7 +186,7 @@ async def classify_intent(
 
 - **SC-005**: Empty transcript returns empty `RouterResult()` consistently
 
-- **SC-006**: Adapter classification accuracy matches or exceeds baseline intent router accuracy on test dataset
+- **SC-006**: [TBD — BLOCKED] Adapter classification accuracy will be validated against baseline once test dataset is generated. Blocked by: `docs/PROMPT_DATASET_30_INTENTS.md` (Acuerdos Sección 11 P1 pendiente). Current IntentRouter legacy accuracy baseline not yet recorded. Quantitative criterion will be defined post-dataset-generation. Expected P1 completion: before production deployment of Fase 1.
 
 ---
 
@@ -185,6 +207,10 @@ async def classify_intent(
 - **No Intent Alias Resolution**: Adapter returns raw classifier output; no mapping or alias resolution at adapter level (mapping happens later in Decision Engine, per Acuerdos Sección 4)
 
 - **Async Compatibility**: Adapter integrates into GoldenBridge's async event loop; adapter implementation supports async/await
+
+- **Input Validation Boundary**: GoldenBridge guarantees structural validity of all parameters (current_state, transitions, state_objective, agent_last_message, system_prompt_modifier, extract_fields, intent_descriptions) per its existing contract. Adapter performs NO additional validation beyond FR-003 (empty/None transcript handling) to preserve drop-in replacement property with legacy IntentRouter.
+
+- **Classifier Output Validation**: Classifier output (intent label, confidence score) is not validated. Confidence range (0.0–1.0) is enforced by classifier model architecture (softmax layer); no additional validation required.
 
 ---
 
