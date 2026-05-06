@@ -1,0 +1,2 @@
+"""Thin release workflow coordinator."""
+
