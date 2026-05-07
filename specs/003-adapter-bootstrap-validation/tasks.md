@@ -29,8 +29,9 @@
 **Purpose**: Definir las clases de excepción y la constante de versiones soportadas. **Bloquea todas las User Stories** — ningún test puede escribirse sin estas clases.
 
 - [ ] T002 Definir `SUPPORTED_BUNDLE_VERSIONS: frozenset[int] = frozenset({1})` y las 4 clases de excepción (`AdapterBootstrapError`, `UnsupportedBundleVersionError`, `BundleIntegrityError`, `EmbedderDimensionMismatchError`) en `src/intent_classifier_adapter.py`, entre el bloque de imports (T001) y la definición de `RouterResult`
+- [ ] T003 Añadir fixture `valid_bundle_dir(tmp_path)` en `tests/test_intent_classifier_adapter.py` que crea `metadata.json` con `version: 1`, `classes: ["intent_0", ..., "intent_6"]`, `threshold: 0.4`, `margin: 0.2` — usada por los tests de US1 a US4
 
-**Checkpoint**: `from intent_classifier_adapter import AdapterBootstrapError, UnsupportedBundleVersionError, BundleIntegrityError, EmbedderDimensionMismatchError` funciona. Las 4 clases son importables. `RouterResult` y `IntentClassifierAdapter` permanecen byte-idénticos a v1.1.0.
+**Checkpoint**: `from intent_classifier_adapter import AdapterBootstrapError, UnsupportedBundleVersionError, BundleIntegrityError, EmbedderDimensionMismatchError` funciona. Las 4 clases son importables. Fixture `valid_bundle_dir` disponible para todos los tests. `RouterResult` y `IntentClassifierAdapter` permanecen byte-idénticos a v1.1.0.
 
 ---
 
@@ -44,8 +45,7 @@
 
 > **Escribir y verificar que fallan ANTES de implementar T005**
 
-- [ ] T003 [US1] Añadir fixture `valid_bundle_dir(tmp_path)` en `tests/test_intent_classifier_adapter.py` que crea `metadata.json` con `version: 1`, `classes`, `threshold`, `margin` válidos (usada por US2–US4 también)
-- [ ] T004 [US1] Añadir `test_unsupported_bundle_version` en `tests/test_intent_classifier_adapter.py`: crea `metadata.json` con `{"version": 99, "classes": [...], "threshold": 0.4, "margin": 0.2}` en `tmp_path`; mockea `IntentClassifier` con `clf.classes_` configurado; usa `structlog.testing.capture_logs()` para capturar logs; verifica que `pytest.raises(UnsupportedBundleVersionError)` y que `model_load_success` no está en los eventos capturados
+- [ ] T004 [US1] Añadir `test_unsupported_bundle_version` en `tests/test_intent_classifier_adapter.py`: crea `metadata.json` con `{"version": 99, "classes": [...], "threshold": 0.4, "margin": 0.2}` en `tmp_path`; mockea `IntentClassifier` con `clf.classes_` configurado; usa `structlog.testing.capture_logs()`; verifica `pytest.raises(UnsupportedBundleVersionError) as exc_info` y que `str(exc_info.value)` contiene `"99"` (versión leída) y `"[1]"` (versiones soportadas); verifica que `model_load_success` no está en los eventos capturados
 
 ### Implementación de US1
 
@@ -65,7 +65,7 @@
 
 > **Escribir y verificar que fallan ANTES de implementar T007**
 
-- [ ] T006 [US2] Añadir `test_bundle_integrity_error` en `tests/test_intent_classifier_adapter.py`: usa `valid_bundle_dir(tmp_path)` con `version: 1` pero `classes: ["a", "b", "extra"]`; configura mock con `instance.clf.classes_ = ["a", "b"]`; usa `capture_logs()`; verifica `pytest.raises(BundleIntegrityError)` y ausencia de `model_load_success` en logs
+- [ ] T006 [US2] Añadir `test_bundle_integrity_error` en `tests/test_intent_classifier_adapter.py`: usa `valid_bundle_dir(tmp_path)` con `version: 1` pero `classes: ["a", "b", "extra"]`; configura mock con `instance.clf.classes_ = ["a", "b"]`; usa `capture_logs()`; verifica `pytest.raises(BundleIntegrityError) as exc_info` y que `str(exc_info.value)` contiene los conteos (`"3"`, `"2"`) y la clase diferente (`"extra"`); verifica ausencia de `model_load_success` en logs
 
 ### Implementación de US2
 
@@ -85,7 +85,7 @@
 
 > **Escribir y verificar que fallan ANTES de implementar T009**
 
-- [ ] T008 [US3] Añadir `test_embedder_dimension_mismatch` en `tests/test_intent_classifier_adapter.py`: usa `valid_bundle_dir(tmp_path)` con clases coincidentes; configura mock con `instance.clf.n_features_in_ = 1100` y `instance.tfidf.transform.return_value` de shape `(1, 100)` (expected=1000); mockea `embed_batch` para retornar array de shape `(1, 512)` (observed=512); usa `capture_logs()`; verifica `pytest.raises(EmbedderDimensionMismatchError)` con `observed_dim=512`, `expected_dim=1000`, y ausencia de `model_load_success`
+- [ ] T008 [US3] Añadir `test_embedder_dimension_mismatch` en `tests/test_intent_classifier_adapter.py`: usa `valid_bundle_dir(tmp_path)` con clases coincidentes; configura mock con `instance.clf.n_features_in_ = 1100` y `instance.tfidf.transform.return_value` de shape `(1, 100)` (expected=1000); mockea `embed_batch` para retornar array de shape `(1, 512)` (observed=512); usa `capture_logs()`; verifica `pytest.raises(EmbedderDimensionMismatchError) as exc_info` y que `str(exc_info.value)` contiene `"512"` (observed), `"1000"` (expected) y el path del bundle; verifica ausencia de `model_load_success` en logs
 
 ### Implementación de US3
 
@@ -127,9 +127,9 @@
 
 - **Setup (Phase 1)**: Sin dependencias — comenzar aquí
 - **Foundational (Phase 2)**: Depende de Phase 1 — **bloquea todas las User Stories**
-- **US1 (Phase 3)**: Depende de Phase 2
-- **US2 (Phase 4)**: Depende de Phase 2; independiente de US1 (pero US1 establece el patrón de test)
-- **US3 (Phase 5)**: Depende de Phase 2; independiente de US1 y US2
+- **US1 (Phase 3)**: Depende de Phase 2 (incluye T003)
+- **US2 (Phase 4)**: Depende de Phase 2 (incluye T003); paralelo a US1 y US3
+- **US3 (Phase 5)**: Depende de Phase 2 (incluye T003); paralelo a US1 y US2
 - **US4 (Phase 6)**: Depende de Phase 3+4+5 (las tres validaciones deben estar implementadas para el happy path completo)
 - **Polish (Phase 7)**: Depende de Phase 6 (implementación completa)
 
@@ -137,8 +137,8 @@
 
 ```
 T001 → T002 → T003 → T004 → T005 (US1)
-              T003 → T006 → T007 (US2, paralelo a US1 post-T002)
-              T003 → T008 → T009 (US3, paralelo a US1/US2 post-T002)
+                     T006 → T007 (US2, paralelo a US1 post-T003)
+                     T008 → T009 (US3, paralelo a US1/US2 post-T003)
 T005 + T007 + T009 → T010 → T011 (US4)
 T011 → T012 [P], T013 [P]
 ```
@@ -154,18 +154,17 @@ T011 → T012 [P], T013 [P]
 ## Parallel Example: US1 + US2 + US3 en paralelo
 
 ```bash
-# Una vez completadas Phase 1 y Phase 2:
+# Una vez completadas Phase 1 y Phase 2 (incluyendo T003 — fixture compartida):
 
 # Desarrollador A — US1:
-Task: "T003 Fixture valid_bundle_dir en tests/test_intent_classifier_adapter.py"
 Task: "T004 test_unsupported_bundle_version en tests/test_intent_classifier_adapter.py"
 Task: "T005 Validación 1 en src/intent_classifier_adapter.py"
 
-# Desarrollador B — US2:
+# Desarrollador B — US2 (paralelo a A):
 Task: "T006 test_bundle_integrity_error en tests/test_intent_classifier_adapter.py"
 Task: "T007 Validación 2 en src/intent_classifier_adapter.py"
 
-# Desarrollador C — US3:
+# Desarrollador C — US3 (paralelo a A y B):
 Task: "T008 test_embedder_dimension_mismatch en tests/test_intent_classifier_adapter.py"
 Task: "T009 Validación 3 en src/intent_classifier_adapter.py"
 ```
