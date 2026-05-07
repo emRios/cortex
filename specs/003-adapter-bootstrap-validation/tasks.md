@@ -18,7 +18,7 @@
 
 **Purpose**: Agregar imports a nivel de módulo que la implementación y los mocks requieren. Sin estos imports a nivel de módulo, `patch("intent_classifier_adapter.embed_batch")` no funcionará.
 
-- [ ] T001 Añadir `import json` y `from intent_router.embedder import embed_batch` a nivel de módulo en `src/intent_classifier_adapter.py` (después de los imports existentes, antes de `RouterResult`)
+- [x] T001 Añadir `import json` y `from intent_router.embedder import embed_batch` a nivel de módulo en `src/intent_classifier_adapter.py` (después de los imports existentes, antes de `RouterResult`)
 
 **Checkpoint**: El módulo importa correctamente sin errores. Los imports existentes y `classify_intent` no cambian.
 
@@ -28,8 +28,8 @@
 
 **Purpose**: Definir las clases de excepción y la constante de versiones soportadas. **Bloquea todas las User Stories** — ningún test puede escribirse sin estas clases.
 
-- [ ] T002 Definir `SUPPORTED_BUNDLE_VERSIONS: frozenset[int] = frozenset({1})` y las 4 clases de excepción (`AdapterBootstrapError`, `UnsupportedBundleVersionError`, `BundleIntegrityError`, `EmbedderDimensionMismatchError`) en `src/intent_classifier_adapter.py`, entre el bloque de imports (T001) y la definición de `RouterResult`
-- [ ] T003 Añadir fixture `valid_bundle_dir(tmp_path)` en `tests/test_intent_classifier_adapter.py` que crea `metadata.json` con `version: 1`, `classes: ["intent_0", ..., "intent_6"]`, `threshold: 0.4`, `margin: 0.2` — usada por los tests de US1 a US4
+- [x] T002 Definir `SUPPORTED_BUNDLE_VERSIONS: frozenset[int] = frozenset({1})` y las 4 clases de excepción (`AdapterBootstrapError`, `UnsupportedBundleVersionError`, `BundleIntegrityError`, `EmbedderDimensionMismatchError`) en `src/intent_classifier_adapter.py`, entre el bloque de imports (T001) y la definición de `RouterResult`
+- [x] T003 Añadir fixture `valid_bundle_dir(tmp_path)` en `tests/test_intent_classifier_adapter.py` que crea `metadata.json` con `version: 1`, `classes: ["intent_0", ..., "intent_6"]`, `threshold: 0.4`, `margin: 0.2` — usada por los tests de US1 a US4
 
 **Checkpoint**: `from intent_classifier_adapter import AdapterBootstrapError, UnsupportedBundleVersionError, BundleIntegrityError, EmbedderDimensionMismatchError` funciona. Las 4 clases son importables. Fixture `valid_bundle_dir` disponible para todos los tests. `RouterResult` y `IntentClassifierAdapter` permanecen byte-idénticos a v1.1.0.
 
@@ -45,11 +45,11 @@
 
 > **Escribir y verificar que fallan ANTES de implementar T005**
 
-- [ ] T004 [US1] Añadir `test_unsupported_bundle_version` en `tests/test_intent_classifier_adapter.py`: crea `metadata.json` con `{"version": 99, "classes": [...], "threshold": 0.4, "margin": 0.2}` en `tmp_path`; mockea `IntentClassifier` con `clf.classes_` configurado; usa `structlog.testing.capture_logs()`; verifica `pytest.raises(UnsupportedBundleVersionError) as exc_info` y que `str(exc_info.value)` contiene `"99"` (versión leída) y `"[1]"` (versiones soportadas); verifica que `model_load_success` no está en los eventos capturados
+- [x] T004 [US1] Añadir `test_unsupported_bundle_version` en `tests/test_intent_classifier_adapter.py`: crea `metadata.json` con `{"version": 99, "classes": [...], "threshold": 0.4, "margin": 0.2}` en `tmp_path`; mockea `IntentClassifier` con `clf.classes_` configurado; usa `structlog.testing.capture_logs()`; verifica `pytest.raises(UnsupportedBundleVersionError) as exc_info` y que `str(exc_info.value)` contiene `"99"` (versión leída) y `"[1]"` (versiones soportadas); verifica que `model_load_success` no está en los eventos capturados
 
 ### Implementación de US1
 
-- [ ] T005 [US1] Implementar Validación 1 en `IntentClassifierAdapter.__init__` en `src/intent_classifier_adapter.py`: leer `metadata.json` desde `bundle_dir` con `json.loads(...)`, obtener `version = metadata.get("version")`, levantar `UnsupportedBundleVersionError` si `version not in SUPPORTED_BUNDLE_VERSIONS` (insertar después de `self.classifier.load(bundle_dir)`, antes del log `model_load_success`)
+- [x] T005 [US1] Implementar Validación 1 en `IntentClassifierAdapter.__init__` en `src/intent_classifier_adapter.py`: leer `metadata.json` desde `bundle_dir` con `json.loads(...)`, obtener `version = metadata.get("version")`, levantar `UnsupportedBundleVersionError` si `version not in SUPPORTED_BUNDLE_VERSIONS` (insertar después de `self.classifier.load(bundle_dir)`, antes del log `model_load_success`)
 
 **Checkpoint**: `test_unsupported_bundle_version` pasa. Bundle con `version: 99` (int) levanta `UnsupportedBundleVersionError`. Bundle con `version: 1` continúa sin excepción. Todos los tests previos de `classify_intent` siguen pasando.
 
@@ -65,11 +65,11 @@
 
 > **Escribir y verificar que fallan ANTES de implementar T007**
 
-- [ ] T006 [US2] Añadir `test_bundle_integrity_error` en `tests/test_intent_classifier_adapter.py`: usa `valid_bundle_dir(tmp_path)` con `version: 1` pero `classes: ["a", "b", "extra"]`; configura mock con `instance.clf.classes_ = ["a", "b"]`; usa `capture_logs()`; verifica `pytest.raises(BundleIntegrityError) as exc_info` y que `str(exc_info.value)` contiene los conteos (`"3"`, `"2"`) y la clase diferente (`"extra"`); verifica ausencia de `model_load_success` en logs
+- [x] T006 [US2] Añadir `test_bundle_integrity_error` en `tests/test_intent_classifier_adapter.py`: usa `valid_bundle_dir(tmp_path)` con `version: 1` pero `classes: ["a", "b", "extra"]`; configura mock con `instance.clf.classes_ = ["a", "b"]`; usa `capture_logs()`; verifica `pytest.raises(BundleIntegrityError) as exc_info` y que `str(exc_info.value)` contiene los conteos (`"3"`, `"2"`) y la clase diferente (`"extra"`); verifica ausencia de `model_load_success` en logs
 
 ### Implementación de US2
 
-- [ ] T007 [US2] Implementar Validación 2 en `IntentClassifierAdapter.__init__` en `src/intent_classifier_adapter.py`: comparar `set(metadata.get("classes", []))` con `set(self.classifier.clf.classes_)`; si difieren, calcular `symmetric_difference` y levantar `BundleIntegrityError` con conteos y diff (insertar después de Validación 1)
+- [x] T007 [US2] Implementar Validación 2 en `IntentClassifierAdapter.__init__` en `src/intent_classifier_adapter.py`: comparar `set(metadata.get("classes", []))` con `set(self.classifier.clf.classes_)`; si difieren, calcular `symmetric_difference` y levantar `BundleIntegrityError` con conteos y diff (insertar después de Validación 1)
 
 **Checkpoint**: `test_bundle_integrity_error` pasa. `metadata.classes = ["a","b","extra"]` vs `clf.classes_ = ["a","b"]` levanta `BundleIntegrityError`. Clases coincidentes no levantan excepción. Tests de US1 y previos siguen pasando.
 
@@ -85,11 +85,11 @@
 
 > **Escribir y verificar que fallan ANTES de implementar T009**
 
-- [ ] T008 [US3] Añadir `test_embedder_dimension_mismatch` en `tests/test_intent_classifier_adapter.py`: usa `valid_bundle_dir(tmp_path)` con clases coincidentes; configura mock con `instance.clf.n_features_in_ = 1100` y `instance.tfidf.transform.return_value` de shape `(1, 100)` (expected=1000); mockea `embed_batch` para retornar array de shape `(1, 512)` (observed=512); usa `capture_logs()`; verifica `pytest.raises(EmbedderDimensionMismatchError) as exc_info` y que `str(exc_info.value)` contiene `"512"` (observed), `"1000"` (expected) y el path del bundle; verifica ausencia de `model_load_success` en logs
+- [x] T008 [US3] Añadir `test_embedder_dimension_mismatch` en `tests/test_intent_classifier_adapter.py`: usa `valid_bundle_dir(tmp_path)` con clases coincidentes; configura mock con `instance.clf.n_features_in_ = 1100` y `instance.tfidf.transform.return_value` de shape `(1, 100)` (expected=1000); mockea `embed_batch` para retornar array de shape `(1, 512)` (observed=512); usa `capture_logs()`; verifica `pytest.raises(EmbedderDimensionMismatchError) as exc_info` y que `str(exc_info.value)` contiene `"512"` (observed), `"1000"` (expected) y el path del bundle; verifica ausencia de `model_load_success` en logs
 
 ### Implementación de US3
 
-- [ ] T009 [US3] Implementar Validación 3 en `IntentClassifierAdapter.__init__` en `src/intent_classifier_adapter.py`: llamar `embed_batch(["test"], self.classifier.tokenizer, self.classifier.session)`; calcular `observed_dim = emb.shape[1]` y `expected_dim = self.classifier.clf.n_features_in_ - self.classifier.tfidf.transform(["test"]).shape[1]`; si difieren, levantar `EmbedderDimensionMismatchError` con dims, paths y acción sugerida (insertar después de Validación 2)
+- [x] T009 [US3] Implementar Validación 3 en `IntentClassifierAdapter.__init__` en `src/intent_classifier_adapter.py`: llamar `embed_batch(["test"], self.classifier.tokenizer, self.classifier.session)`; calcular `observed_dim = emb.shape[1]` y `expected_dim = self.classifier.clf.n_features_in_ - self.classifier.tfidf.transform(["test"]).shape[1]`; si difieren, levantar `EmbedderDimensionMismatchError` con dims, paths y acción sugerida (insertar después de Validación 2)
 
 **Checkpoint**: `test_embedder_dimension_mismatch` pasa. Dimensión observada ≠ esperada levanta `EmbedderDimensionMismatchError`. Dimensiones iguales continúan sin excepción. Tests de US1, US2 y previos siguen pasando.
 
@@ -103,7 +103,7 @@
 
 ### Tests para US4
 
-- [ ] T010 [US4] Añadir `test_bootstrap_happy_path` en `tests/test_intent_classifier_adapter.py`: usa `valid_bundle_dir(tmp_path)` con `version: 1` y `classes` coincidentes con `clf.classes_`; mockea `embed_batch` para retornar array de shape `(1, 1024)` coherente con `clf.n_features_in_`; usa `capture_logs()`; verifica que `__init__` no levanta excepción, que exactamente un evento `model_load_success` aparece en los logs, y que `bool(adapter) is True`
+- [x] T010 [US4] Añadir `test_bootstrap_happy_path` en `tests/test_intent_classifier_adapter.py`: usa `valid_bundle_dir(tmp_path)` con `version: 1` y `classes` coincidentes con `clf.classes_`; mockea `embed_batch` para retornar array de shape `(1, 1024)` coherente con `clf.n_features_in_`; usa `capture_logs()`; verifica que `__init__` no levanta excepción, que exactamente un evento `model_load_success` aparece en los logs, y que `bool(adapter) is True`
 - [ ] T011 [P] [US4] Ejecutar suite completa de tests del adapter y verificar que ningún test previo regresa: `pytest tests/test_intent_classifier_adapter.py -v` — todos deben pasar (Plano 3 byte-idéntico)
 
 **Checkpoint**: Suite completa del adapter pasa. `test_bootstrap_happy_path` verifica el happy path. Cero regresiones en tests de `classify_intent` y `RouterResult`.
