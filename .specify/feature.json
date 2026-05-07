@@ -1,6 +1,6 @@
 {
-  "feature_directory": "specs/003-adapter-bootstrap-validation",
+  "feature_directory": "specs/004-env-config-paths",
   "created_at": "2026-05-07",
-  "spec_file": "specs/003-adapter-bootstrap-validation/spec.md",
-  "checklist_file": "specs/003-adapter-bootstrap-validation/checklists/requirements.md"
+  "spec_file": "specs/004-env-config-paths/spec.md",
+  "checklist_file": "specs/004-env-config-paths/checklists/requirements.md"
 }
