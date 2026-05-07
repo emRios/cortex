@@ -625,17 +625,23 @@ def test_init_with_only_bundle_dir_uses_model_dir_default(patched_classifier, va
     assert patched_classifier.call_args.kwargs["model_dir"] == MODEL_DIR
 
 
-# T006 — US1 #3: bundle_dir es obligatorio → TypeError sin tocar filesystem
-def test_init_requires_bundle_dir():
-    """US1 #3 / SC-005: bundle_dir no tiene default. Llamar IntentClassifierAdapter()
-    sin argumentos debe levantar TypeError ANTES de tocar el filesystem (no se
+# T006 — US1 #3 / US3: bundle_dir no configurado → MissingBundleConfigurationError
+def test_init_requires_bundle_dir(monkeypatch):
+    """US1 #3 / US3 / SC-004: sin bundle_dir explícito ni CORTEX_BUNDLE_DIR,
+    levanta MissingBundleConfigurationError ANTES de tocar el filesystem (no se
     invoca el constructor de IntentClassifier; por eso este test no usa
     patched_classifier).
     """
-    from intent_classifier_adapter import IntentClassifierAdapter
+    monkeypatch.delenv("CORTEX_BUNDLE_DIR", raising=False)
 
-    with pytest.raises(TypeError):
-        IntentClassifierAdapter()  # type: ignore[call-arg]
+    from intent_classifier_adapter import IntentClassifierAdapter, MissingBundleConfigurationError
+
+    with pytest.raises(MissingBundleConfigurationError) as exc_info:
+        IntentClassifierAdapter()
+
+    msg = str(exc_info.value)
+    assert "CORTEX_BUNDLE_DIR" in msg
+    assert "bundle_dir" in msg
 
 
 # T009 — US3 #1: ONNX inválido → constructor raisea ANTES de .load()
@@ -778,3 +784,60 @@ def test_bootstrap_happy_path(patched_classifier, valid_bundle_dir, patched_embe
     assert bool(adapter) is True
     success_events = [e for e in cap_logs if e["event"] == "model_load_success"]
     assert len(success_events) == 1
+
+
+# ---------------------------------------------------------------------------
+# Phase 2-4 — Spec 004: configuración por variables de entorno (US1, US2, US3)
+# ---------------------------------------------------------------------------
+
+# T004 [US1] — CORTEX_BUNDLE_DIR usada cuando no hay bundle_dir explícito
+def test_bundle_dir_from_env(monkeypatch, patched_classifier, valid_bundle_dir, patched_embed_batch):
+    """US1 / SC-002: CORTEX_BUNDLE_DIR definida → adapter arranca sin param explícito
+    y bundle_dir resuelto al valor de la variable de entorno."""
+    monkeypatch.setenv("CORTEX_BUNDLE_DIR", str(valid_bundle_dir))
+
+    from intent_classifier_adapter import IntentClassifierAdapter
+
+    adapter = IntentClassifierAdapter()
+
+    assert str(adapter.bundle_dir) == str(valid_bundle_dir)
+
+
+# T005 [US1] — CORTEX_ONNX_DIR reflejada en onnx_dir vía MODEL_DIR patched
+def test_onnx_dir_from_env(monkeypatch, patched_classifier, valid_bundle_dir, patched_embed_batch):
+    """US1 / SC-002: MODEL_DIR patcheado simula efecto de CORTEX_ONNX_DIR definida.
+    onnx_dir del adapter toma el valor de MODEL_DIR (que en producción se resuelve
+    desde CORTEX_ONNX_DIR en config.py al importar).
+    """
+    monkeypatch.setattr("intent_classifier_adapter.MODEL_DIR", Path("/test/onnx"))
+
+    from intent_classifier_adapter import IntentClassifierAdapter
+
+    adapter = IntentClassifierAdapter(bundle_dir=str(valid_bundle_dir))
+
+    assert str(adapter.onnx_dir) == "/test/onnx"
+
+
+# T006 [US2] — parámetro explícito gana sobre CORTEX_BUNDLE_DIR
+def test_explicit_bundle_dir_wins_over_env(monkeypatch, patched_classifier, valid_bundle_dir, patched_embed_batch):
+    """US2 / SC-002: con CORTEX_BUNDLE_DIR=/from/env, bundle_dir explícito gana."""
+    monkeypatch.setenv("CORTEX_BUNDLE_DIR", "/from/env")
+
+    from intent_classifier_adapter import IntentClassifierAdapter
+
+    adapter = IntentClassifierAdapter(bundle_dir=str(valid_bundle_dir))
+
+    assert str(adapter.bundle_dir) == str(valid_bundle_dir)
+    assert str(adapter.bundle_dir) != "/from/env"
+
+
+# T008 [US3] — CORTEX_BUNDLE_DIR vacío equivale a no definida
+def test_empty_env_raises_missing_error(monkeypatch):
+    """US3 / FR-004 / SC-002: CORTEX_BUNDLE_DIR='' trata como no configurada
+    → MissingBundleConfigurationError (string vacío se ignora)."""
+    monkeypatch.setenv("CORTEX_BUNDLE_DIR", "")
+
+    from intent_classifier_adapter import IntentClassifierAdapter, MissingBundleConfigurationError
+
+    with pytest.raises(MissingBundleConfigurationError):
+        IntentClassifierAdapter()

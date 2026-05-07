@@ -50,6 +50,33 @@ Clasificador de intents. Recibe texto crudo del STT y retorna un intent con conf
 
 `IntentClassifierAdapter` — el adapter que GoldenBridge instancia — ejecuta tres validaciones de integridad durante el bootstrap (Plano de carga, `__init__`) antes de marcarse como listo: **(1) versión del bundle**: verifica que `metadata.json` declara una versión soportada (`SUPPORTED_BUNDLE_VERSIONS`); si no, levanta `UnsupportedBundleVersionError`. **(2) coherencia de clases**: verifica que `metadata["classes"]` coincide exactamente con `clf.classes_` del LogReg cargado; si difieren, levanta `BundleIntegrityError` con los conteos y la diferencia simétrica. **(3) compatibilidad de dimensión de embedding**: ejecuta una sonda ONNX con texto dummy y compara la dimensión producida contra la esperada por el LogReg; si difieren, levanta `EmbedderDimensionMismatchError` con dims, paths y acción correctiva. Las tres excepciones heredan de `AdapterBootstrapError`. Si cualquier validación falla, la excepción se propaga al arranque — GoldenBridge no inicia con un bundle incompatible. Estas validaciones se ejecutan exactamente una vez en bootstrap; durante el turno (Plano 3), cero validaciones adicionales.
 
+#### Configuración por ambiente
+
+Las rutas del adapter se resuelven con la siguiente precedencia (de mayor a menor):
+
+| Parámetro | Fuente 1 (mayor precedencia) | Fuente 2 | Fuente 3 (fallback) |
+|-----------|------------------------------|----------|---------------------|
+| `bundle_dir` | Parámetro explícito en constructor | `CORTEX_BUNDLE_DIR` (variable de entorno) | Error `MissingBundleConfigurationError` |
+| `onnx_dir` | Parámetro explícito en constructor | `CORTEX_ONNX_DIR` (variable de entorno) | `/opt/models/bge-m3-onnx` |
+
+`CORTEX_BUNDLE_DIR` es obligatoria si no se pasa `bundle_dir` explícito. Un string vacío se trata como no definida. `CORTEX_ONNX_DIR` es opcional; si no está definida, se usa el fallback retrocompatible.
+
+**Ejemplo Docker (docker-compose o Dockerfile)**:
+```yaml
+environment:
+  - CORTEX_BUNDLE_DIR=/srv/bundles/intent_v1
+  - CORTEX_ONNX_DIR=/opt/models/bge-m3-onnx  # opcional si coincide con el fallback
+```
+
+**Ejemplo systemd**:
+```ini
+[Service]
+Environment=CORTEX_BUNDLE_DIR=/srv/bundles/intent_v1
+Environment=CORTEX_ONNX_DIR=/opt/models/bge-m3-onnx
+```
+
+Con las variables de entorno definidas, el adapter puede instanciarse sin parámetros: `IntentClassifierAdapter()`. Los callers que ya pasan `bundle_dir` explícito no necesitan cambiar su código.
+
 ### `decision_engine` (1,297 líneas)
 
 Motor de reglas de negocio. Recibe un `engine_intent` (operativo) más el contexto del cliente (`dias_mora`, `saldo`, `promesas_rotas`) y evalúa reglas cargadas en el KnowledgeStore. Retorna acción, `strategy_prompt`, variables calculadas, eventos y escalación. Opera sobre un snapshot en memoria que cargó las reglas de `decision_rules` al arrancar. No conoce al Intent Router, no conoce `cortex_runtime`, no conoce los mappings. Solo sabe evaluar reglas.

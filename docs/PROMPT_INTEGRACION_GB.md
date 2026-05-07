@@ -109,15 +109,18 @@ intent_router_instance = IntentRouter(
 class IntentClassifierAdapter:
     def __init__(
         self,
-        bundle_dir: str | Path,                 # tfidf+logreg+metadata (versionado en repo). OBLIGATORIO.
-        onnx_dir: str | Path = MODEL_DIR,       # BGE-M3 ONNX + tokenizer (gestionado por Ops).
+        bundle_dir: str | Path | None = None,  # tfidf+logreg+metadata. Opcional: puede venir de CORTEX_BUNDLE_DIR.
+        onnx_dir: str | Path | None = None,    # BGE-M3 ONNX + tokenizer. Opcional: puede venir de CORTEX_ONNX_DIR.
         threshold: float = DEFAULT_THRESHOLD,  # threshold INTERNO de abstención del classifier
         margin: float = DEFAULT_MARGIN,         # margin INTERNO de abstención del classifier
     ):
-        # Carga ONNX desde onnx_dir y bundle (tfidf+logreg+metadata) desde bundle_dir
-        # Valida disponibilidad de modelo (FR-013): tokenizer + ONNX session + sklearn artifacts
+        # Resolución de rutas (precedencia: param > variable de entorno > fallback/error):
+        #   bundle_dir: param > CORTEX_BUNDLE_DIR > MissingBundleConfigurationError
+        #   onnx_dir:   param > MODEL_DIR (que incorpora CORTEX_ONNX_DIR) > /opt/models/bge-m3-onnx
+        # Validaciones de integridad: versión bundle, coherencia clases, dimensión embedding.
         # Raises FileNotFoundError si faltan archivos (constructor → ONNX, .load → bundle)
         # Raises RuntimeError si ONNX session no inicia
+        # Raises MissingBundleConfigurationError si bundle_dir no está configurado por ningún medio
 ```
 
 **Aclaraciones importantes:**
@@ -189,13 +192,16 @@ intent_router_instance = IntentRouter(
     max_tokens=router_config.get("max_tokens", 150),
 )
 
-# DESPUÉS (Fase 1):
+# DESPUÉS (Fase 1) — opción A: rutas desde variables de entorno (recomendado para producción):
 from intent_classifier_adapter import IntentClassifierAdapter
 
+# Con CORTEX_BUNDLE_DIR y opcionalmente CORTEX_ONNX_DIR definidas en el entorno:
+intent_router_instance = IntentClassifierAdapter()
+
+# DESPUÉS (Fase 1) — opción B: rutas explícitas en código (tests, scripts puntuales):
 intent_router_instance = IntentClassifierAdapter(
     bundle_dir=config["intent_classifier"]["bundle_path"],
-    # onnx_dir omitido → usa MODEL_DIR (/opt/models/bge-m3-onnx).
-    # Pasar onnx_dir explícito sólo si Ops lo cambia.
+    # onnx_dir omitido → usa CORTEX_ONNX_DIR del entorno o /opt/models/bge-m3-onnx como fallback.
 )
 ```
 
@@ -210,8 +216,10 @@ La clase `IntentRouter` legacy puede:
 ### `config/default.yaml` (~3 líneas)
 
 ```yaml
+# Opción A (recomendada): rutas por variables de entorno, sin hardcode en config.yaml.
+# Definir CORTEX_BUNDLE_DIR y opcionalmente CORTEX_ONNX_DIR en el entorno de despliegue.
 intent_classifier:
-  bundle_path: "models/intent_router_v1"
+  enabled: true
 ```
 
 ### `websocket_server.py` (0 líneas)
