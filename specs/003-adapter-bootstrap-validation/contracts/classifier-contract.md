@@ -4,7 +4,7 @@
 **Fecha**: 2026-05-07
 **Estabilidad**: Inmutable hacia GoldenBridge (per Constitution Principle I); el constructor (interno de Cortex) admite evolución MINOR.
 
-> **Estado de este archivo**: contenido planeado para reemplazar `specs/002-adapter-split-paths/contracts/classifier-contract.md` durante `/speckit-implement`. Mantenerlo aquí permite revisarlo y aprobarlo en aislamiento antes de tocar el contrato canónico.
+> **Contrato canónico v1.2.0** (implementado 2026-05-07). Reemplaza a `specs/002-adapter-split-paths/contracts/classifier-contract.md` (v1.1.0). Para implementaciones que referencien el contrato del adapter, usar este archivo.
 
 ---
 

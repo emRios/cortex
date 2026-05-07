@@ -114,8 +114,8 @@
 
 **Purpose**: Documentación y contrato canónico.
 
-- [ ] T012 [P] Actualizar `docs/CORTEX_FUNCIONAMIENTO.md` sección de carga de modelos (línea ~49 y área relevante): añadir párrafo que describa las tres validaciones de integridad ejecutadas en bootstrap — versión, clases y dimensión — y los tres tipos de excepción que se propagan si alguna falla
-- [ ] T013 [P] Verificar que `specs/003-adapter-bootstrap-validation/contracts/classifier-contract.md` (v1.2.0) está completo y coherente con la implementación final; añadir nota en el archivo indicando que reemplaza al de `specs/002-adapter-split-paths/contracts/classifier-contract.md`
+- [x] T012 [P] Actualizar `docs/CORTEX_FUNCIONAMIENTO.md` sección de carga de modelos (línea ~49 y área relevante): añadir párrafo que describa las tres validaciones de integridad ejecutadas en bootstrap — versión, clases y dimensión — y los tres tipos de excepción que se propagan si alguna falla
+- [x] T013 [P] Verificar que `specs/003-adapter-bootstrap-validation/contracts/classifier-contract.md` (v1.2.0) está completo y coherente con la implementación final; añadir nota en el archivo indicando que reemplaza al de `specs/002-adapter-split-paths/contracts/classifier-contract.md`
 
 **Checkpoint**: `docs/CORTEX_FUNCIONAMIENTO.md` refleja el comportamiento de bootstrap v1.2.0. El contrato v1.2.0 es el canónico de referencia para esta feature.
 
