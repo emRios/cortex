@@ -20,6 +20,7 @@ Diseño:
 from __future__ import annotations
 
 import json
+import os
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -55,6 +56,10 @@ class BundleIntegrityError(AdapterBootstrapError):
 
 class EmbedderDimensionMismatchError(AdapterBootstrapError):
     """Dimensión de embedding ONNX incompatible con LogisticRegression."""
+
+
+class MissingBundleConfigurationError(AdapterBootstrapError):
+    """bundle_dir no configurado por ningún medio (parámetro ni CORTEX_BUNDLE_DIR)."""
 
 
 # ---------------------------------------------------------------------------
@@ -116,11 +121,27 @@ class IntentClassifierAdapter:
 
     def __init__(
         self,
-        bundle_dir: str | Path,
-        onnx_dir: str | Path = MODEL_DIR,
+        bundle_dir: str | Path | None = None,
+        onnx_dir: str | Path | None = None,
         threshold: float = DEFAULT_THRESHOLD,
         margin: float = DEFAULT_MARGIN,
     ) -> None:
+        # Resolución de bundle_dir: param > CORTEX_BUNDLE_DIR > error (FR-001, FR-004, FR-005)
+        if bundle_dir is None:
+            env_bundle = os.environ.get("CORTEX_BUNDLE_DIR") or ""
+            if not env_bundle:
+                raise MissingBundleConfigurationError(
+                    "bundle_dir no configurado. "
+                    "Opciones: (1) definir variable de entorno CORTEX_BUNDLE_DIR, "
+                    "o (2) pasar bundle_dir explícito al constructor."
+                )
+            bundle_dir = env_bundle
+
+        # Resolución de onnx_dir: param > MODEL_DIR (que incorpora CORTEX_ONNX_DIR, FR-002, FR-006)
+        # Se resuelve en el cuerpo (no en el default) para que monkeypatch sobre MODEL_DIR funcione.
+        if onnx_dir is None:
+            onnx_dir = MODEL_DIR
+
         log.info("model_load_started", bundle_dir=str(bundle_dir), onnx_dir=str(onnx_dir))
 
         # IntentClassifier(__init__) carga ONNX/tokenizer desde onnx_dir;

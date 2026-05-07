@@ -86,9 +86,9 @@ intent_router_instance = IntentRouter(
 classifier_config = config.get("intent_classifier", {})
 if classifier_config.get("enabled", False):
     from intent_classifier_adapter import IntentClassifierAdapter
+    # Rutas resueltas desde variables de entorno: CORTEX_BUNDLE_DIR y opcionalmente CORTEX_ONNX_DIR.
+    # bundle_dir y onnx_dir pueden omitirse si las variables de entorno están definidas.
     intent_router_instance = IntentClassifierAdapter(
-        bundle_dir=classifier_config["bundle_path"],
-        # onnx_dir omitido → usa MODEL_DIR (/opt/models/bge-m3-onnx).
         threshold=classifier_config.get("threshold", 0.4),
         margin=classifier_config.get("margin", 0.2),
     )
@@ -102,14 +102,16 @@ else:
     )
 ```
 
-**Archivo 2: `config/default.yaml` de GoldenBridge (~6 líneas)**
+**Archivo 2: `config/default.yaml` de GoldenBridge (~4 líneas)**
 
 ```yaml
 intent_classifier:
   enabled: false  # opt-in: arrancar en false, activar en staging
-  bundle_path: "/opt/models/intent_router_v1"
   threshold: 0.4
   margin: 0.2
+  # Rutas configuradas por variables de entorno (no en config.yaml):
+  #   CORTEX_BUNDLE_DIR=/srv/bundles/intent_v1
+  #   CORTEX_ONNX_DIR=/opt/models/bge-m3-onnx  (opcional — tiene fallback)
 ```
 
 **Archivo 3: `websocket_server.py` de GoldenBridge — 0 líneas**
