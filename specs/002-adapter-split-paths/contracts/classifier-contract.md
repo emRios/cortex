@@ -4,7 +4,7 @@
 **Fecha**: 2026-05-07
 **Estabilidad**: Inmutable hacia GoldenBridge (per Constitution Principle I); el constructor (interno de Cortex) admite evolución MINOR.
 
-> **Estado de este archivo**: contenido planeado para reemplazar `specs/001-intent-classifier-adapter/contracts/classifier-contract.md` durante `/speckit-implement`. Mantenerlo aquí permite revisarlo y aprobarlo en aislamiento antes de tocar el contrato canónico.
+> **Obsoleto — reemplazado por v1.2.0**. El contrato canónico actual es `specs/003-adapter-bootstrap-validation/contracts/classifier-contract.md`. Este archivo (v1.1.0) se conserva solo por trazabilidad histórica.
 
 ---
 

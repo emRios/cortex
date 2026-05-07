@@ -70,11 +70,9 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 
 Antes de implementar o responder sobre temas no triviales, consulta el doc relevante con `@<ruta>` o léelo directamente. No cargues todo: lee solo el que aplica.
 
-**Spec y modelo funcional**
-- `docs/CORTEX_SPEC.md` — spec funcional de Cortex
-- `docs/CORTEX_MODELO_FUNCIONAL.md` — modelo funcional detallado
-- `docs/CORTEX_FLUJO_COMPLETO.md` — flujo end-to-end del sistema
-- `docs/CORTEX_ACUERDOS.md` — acuerdos y decisiones de arquitectura
+**Documentos canónicos**
+- `docs/CORTEX_ACUERDOS.md` — acuerdos y decisiones de arquitectura (prevalece sobre cualquier otro doc, sec. 18)
+- `docs/CORTEX_FUNCIONAMIENTO.md` — funcionamiento operativo end-to-end (planos, módulos, snapshot, ciclo de vida, métricas, errores)
 
 **Contratos y límites entre componentes**
 - `docs/GB_CONTRACT.md` — contrato Cortex ↔ GoldenBridge
@@ -83,10 +81,8 @@ Antes de implementar o responder sobre temas no triviales, consulta el doc relev
 - `docs/RUNTIME_TURN_PATH_BOUNDARY.md` — boundary del turn path en runtime
 - `docs/INTENT_ALIGNMENT_SPEC.md` — alineación de intents
 
-**Auditorías y estructura**
+**Auditorías**
 - `docs/AUDITORIA_ESTADO_CAMBIOS.md` — estado de cambios pendientes
-- `docs/LASIK_GOLDEN_PUBLISH_PIPELINE_AUDIT.md` — auditoría pipeline Lasik/GB
-- `docs/PROJECT_STRUCTURE.md` — estructura del repo
 
 **Contextos para tareas específicas**
 - `docs/CONTEXTO_COMPLETO_DECISION_ENGINE_V2.md` — contexto completo Decision Engine v2
@@ -114,5 +110,6 @@ Aplica también a los skills de Spec Kit (`/speckit-*`): aunque los templates in
 
 <!-- SPECKIT START -->
 For additional context about technologies to be used, project structure,
-shell commands, and other important information, read the current plan
+shell commands, and other important information, read the current plan:
+`specs/003-adapter-bootstrap-validation/plan.md`
 <!-- SPECKIT END -->

@@ -19,6 +19,7 @@ Diseño:
 """
 from __future__ import annotations
 
+import json
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -28,8 +29,32 @@ import structlog
 
 from intent_router.classifier import IntentClassifier
 from intent_router.config import DEFAULT_MARGIN, DEFAULT_THRESHOLD, MODEL_DIR
+from intent_router.embedder import embed_batch
 
 log = structlog.get_logger(__name__)
+
+
+# ---------------------------------------------------------------------------
+# Constante y jerarquía de excepciones de bootstrap (Plano 2)
+# ---------------------------------------------------------------------------
+
+SUPPORTED_BUNDLE_VERSIONS: frozenset[int] = frozenset({1})
+
+
+class AdapterBootstrapError(Exception):
+    """Clase base para fallos de validación de integridad en bootstrap."""
+
+
+class UnsupportedBundleVersionError(AdapterBootstrapError):
+    """Version en metadata.json no está en SUPPORTED_BUNDLE_VERSIONS."""
+
+
+class BundleIntegrityError(AdapterBootstrapError):
+    """metadata.classes y clf.classes_ no coinciden."""
+
+
+class EmbedderDimensionMismatchError(AdapterBootstrapError):
+    """Dimensión de embedding ONNX incompatible con LogisticRegression."""
 
 
 # ---------------------------------------------------------------------------
@@ -111,6 +136,50 @@ class IntentClassifierAdapter:
             margin=margin,
         )
         self.classifier.load(bundle_dir)
+
+        # --- Validaciones de integridad (Plano 2 — una vez, nunca en turno) ---
+        # json.JSONDecodeError propaga sin envolver si metadata.json está malformado
+        # (corrupción de archivo, no error de integridad de bundle).
+        metadata = json.loads(
+            (Path(bundle_dir) / "metadata.json").read_text(encoding="utf-8")
+        )
+
+        # Validación 1: versión de bundle (campo es int, ej. 1)
+        version = metadata.get("version")
+        if version not in SUPPORTED_BUNDLE_VERSIONS:
+            raise UnsupportedBundleVersionError(
+                f"Bundle version '{version}' not supported. "
+                f"Supported versions: {sorted(SUPPORTED_BUNDLE_VERSIONS)}. "
+                f"Bundle dir: {bundle_dir}"
+            )
+
+        # Validación 2: coherencia de clases entre metadata y clf
+        metadata_classes = set(metadata.get("classes", []))
+        clf_classes = set(self.classifier.clf.classes_)
+        if metadata_classes != clf_classes:
+            diff = metadata_classes.symmetric_difference(clf_classes)
+            raise BundleIntegrityError(
+                f"Bundle integrity check failed: metadata.classes and clf.classes_ differ. "
+                f"metadata count: {len(metadata_classes)}, clf count: {len(clf_classes)}. "
+                f"Diff (symmetric): {diff}. "
+                f"Bundle dir: {bundle_dir}"
+            )
+
+        # Validación 3: compatibilidad de dimensión de embedding ONNX ↔ LogReg
+        emb = embed_batch(["test"], self.classifier.tokenizer, self.classifier.session)
+        observed_dim = emb.shape[1]
+        expected_dim = (
+            self.classifier.clf.n_features_in_
+            - self.classifier.tfidf.transform(["test"]).shape[1]
+        )
+        if observed_dim != expected_dim:
+            raise EmbedderDimensionMismatchError(
+                f"Embedding dimension mismatch. "
+                f"Observed (ONNX output): {observed_dim}, Expected by LogReg: {expected_dim}. "
+                f"Bundle dir: {bundle_dir}. ONNX dir: {onnx_dir}. "
+                f"Suggested action: Retrain the bundle with the ONNX model at onnx_dir, "
+                f"or use the ONNX model that matches the bundle's embedding dimension."
+            )
 
         log.info(
             "model_load_success",

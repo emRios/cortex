@@ -1,6 +1,6 @@
 {
-  "feature_directory": "specs/002-adapter-split-paths",
+  "feature_directory": "specs/003-adapter-bootstrap-validation",
   "created_at": "2026-05-07",
-  "spec_file": "specs/002-adapter-split-paths/spec.md",
-  "checklist_file": "specs/002-adapter-split-paths/checklists/requirements.md"
+  "spec_file": "specs/003-adapter-bootstrap-validation/spec.md",
+  "checklist_file": "specs/003-adapter-bootstrap-validation/checklists/requirements.md"
 }

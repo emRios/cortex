@@ -10,9 +10,12 @@ NO usar @pytest.mark.skipif: ningún test debería necesitar el modelo real.
 """
 from __future__ import annotations
 
+import json
+from pathlib import Path
 from typing import Iterator
 from unittest.mock import MagicMock, patch
 
+import numpy as np
 import pytest
 
 from intent_router.schemas import ClassificationResult
@@ -21,6 +24,18 @@ from intent_router.schemas import ClassificationResult
 # ---------------------------------------------------------------------------
 # Fixtures compartidas
 # ---------------------------------------------------------------------------
+
+@pytest.fixture
+def valid_bundle_dir(tmp_path: Path) -> Path:
+    """Crea un bundle_dir mínimo válido con metadata.json version 1."""
+    metadata = {
+        "version": 1,
+        "classes": [f"intent_{i}" for i in range(7)],
+        "threshold": 0.4,
+        "margin": 0.2,
+    }
+    (tmp_path / "metadata.json").write_text(json.dumps(metadata), encoding="utf-8")
+    return tmp_path
 
 @pytest.fixture
 def mock_classifier_result() -> ClassificationResult:
@@ -46,14 +61,25 @@ def patched_classifier(mock_classifier_result: ClassificationResult) -> Iterator
     with patch("intent_classifier_adapter.IntentClassifier") as mock_cls:
         instance = MagicMock()
         instance.predict.return_value = mock_classifier_result
-        # Para el log de model_load_success: simulamos clf.classes_ iterable.
-        instance.clf.classes_ = [f"intent_{i}" for i in range(30)]
+        # 7 clases coincide con valid_bundle_dir (intent_0..intent_6).
+        instance.clf.classes_ = [f"intent_{i}" for i in range(7)]
+        # Para validación de dimensión: 512 (embed) + 100 (tfidf) = 612 total.
+        instance.clf.n_features_in_ = 612
+        instance.tfidf.transform.return_value = MagicMock(shape=(1, 100))
         mock_cls.return_value = instance
         yield mock_cls
 
 
 @pytest.fixture
-def adapter(patched_classifier: MagicMock):
+def patched_embed_batch():
+    """Patch de embed_batch en el adapter — retorna embeddings de shape (1, 512)."""
+    with patch("intent_classifier_adapter.embed_batch") as mock_eb:
+        mock_eb.return_value = np.zeros((1, 512), dtype=np.float32)
+        yield mock_eb
+
+
+@pytest.fixture
+def adapter(patched_classifier: MagicMock, valid_bundle_dir: Path, patched_embed_batch):
     """Instancia del adapter con classifier mockeado.
 
     Usar esta fixture en tests de happy path. Para tests que verifican
@@ -61,7 +87,7 @@ def adapter(patched_classifier: MagicMock):
     `patched_classifier.side_effect = ...` antes de instanciar.
     """
     from intent_classifier_adapter import IntentClassifierAdapter
-    return IntentClassifierAdapter(bundle_dir="/fake/bundle", onnx_dir="/fake/onnx")
+    return IntentClassifierAdapter(bundle_dir=str(valid_bundle_dir), onnx_dir="/fake/onnx")
 
 
 # ---------------------------------------------------------------------------
@@ -510,7 +536,7 @@ async def test_us1_very_long_transcript_no_crash(adapter):
 
 
 # T057 — Edge case: low confidence returned unchanged (GB applies threshold)
-async def test_us1_low_confidence_returned_unfiltered(patched_classifier):
+async def test_us1_low_confidence_returned_unfiltered(patched_classifier, valid_bundle_dir, patched_embed_batch):
     """Edge case + FR-006: confidence < 0.7 se retorna tal cual.
     El adapter NO aplica threshold (per Acuerdos: GB es responsable)."""
     from intent_classifier_adapter import IntentClassifierAdapter
@@ -526,7 +552,7 @@ async def test_us1_low_confidence_returned_unfiltered(patched_classifier):
         top2_confidence=0.40,
     )
 
-    adapter = IntentClassifierAdapter(bundle_dir="/fake")
+    adapter = IntentClassifierAdapter(bundle_dir=str(valid_bundle_dir))
     result = await adapter.classify_intent("texto ambiguo", "X", {})
 
     assert result.confidence == 0.45
@@ -535,7 +561,7 @@ async def test_us1_low_confidence_returned_unfiltered(patched_classifier):
 
 # T058 — Edge case: confidence boundaries 0.0 and 1.0 (closed interval)
 @pytest.mark.parametrize("boundary_value", [0.0, 1.0])
-async def test_us1_confidence_at_softmax_boundaries(patched_classifier, boundary_value):
+async def test_us1_confidence_at_softmax_boundaries(patched_classifier, boundary_value, valid_bundle_dir, patched_embed_batch):
     """Edge case + FR-006: confidence en frontera del intervalo cerrado
     [0.0, 1.0] se retorna sin truncado ni clamping."""
     from intent_classifier_adapter import IntentClassifierAdapter
@@ -551,7 +577,7 @@ async def test_us1_confidence_at_softmax_boundaries(patched_classifier, boundary
         top2_confidence=0.0,
     )
 
-    adapter = IntentClassifierAdapter(bundle_dir="/fake")
+    adapter = IntentClassifierAdapter(bundle_dir=str(valid_bundle_dir))
     result = await adapter.classify_intent("texto", "X", {})
 
     assert result.confidence == boundary_value
@@ -564,7 +590,7 @@ async def test_us1_confidence_at_softmax_boundaries(patched_classifier, boundary
 # ---------------------------------------------------------------------------
 
 # T004 — US1 #1: instanciación con bundle_dir y onnx_dir distintos
-def test_init_with_separate_paths(patched_classifier):
+def test_init_with_separate_paths(patched_classifier, valid_bundle_dir, patched_embed_batch):
     """US1 #1 / SC-001: bundle_dir y onnx_dir apuntando a directorios distintos
     (caso típico de producción) deben construir el adapter correctamente.
     Verifica que el constructor de IntentClassifier recibió onnx_dir como
@@ -573,7 +599,7 @@ def test_init_with_separate_paths(patched_classifier):
     from intent_classifier_adapter import IntentClassifierAdapter
 
     adapter = IntentClassifierAdapter(
-        bundle_dir="/srv/bundle",
+        bundle_dir=str(valid_bundle_dir),
         onnx_dir="/opt/models/bge-m3-onnx",
     )
 
@@ -581,11 +607,11 @@ def test_init_with_separate_paths(patched_classifier):
     patched_classifier.assert_called_once()
     assert patched_classifier.call_args.kwargs["model_dir"] == "/opt/models/bge-m3-onnx"
     instance = patched_classifier.return_value
-    instance.load.assert_called_once_with("/srv/bundle")
+    instance.load.assert_called_once_with(str(valid_bundle_dir))
 
 
 # T005 — US1 #2: omitir onnx_dir → usa MODEL_DIR como default
-def test_init_with_only_bundle_dir_uses_model_dir_default(patched_classifier):
+def test_init_with_only_bundle_dir_uses_model_dir_default(patched_classifier, valid_bundle_dir, patched_embed_batch):
     """US1 #2: si sólo se pasa bundle_dir, onnx_dir toma el default MODEL_DIR
     (configurable por Ops vía intent_router.config). Verifica que el constructor
     de IntentClassifier recibe MODEL_DIR como model_dir.
@@ -593,7 +619,7 @@ def test_init_with_only_bundle_dir_uses_model_dir_default(patched_classifier):
     from intent_classifier_adapter import IntentClassifierAdapter
     from intent_router.config import MODEL_DIR
 
-    adapter = IntentClassifierAdapter(bundle_dir="/srv/bundle")
+    adapter = IntentClassifierAdapter(bundle_dir=str(valid_bundle_dir))
 
     assert bool(adapter) is True
     assert patched_classifier.call_args.kwargs["model_dir"] == MODEL_DIR
@@ -657,3 +683,98 @@ def test_init_propagates_when_bundle_dir_invalid(patched_classifier):
     patched_classifier.assert_called_once()
     assert patched_classifier.call_args.kwargs["model_dir"] == "/whatever"
     instance.load.assert_called_once_with("/missing-bundle")
+
+
+# ---------------------------------------------------------------------------
+# Spec 003 — Bootstrap validation (US1-US4)
+# ---------------------------------------------------------------------------
+
+# T004 [US1] — versión de bundle no soportada rechazada en bootstrap
+def test_unsupported_bundle_version(patched_classifier, tmp_path):
+    """US1: bundle con version=99 (int) levanta UnsupportedBundleVersionError
+    antes del log model_load_success."""
+    from structlog.testing import capture_logs
+
+    from intent_classifier_adapter import IntentClassifierAdapter, UnsupportedBundleVersionError
+
+    (tmp_path / "metadata.json").write_text(
+        json.dumps({"version": 99, "classes": [f"intent_{i}" for i in range(7)], "threshold": 0.4, "margin": 0.2}),
+        encoding="utf-8",
+    )
+
+    with capture_logs() as cap_logs:
+        with pytest.raises(UnsupportedBundleVersionError) as exc_info:
+            IntentClassifierAdapter(bundle_dir=str(tmp_path), onnx_dir="/fake/onnx")
+
+    msg = str(exc_info.value)
+    assert "99" in msg
+    assert "[1]" in msg
+    assert "model_load_success" not in [e["event"] for e in cap_logs]
+
+
+# T006 [US2] — inconsistencia entre metadata.classes y clf.classes_ detectada
+def test_bundle_integrity_error(patched_classifier, tmp_path):
+    """US2: metadata.classes=['a','b','extra'] vs clf.classes_=['a','b']
+    levanta BundleIntegrityError con conteos y diff antes de model_load_success."""
+    from structlog.testing import capture_logs
+
+    from intent_classifier_adapter import BundleIntegrityError, IntentClassifierAdapter
+
+    (tmp_path / "metadata.json").write_text(
+        json.dumps({"version": 1, "classes": ["a", "b", "extra"], "threshold": 0.4, "margin": 0.2}),
+        encoding="utf-8",
+    )
+    instance = patched_classifier.return_value
+    instance.clf.classes_ = ["a", "b"]
+
+    with capture_logs() as cap_logs:
+        with pytest.raises(BundleIntegrityError) as exc_info:
+            IntentClassifierAdapter(bundle_dir=str(tmp_path), onnx_dir="/fake/onnx")
+
+    msg = str(exc_info.value)
+    assert "3" in msg   # metadata count
+    assert "2" in msg   # clf count
+    assert "extra" in msg  # diff
+    assert "model_load_success" not in [e["event"] for e in cap_logs]
+
+
+# T008 [US3] — dimensión de embeddings ONNX incompatible con LogReg
+def test_embedder_dimension_mismatch(patched_classifier, valid_bundle_dir):
+    """US3: embed_batch retorna (1,512) pero LogReg espera 1000 (1100-100)
+    → EmbedderDimensionMismatchError con dims y path antes de model_load_success."""
+    from structlog.testing import capture_logs
+
+    from intent_classifier_adapter import EmbedderDimensionMismatchError, IntentClassifierAdapter
+
+    instance = patched_classifier.return_value
+    instance.clf.n_features_in_ = 1100
+    instance.tfidf.transform.return_value = MagicMock(shape=(1, 100))  # expected = 1000
+
+    with patch("intent_classifier_adapter.embed_batch") as mock_eb:
+        mock_eb.return_value = np.zeros((1, 512), dtype=np.float32)  # observed = 512
+
+        with capture_logs() as cap_logs:
+            with pytest.raises(EmbedderDimensionMismatchError) as exc_info:
+                IntentClassifierAdapter(bundle_dir=str(valid_bundle_dir), onnx_dir="/fake/onnx")
+
+    msg = str(exc_info.value)
+    assert "512" in msg   # observed
+    assert "1000" in msg  # expected
+    assert str(valid_bundle_dir) in msg
+    assert "model_load_success" not in [e["event"] for e in cap_logs]
+
+
+# T010 [US4] — happy path: todas las validaciones pasan, model_load_success emitido
+def test_bootstrap_happy_path(patched_classifier, valid_bundle_dir, patched_embed_batch):
+    """US4: bundle íntegro y ONNX compatible → __init__ completa sin excepción,
+    model_load_success emitido exactamente una vez."""
+    from structlog.testing import capture_logs
+
+    from intent_classifier_adapter import IntentClassifierAdapter
+
+    with capture_logs() as cap_logs:
+        adapter = IntentClassifierAdapter(bundle_dir=str(valid_bundle_dir), onnx_dir="/fake/onnx")
+
+    assert bool(adapter) is True
+    success_events = [e for e in cap_logs if e["event"] == "model_load_success"]
+    assert len(success_events) == 1
