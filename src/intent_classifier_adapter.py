@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import time
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 import structlog
@@ -90,26 +91,31 @@ class IntentClassifierAdapter:
 
     def __init__(
         self,
-        classifier_dir: str = MODEL_DIR,
+        bundle_dir: str | Path,
+        onnx_dir: str | Path = MODEL_DIR,
         threshold: float = DEFAULT_THRESHOLD,
         margin: float = DEFAULT_MARGIN,
     ) -> None:
-        log.info("model_load_started", classifier_dir=classifier_dir)
+        log.info("model_load_started", bundle_dir=str(bundle_dir), onnx_dir=str(onnx_dir))
 
-        # IntentClassifier(__init__) carga ONNX/tokenizer; .load() carga
-        # tfidf+logreg+metadata. Excepciones (FileNotFoundError, RuntimeError,
-        # OSError, etc.) se propagan tal cual (Constitution Principio X).
-        self.classifier_dir = classifier_dir
+        # IntentClassifier(__init__) carga ONNX/tokenizer desde onnx_dir;
+        # .load() carga tfidf+logreg+metadata desde bundle_dir.
+        # Excepciones (FileNotFoundError, RuntimeError, OSError, etc.) se
+        # propagan tal cual (Constitution Principio X). El punto del fallo
+        # identifica el directorio culpable: constructor → ONNX, .load → bundle.
+        self.bundle_dir = bundle_dir
+        self.onnx_dir = onnx_dir
         self.classifier = IntentClassifier(
-            model_dir=classifier_dir,
+            model_dir=onnx_dir,
             threshold=threshold,
             margin=margin,
         )
-        self.classifier.load(classifier_dir)
+        self.classifier.load(bundle_dir)
 
         log.info(
             "model_load_success",
-            classifier_dir=classifier_dir,
+            bundle_dir=str(bundle_dir),
+            onnx_dir=str(onnx_dir),
             intent_count=len(self.classifier.clf.classes_),
         )
 

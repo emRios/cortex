@@ -109,13 +109,14 @@ intent_router_instance = IntentRouter(
 class IntentClassifierAdapter:
     def __init__(
         self,
-        classifier_dir: str = MODEL_DIR,
+        bundle_dir: str | Path,                 # tfidf+logreg+metadata (versionado en repo). OBLIGATORIO.
+        onnx_dir: str | Path = MODEL_DIR,       # BGE-M3 ONNX + tokenizer (gestionado por Ops).
         threshold: float = DEFAULT_THRESHOLD,  # threshold INTERNO de abstención del classifier
         margin: float = DEFAULT_MARGIN,         # margin INTERNO de abstención del classifier
     ):
-        # Carga IntentClassifier desde classifier_dir
+        # Carga ONNX desde onnx_dir y bundle (tfidf+logreg+metadata) desde bundle_dir
         # Valida disponibilidad de modelo (FR-013): tokenizer + ONNX session + sklearn artifacts
-        # Raises FileNotFoundError si faltan archivos del modelo
+        # Raises FileNotFoundError si faltan archivos (constructor → ONNX, .load → bundle)
         # Raises RuntimeError si ONNX session no inicia
 ```
 
@@ -192,7 +193,9 @@ intent_router_instance = IntentRouter(
 from intent_classifier_adapter import IntentClassifierAdapter
 
 intent_router_instance = IntentClassifierAdapter(
-    classifier_dir=config["intent_classifier"]["bundle_path"],
+    bundle_dir=config["intent_classifier"]["bundle_path"],
+    # onnx_dir omitido → usa MODEL_DIR (/opt/models/bge-m3-onnx).
+    # Pasar onnx_dir explícito sólo si Ops lo cambia.
 )
 ```
 

@@ -244,3 +244,15 @@ async def classify_intent(
 4. **Test Strategy**: FR and acceptance scenarios above are integration-level tests. Unit tests for classifier behavior are out of scope (classifier is pre-trained, tested separately).
 
 5. **Deployment Gate**: Adapter must pass all FR + SC before GB instantiation change (the ~10-line GB main.py change).
+
+---
+
+## Actualización 2026-05-07 — Contrato v1.1.0
+
+El contrato `contracts/classifier-contract.md` se ha bumpeado a v1.1.0 mediante `specs/002-adapter-split-paths/`. El cambio separa el constructor del adapter en dos parámetros explícitos: `bundle_dir` (obligatorio, sin default; contiene `tfidf.joblib + logreg.joblib + metadata.json`) y `onnx_dir` (default `MODEL_DIR = /opt/models/bge-m3-onnx`; contiene el modelo ONNX BGE-M3 y su tokenizer).
+
+**Qué permanece invariante respecto a v1.0.0**: el contrato runtime con GoldenBridge, es decir la firma de `classify_intent` y la estructura de `RouterResult`. Constitution Principio I se respeta byte-a-byte.
+
+**Qué cambia**: sólo el bootstrap interno de Cortex. No hay compat shim para `classifier_dir`; los callers deben migrar atómicamente. El bump es MINOR porque el contrato versionado refleja el runtime con GB, no la instanciación interna.
+
+**Trazabilidad**: los artefactos de implementación de spec 001 (`quickstart.md`, `research.md`, `plan.md`, `tasks.md`) se mantienen como record histórico de v1.0.0; la fuente de verdad operativa para callers nuevos es la spec 002 (`specs/002-adapter-split-paths/`). El contrato canónico en `contracts/classifier-contract.md` es ahora el de v1.1.0 — esa es la versión que debe consultarse para integraciones nuevas.

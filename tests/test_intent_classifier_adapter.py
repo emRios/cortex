@@ -61,7 +61,7 @@ def adapter(patched_classifier: MagicMock):
     `patched_classifier.side_effect = ...` antes de instanciar.
     """
     from intent_classifier_adapter import IntentClassifierAdapter
-    return IntentClassifierAdapter(classifier_dir="/fake/path")
+    return IntentClassifierAdapter(bundle_dir="/fake/bundle", onnx_dir="/fake/onnx")
 
 
 # ---------------------------------------------------------------------------
@@ -194,7 +194,7 @@ def test_init_propagates_file_not_found_when_model_missing(patched_classifier):
     patched_classifier.side_effect = FileNotFoundError("model.onnx not found")
     from intent_classifier_adapter import IntentClassifierAdapter
     with pytest.raises(FileNotFoundError):
-        IntentClassifierAdapter(classifier_dir="/missing")
+        IntentClassifierAdapter(bundle_dir="/missing-bundle", onnx_dir="/missing-onnx")
 
 
 # T025 — FR-013: __init__ propaga RuntimeError si ONNX/tokenizer falla
@@ -203,7 +203,7 @@ def test_init_propagates_runtime_error_when_onnx_fails(patched_classifier):
     patched_classifier.side_effect = RuntimeError("onnx session failed")
     from intent_classifier_adapter import IntentClassifierAdapter
     with pytest.raises(RuntimeError):
-        IntentClassifierAdapter(classifier_dir="/broken")
+        IntentClassifierAdapter(bundle_dir="/broken-bundle", onnx_dir="/broken-onnx")
 
 
 # ---------------------------------------------------------------------------
@@ -526,7 +526,7 @@ async def test_us1_low_confidence_returned_unfiltered(patched_classifier):
         top2_confidence=0.40,
     )
 
-    adapter = IntentClassifierAdapter(classifier_dir="/fake")
+    adapter = IntentClassifierAdapter(bundle_dir="/fake")
     result = await adapter.classify_intent("texto ambiguo", "X", {})
 
     assert result.confidence == 0.45
@@ -551,7 +551,109 @@ async def test_us1_confidence_at_softmax_boundaries(patched_classifier, boundary
         top2_confidence=0.0,
     )
 
-    adapter = IntentClassifierAdapter(classifier_dir="/fake")
+    adapter = IntentClassifierAdapter(bundle_dir="/fake")
     result = await adapter.classify_intent("texto", "X", {})
 
     assert result.confidence == boundary_value
+
+
+# ---------------------------------------------------------------------------
+# Phase 8 — US1/US3 v1.1.0: constructor con bundle_dir + onnx_dir separados
+# Spec: specs/002-adapter-split-paths/spec.md
+# Contrato: specs/001-intent-classifier-adapter/contracts/classifier-contract.md v1.1.0
+# ---------------------------------------------------------------------------
+
+# T004 — US1 #1: instanciación con bundle_dir y onnx_dir distintos
+def test_init_with_separate_paths(patched_classifier):
+    """US1 #1 / SC-001: bundle_dir y onnx_dir apuntando a directorios distintos
+    (caso típico de producción) deben construir el adapter correctamente.
+    Verifica que el constructor de IntentClassifier recibió onnx_dir como
+    model_dir y que .load() recibió bundle_dir.
+    """
+    from intent_classifier_adapter import IntentClassifierAdapter
+
+    adapter = IntentClassifierAdapter(
+        bundle_dir="/srv/bundle",
+        onnx_dir="/opt/models/bge-m3-onnx",
+    )
+
+    assert bool(adapter) is True
+    patched_classifier.assert_called_once()
+    assert patched_classifier.call_args.kwargs["model_dir"] == "/opt/models/bge-m3-onnx"
+    instance = patched_classifier.return_value
+    instance.load.assert_called_once_with("/srv/bundle")
+
+
+# T005 — US1 #2: omitir onnx_dir → usa MODEL_DIR como default
+def test_init_with_only_bundle_dir_uses_model_dir_default(patched_classifier):
+    """US1 #2: si sólo se pasa bundle_dir, onnx_dir toma el default MODEL_DIR
+    (configurable por Ops vía intent_router.config). Verifica que el constructor
+    de IntentClassifier recibe MODEL_DIR como model_dir.
+    """
+    from intent_classifier_adapter import IntentClassifierAdapter
+    from intent_router.config import MODEL_DIR
+
+    adapter = IntentClassifierAdapter(bundle_dir="/srv/bundle")
+
+    assert bool(adapter) is True
+    assert patched_classifier.call_args.kwargs["model_dir"] == MODEL_DIR
+
+
+# T006 — US1 #3: bundle_dir es obligatorio → TypeError sin tocar filesystem
+def test_init_requires_bundle_dir():
+    """US1 #3 / SC-005: bundle_dir no tiene default. Llamar IntentClassifierAdapter()
+    sin argumentos debe levantar TypeError ANTES de tocar el filesystem (no se
+    invoca el constructor de IntentClassifier; por eso este test no usa
+    patched_classifier).
+    """
+    from intent_classifier_adapter import IntentClassifierAdapter
+
+    with pytest.raises(TypeError):
+        IntentClassifierAdapter()  # type: ignore[call-arg]
+
+
+# T009 — US3 #1: ONNX inválido → constructor raisea ANTES de .load()
+def test_init_propagates_when_onnx_dir_invalid(patched_classifier):
+    """US3 #1 / SC-006: si onnx_dir está mal, el constructor de IntentClassifier
+    raisea (porque IntentClassifier(model_dir=onnx_dir, ...) llama load_onnx
+    internamente). El método .load() del classifier NO debe haberse invocado.
+
+    Discrimina el origen del error por el punto del bootstrap donde rompe,
+    sin envolver excepciones (Constitution Principio X).
+    """
+    patched_classifier.side_effect = FileNotFoundError("model.onnx not found")
+    from intent_classifier_adapter import IntentClassifierAdapter
+
+    with pytest.raises(FileNotFoundError):
+        IntentClassifierAdapter(
+            bundle_dir="/whatever",
+            onnx_dir="/missing-onnx",
+        )
+
+    # Verificación clave: instance.load NO se invocó porque el constructor falló.
+    instance = patched_classifier.return_value
+    instance.load.assert_not_called()
+
+
+# T010 — US3 #2: bundle inválido → .load() raisea (constructor sí se llamó)
+def test_init_propagates_when_bundle_dir_invalid(patched_classifier):
+    """US3 #2 / SC-006: si bundle_dir está mal, el constructor de IntentClassifier
+    construye correctamente (porque onnx_dir es válido) pero .load(bundle_dir)
+    raisea. Verifica que el constructor sí se invocó con el onnx_dir correcto
+    antes de que .load() rompiera con el bundle.
+    """
+    instance = patched_classifier.return_value
+    instance.load.side_effect = FileNotFoundError("tfidf.joblib not found")
+    from intent_classifier_adapter import IntentClassifierAdapter
+
+    with pytest.raises(FileNotFoundError):
+        IntentClassifierAdapter(
+            bundle_dir="/missing-bundle",
+            onnx_dir="/whatever",
+        )
+
+    # Verificación clave: el constructor sí se invocó con onnx_dir como
+    # model_dir antes de que .load(bundle_dir) raiseara.
+    patched_classifier.assert_called_once()
+    assert patched_classifier.call_args.kwargs["model_dir"] == "/whatever"
+    instance.load.assert_called_once_with("/missing-bundle")
