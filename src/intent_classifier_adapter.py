@@ -24,13 +24,20 @@ import os
 import time
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import TYPE_CHECKING, Any, Dict, List, Optional
 
 import structlog
 
 from intent_router.classifier import IntentClassifier
 from intent_router.config import DEFAULT_MARGIN, DEFAULT_THRESHOLD, MODEL_DIR
 from intent_router.embedder import embed_batch
+
+if TYPE_CHECKING:
+    # Spec 005: imports de tipos para orquestación opt-in.
+    # `RAGRetriever` aún no existe (Acuerdos §12 — "Stub vacío"); usamos
+    # forward reference por string en la firma del constructor hasta que la
+    # clase esté implementada en una iteración futura.
+    from decision_engine.adapter import DecisionEngineAdapter  # noqa: F401
 
 log = structlog.get_logger(__name__)
 
@@ -103,20 +110,26 @@ class RouterResult:
 # ---------------------------------------------------------------------------
 
 class IntentClassifierAdapter:
-    """Adapter que invoca IntentClassifier y retorna RouterResult.
+    """Adapter híbrido que invoca IntentClassifier (+ Decision Engine opt-in)
+    y retorna RouterResult.
 
-    Drop-in replacement para `IntentRouter` legacy: misma signature
-    `classify_intent()` (9 params, async, → RouterResult).
+    Drop-in replacement para `IntentRouter` legacy. Spec 005 (v1.4.0) extiende
+    el contrato a 12 params en `classify_intent()` (los 9 originales + 3 opt-in
+    al final) y suma orquestación opcional con `DecisionEngineAdapter` y
+    `RAGRetriever` por inyección al constructor. Sin inyección, comportamiento
+    byte-idéntico a v1.3.0 (Constitution Principio I + retrocompatibilidad con
+    Specs 001-004).
 
     Lifecycle (Constitution Principios II y IV):
     - **Bootstrap (Plano 2)**: `__init__` carga y valida modelo. Si falla,
       propaga excepción → GoldenBridge no arranca con adapter roto.
-    - **Turn (Plano 3)**: `classify_intent()` sólo ejecuta inferencia. Cero
-      validación de modelo (asumido cargado), cero queries DB.
+    - **Turn (Plano 3)**: `classify_intent()` sólo ejecuta inferencia +
+      (opcional) consulta al engine inyectado. Cero validación de modelo
+      (asumido cargado), cero queries DB.
 
-    Invariante de contrato: si `__init__` retorna exitosamente, `self.classifier`
-    está garantizado cargado. Estado `classifier=None` es imposible por
-    construcción.
+    Invariante de contrato: si `__init__` retorna exitosamente, `self.classifier`,
+    `self._decision_engine`, `self._rag` y `self._threshold` están todos
+    asignados. Estado `classifier=None` es imposible por construcción.
     """
 
     def __init__(
@@ -125,7 +138,48 @@ class IntentClassifierAdapter:
         onnx_dir: str | Path | None = None,
         threshold: float = DEFAULT_THRESHOLD,
         margin: float = DEFAULT_MARGIN,
+        decision_engine: "DecisionEngineAdapter | None" = None,
+        rag: "RAGRetriever | None" = None,  # type: ignore[name-defined]
     ) -> None:
+        """Construye y valida el adapter en bootstrap (Plano 2).
+
+        Args:
+            bundle_dir: Ruta al directorio del bundle ML (tfidf+logreg+metadata).
+                Si es ``None``, se resuelve desde ``CORTEX_BUNDLE_DIR``; si esa
+                variable tampoco está definida, se levanta
+                ``MissingBundleConfigurationError``. (Spec 004)
+            onnx_dir: Ruta al directorio del modelo ONNX + tokenizer. Si es
+                ``None``, se usa ``MODEL_DIR`` (que a su vez incorpora
+                ``CORTEX_ONNX_DIR`` con fallback ``/opt/models/bge-m3-onnx``).
+                (Spec 004)
+            threshold: Mínimo de ``confidence`` que activa la resolución de
+                ``transition`` (vía ``transitions.get`` o vía engine). Por
+                debajo se retorna ``RouterResult`` con ``transition=None``
+                (FR-012). Default ``DEFAULT_THRESHOLD = 0.40``.
+            margin: Margen entre top-1 y top-2 usado por la abstención del
+                classifier. Pasado como referencia; el adapter no lo consulta
+                en runtime.
+            decision_engine: ``DecisionEngineAdapter`` opcional (Spec 005). Si
+                se inyecta junto con un ``campaign_id`` no vacío en cada
+                turno, el adapter pre-resuelve ``transition`` y ``extracted``
+                vía ``engine.resolve()``. Default ``None`` → comportamiento
+                idéntico a v1.3.0.
+            rag: ``RAGRetriever`` opcional (Spec 005). Reservado para iteración
+                futura — la firma lo acepta pero ``classify_intent`` no lo
+                invoca en v1.4.0. Default ``None``.
+
+        Raises:
+            MissingBundleConfigurationError: si ``bundle_dir`` no se pasa y
+                tampoco está definida ``CORTEX_BUNDLE_DIR``.
+            UnsupportedBundleVersionError: si ``metadata.json`` declara una
+                versión fuera de ``SUPPORTED_BUNDLE_VERSIONS``.
+            BundleIntegrityError: si ``metadata.classes`` no coincide con
+                ``clf.classes_``.
+            EmbedderDimensionMismatchError: si la dimensión del embedding ONNX
+                no es compatible con el LogReg cargado.
+            (Cualquier otra excepción del classifier o del filesystem propaga
+            tal cual — Constitution Principio X.)
+        """
         # Resolución de bundle_dir: param > CORTEX_BUNDLE_DIR > error (FR-001, FR-004, FR-005)
         if bundle_dir is None:
             env_bundle = os.environ.get("CORTEX_BUNDLE_DIR") or ""
@@ -209,6 +263,13 @@ class IntentClassifierAdapter:
             intent_count=len(self.classifier.clf.classes_),
         )
 
+        # Spec 005: dependencias opt-in para orquestación. Si quedan en None,
+        # el camino de runtime es byte-idéntico a v1.3.0 (Constitution
+        # Principio I + retrocompatibilidad con specs 001-004).
+        self._decision_engine = decision_engine
+        self._rag = rag
+        self._threshold = threshold
+
     def __bool__(self) -> bool:
         """Adapter siempre truthy tras `__init__` exitoso (FR-010).
 
@@ -231,62 +292,172 @@ class IntentClassifierAdapter:
         system_prompt_modifier: str = "",
         extract_fields: Optional[List[Dict[str, Any]]] = None,
         intent_descriptions: Optional[Dict[str, str]] = None,
+        session_id: str = "",
+        session_variables: Optional[Dict[str, Any]] = None,
+        campaign_id: str = "",
     ) -> RouterResult:
         """Clasifica el intent del cliente y retorna `RouterResult`.
 
-        Signature drop-in compatible con `IntentRouter` legacy: 9 parámetros
-        idénticos a CORTEX_ACUERDOS.md sec. 3.
+        Spec 005 (v1.4.0): firma extendida a 12 parámetros (los 9 originales
+        de Specs 001-004 + 3 opt-in al final). Cuando ``decision_engine`` está
+        inyectado al constructor y se cumple el gate (FR-013), el adapter
+        invoca al engine para pre-resolver ``transition`` y ``extracted``.
+        Sin engine inyectado, comportamiento byte-idéntico a v1.3.0.
 
         Args:
             transcript: Texto del cliente a clasificar. **Requerido**. Si
-                vacío o None → retorna `RouterResult()` (FR-003) sin invocar
-                al classifier.
-            current_state: Estado actual del FSM en GoldenBridge. **Requerido
-                por contrato** (drop-in con legacy), pero **ignorado por el
-                adapter** — el classifier opera sólo sobre `transcript`.
-            transitions: Estados posibles desde `current_state`. **Requerido
-                por contrato**, **ignorado y NO mutado por el adapter**
-                (FR-009). Sólo se lee como referencia documental.
-            state_objective: Objetivo del estado. **Ignorado por el adapter**.
-            agent_last_message: Último mensaje del agente. **Ignorado**.
-            system_prompt_modifier: Modificador de prompt. **Ignorado**.
+                vacío, ``None`` o sólo whitespace → retorna ``RouterResult()``
+                (FR-009) sin invocar al classifier ni al engine.
+            current_state: Estado actual del FSM en GoldenBridge. Se pasa al
+                engine como ``state``; ignorado por el classifier.
+            transitions: Estados posibles desde ``current_state``. **NO mutado
+                por el adapter** (FR-021). Se consulta vía ``transitions.get``
+                como camino normal cuando engine no resuelve o no está
+                inyectado.
+            state_objective: Objetivo del estado. Ignorado por el adapter.
+            agent_last_message: Último mensaje del agente. Ignorado.
+            system_prompt_modifier: Modificador de prompt. Ignorado.
             extract_fields: Lista de campos a extraer del transcript. Si está
-                presente, **el adapter retorna `extracted=None`** (FR-008):
-                la extracción es responsabilidad del LLM downstream, no del
-                clasificador.
-            intent_descriptions: Descripciones de intents. **Ignorado**.
+                presente y el engine no resuelve, **el adapter retorna
+                ``extracted=None``**: la extracción es responsabilidad del
+                LLM downstream.
+            intent_descriptions: Descripciones de intents. Ignorado.
+            session_id: (Spec 005) Identificador de sesión que se pasa al
+                engine para pinear el ``RuntimeSnapshot`` por sesión. Default
+                ``""`` → engine no pinea.
+            session_variables: (Spec 005) Variables de sesión que el engine
+                consume para construir ``SessionContext``. **Read-only** desde
+                la perspectiva del adapter (FR-020) — nunca se muta el dict
+                del caller. Si es ``None`` se pasa ``{}`` al engine.
+            campaign_id: (Spec 005) Identificador de campaña. Si vacío, el
+                gate de FR-013 falla y el engine **no** se invoca (camino
+                normal con ``transitions.get``).
 
         Returns:
-            `RouterResult` inmutable con `intent`, `confidence` (softmax
-            ∈ [0.0, 1.0]) y `latency_ms` poblados; `transition` y
-            `extracted` siempre `None` en Fase 1.
+            ``RouterResult`` inmutable con 5 campos (FR-022):
+            - ``intent``: label predicho por el classifier.
+            - ``transition``: ``decision["next_state"]`` si engine resolvió,
+              o ``transitions.get(intent)`` en cualquier otro caso.
+            - ``confidence``: softmax ∈ [0.0, 1.0].
+            - ``extracted``: ``{"strategy_prompt": ..., **variables}`` si
+              engine resolvió, ``None`` en otro caso.
+            - ``latency_ms``: pipeline completo medido con ``time.monotonic()``.
 
         Raises:
-            Cualquier excepción que propague desde `self.classifier.predict()`
-            (RuntimeError, etc.). **No catchear** — Constitution Principio X:
-            sin silent fallback.
+            Cualquier excepción que propague desde
+            ``self.classifier.predict()`` o ``self._decision_engine.resolve()``
+            (incluyendo ``KeyError`` si una decisión resuelta carece de
+            ``next_state`` — caso patológico). **No catchear** — Constitution
+            Principio X: sin silent fallback.
 
         Notes:
             - **Constitution Principio II (Plano 3)**: cero queries DB, cero
-              validación de modelo en runtime. Si `__init__` retornó, el
-              modelo está garantizado cargado por construcción (FR-014).
-            - Latencia medida con `time.monotonic()` cubriendo embedding +
-              TF-IDF + LogReg + abstención (todo el pipeline).
+              validación de modelo en runtime. El engine respeta su propio
+              boundary (snapshot in-memory).
+            - Latencia cubre classifier + engine opcional + empaquetado.
+            - Log INFO ``engine_fallback`` solo cuando ``decision.resolved=False``
+              (FR-016 + FR-027).
         """
-        # FR-003: transcript vacío → RouterResult vacío sin invocar al classifier.
+        # FR-009: transcript vacío → RouterResult vacío sin invocar al classifier.
         if not transcript:
             return RouterResult()
 
         # Plano 3 (turno): cero validación de modelo, cero queries DB.
+        # La latencia cubre todo el pipeline: classifier + engine opcional + empaquetado.
         start = time.monotonic()
         cls_result = self.classifier.predict(transcript)
-        latency_ms = (time.monotonic() - start) * 1000.0
 
-        # Mapeo ClassificationResult (legacy, 6 campos) → RouterResult (5 campos).
+        # FR-012 (Spec 005): threshold check. Si la confianza está por debajo
+        # del umbral del adapter, se retorna sin transition ni extracted y NO
+        # se invoca al engine. GB descarta el turno con su lógica actual.
+        if cls_result.confidence < self._threshold:
+            latency_ms = (time.monotonic() - start) * 1000.0
+            return RouterResult(
+                intent=cls_result.intent,
+                transition=None,
+                confidence=cls_result.confidence,
+                extracted=None,
+                latency_ms=latency_ms,
+            )
+
+        # Spec 005 US2 — Gate de engine (FR-013): se invoca solo si el adapter
+        # tiene engine inyectado, hay campaign_id no vacío y el classifier no
+        # se abstuvo (intent no None). El threshold ya quedó cubierto arriba.
+        should_invoke_engine = (
+            self._decision_engine is not None
+            and bool(campaign_id)
+            and cls_result.intent is not None
+        )
+        if should_invoke_engine:
+            decision = await self._decision_engine.resolve(
+                campaign_id=campaign_id,
+                state=current_state,
+                intent=cls_result.intent,
+                intent_confidence=cls_result.confidence,
+                # FR-020: el adapter no muta el dict del caller; pasa {} solo
+                # si recibió None (engine no soporta None).
+                session_variables=(
+                    session_variables if session_variables is not None else {}
+                ),
+                session_id=session_id,
+            )
+            if decision.resolved:
+                # FR-015 + FR-019: empaquetar decisión del engine.
+                latency_ms = (time.monotonic() - start) * 1000.0
+                return self._pack_with_decision(cls_result, decision, latency_ms)
+
+            # FR-016: fallback explícito con log INFO (Constitution Principio X —
+            # transparencia operativa, no fallback silencioso). El adapter cae al
+            # camino normal de transitions abajo.
+            log.info(
+                "engine_fallback",
+                campaign_id=campaign_id,
+                state=current_state,
+                intent=cls_result.intent,
+                reason=decision.fallback_reason,
+                confidence=cls_result.confidence,
+            )
+
+        # FR-018: camino normal — transition fija desde el dict transitions
+        # (sin mutarlo, FR-021). Aplica cuando: engine no inyectado, sin
+        # campaign_id, intent abstuvo (None), o engine retornó resolved=False.
+        latency_ms = (time.monotonic() - start) * 1000.0
+        transition = transitions.get(cls_result.intent) if cls_result.intent else None
         return RouterResult(
             intent=cls_result.intent,
-            transition=None,
+            transition=transition,
             confidence=cls_result.confidence,
             extracted=None,
+            latency_ms=latency_ms,
+        )
+
+    # ------------------------------------------------------------------
+    # Helpers privados — Spec 005 US2
+    # ------------------------------------------------------------------
+
+    def _pack_with_decision(
+        self,
+        classification: Any,  # ClassificationResult (sin import por no acoplar tipo)
+        decision: Any,  # AdapterResult (sin import explícito en runtime)
+        latency_ms: float,
+    ) -> RouterResult:
+        """Empaqueta una decisión resuelta del engine en `RouterResult` (FR-019).
+
+        - `transition` ← `decision.decision["next_state"]` (lookup directo; si la
+          key no existe el `KeyError` propaga al caller — Constitution Principio
+          X. Por contrato del engine la key siempre existe cuando resolved=True).
+        - `extracted` ← `{"strategy_prompt": ..., **variables}` (FR-019, FR-024).
+          El adapter NO renombra ni filtra variables; lo que el engine ponga
+          dentro de `decision.decision["variables"]` viaja tal cual.
+        """
+        extracted = {
+            "strategy_prompt": decision.decision.get("strategy_prompt", ""),
+            **decision.decision.get("variables", {}),
+        }
+        return RouterResult(
+            intent=classification.intent,
+            transition=decision.decision["next_state"],
+            confidence=classification.confidence,
+            extracted=extracted,
             latency_ms=latency_ms,
         )

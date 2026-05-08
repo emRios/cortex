@@ -94,9 +94,13 @@ def adapter(patched_classifier: MagicMock, valid_bundle_dir: Path, patched_embed
 # Phase 3 — User Story 1: Drop-In Replacement with Core Classification
 # ---------------------------------------------------------------------------
 
-# T009 — Contract test for method signature
+# T009 — Contract test for method signature (Spec 005 v1.4.0: 12 params)
 def test_us1_classify_intent_signature_matches_contract():
-    """classify_intent debe tener exactamente 9 parámetros, async, → RouterResult."""
+    """classify_intent debe tener exactamente 12 parámetros, async, → RouterResult.
+
+    Spec 005 (v1.4.0) extiende la firma con 3 params opt-in al final
+    (session_id, session_variables, campaign_id) preservando los 9 originales.
+    """
     import inspect
     import typing
 
@@ -105,8 +109,8 @@ def test_us1_classify_intent_signature_matches_contract():
     sig = inspect.signature(IntentClassifierAdapter.classify_intent)
     params = list(sig.parameters.values())
 
-    # 9 parámetros: self + 8 nombrados
-    assert len(params) == 9, f"Expected 9 params, got {len(params)}"
+    # 12 parámetros: self + 11 nombrados (9 originales + 3 nuevos de Spec 005).
+    assert len(params) == 12, f"Expected 12 params, got {len(params)}"
 
     expected_names = [
         "self",
@@ -118,6 +122,9 @@ def test_us1_classify_intent_signature_matches_contract():
         "system_prompt_modifier",
         "extract_fields",
         "intent_descriptions",
+        "session_id",
+        "session_variables",
+        "campaign_id",
     ]
     actual_names = [p.name for p in params]
     assert actual_names == expected_names, f"Param names mismatch: {actual_names}"
@@ -131,12 +138,19 @@ def test_us1_classify_intent_signature_matches_contract():
     assert hints["return"] is RouterResult
 
 
-# T010 — Basic classification (happy path)
+# T010 — Basic classification (happy path) — Spec 005 v1.4.0 actualiza transition
 async def test_us1_basic_classification_populates_intent_and_confidence(
     adapter, mock_classifier_result
 ):
     """Con transcript válido, classify_intent retorna RouterResult con
-    intent y confidence del mock."""
+    intent y confidence del mock.
+
+    Spec 005 / US1 #1: cuando confidence ≥ threshold y el intent está mapeado en
+    `transitions`, `result.transition = transitions.get(intent)` (era `None` en
+    v1.3.0). El mock devuelve intent='promesa_pago' con confidence=0.92, y
+    `transitions={"promesa_pago": "CONFIRMAR"}`, por lo tanto el resultado
+    esperado es transition='CONFIRMAR'.
+    """
     result = await adapter.classify_intent(
         transcript="cliente paga todo mañana",
         current_state="ESCUCHA_CLIENTE",
@@ -145,8 +159,10 @@ async def test_us1_basic_classification_populates_intent_and_confidence(
 
     assert result.intent == mock_classifier_result.intent
     assert result.confidence == mock_classifier_result.confidence
-    # Campos no-clasificación per contrato:
-    assert result.transition is None
+    # Spec 005 US1 #1: transition resuelta desde el dict transitions cuando
+    # el intent existe en él y confidence ≥ threshold.
+    assert result.transition == "CONFIRMAR"
+    # extracted permanece None salvo cuando engine resuelve (Spec 005 US2).
     assert result.extracted is None
 
 
@@ -352,20 +368,25 @@ def test_us4_classify_intent_method_exists(adapter):
     assert callable(adapter.classify_intent)
 
 
-# T041 — Exact parameter count (9: self + 8 named)
-def test_us4_parameter_count_is_exactly_nine():
-    """FR-001: classify_intent tiene exactamente 9 parámetros (self + 8)."""
+# T041 — Exact parameter count (Spec 005 v1.4.0: 12 = self + 11 named)
+def test_us4_parameter_count_is_exactly_twelve():
+    """FR-001 + FR-007: classify_intent tiene exactamente 12 parámetros
+    (self + 11) tras Spec 005 (v1.4.0)."""
     import inspect
 
     from intent_classifier_adapter import IntentClassifierAdapter
 
     sig = inspect.signature(IntentClassifierAdapter.classify_intent)
-    assert len(sig.parameters) == 9
+    assert len(sig.parameters) == 12
 
 
-# T042 — Parameter names match contract exactly
+# T042 — Parameter names match contract exactly (Spec 005 v1.4.0)
 def test_us4_parameter_names_match_contract():
-    """FR-001: nombres de parámetros idénticos a CORTEX_ACUERDOS.md sec. 3."""
+    """FR-001 + FR-007: nombres de parámetros idénticos al contrato v1.4.0.
+
+    Los 9 originales (Specs 001-004) se preservan en el mismo orden; los 3
+    nuevos opt-in (session_id, session_variables, campaign_id) van al final.
+    """
     import inspect
 
     from intent_classifier_adapter import IntentClassifierAdapter
@@ -382,13 +403,16 @@ def test_us4_parameter_names_match_contract():
         "system_prompt_modifier",
         "extract_fields",
         "intent_descriptions",
+        "session_id",
+        "session_variables",
+        "campaign_id",
     ]
 
 
-# T043 — Parameter defaults match contract
+# T043 — Parameter defaults match contract (Spec 005 v1.4.0)
 def test_us4_parameter_defaults_match_contract():
-    """FR-001: transcript, current_state, transitions son REQUIRED (sin
-    default); el resto tiene default ("" para strings, None para colecciones).
+    """FR-001 + FR-007: transcript, current_state, transitions son REQUIRED;
+    el resto tiene default. Spec 005 añade 3 defaults nuevos.
     """
     import inspect
 
@@ -402,12 +426,18 @@ def test_us4_parameter_defaults_match_contract():
     assert sig.parameters["current_state"].default is P.empty
     assert sig.parameters["transitions"].default is P.empty
 
-    # Optional con default específico.
+    # Optional originales (Specs 001-004).
     assert sig.parameters["state_objective"].default == ""
     assert sig.parameters["agent_last_message"].default == ""
     assert sig.parameters["system_prompt_modifier"].default == ""
     assert sig.parameters["extract_fields"].default is None
     assert sig.parameters["intent_descriptions"].default is None
+
+    # Spec 005 (v1.4.0): defaults seguros para que un caller que no inyecta
+    # engine reciba comportamiento idéntico a v1.3.0 (FR-013 falla en gate).
+    assert sig.parameters["session_id"].default == ""
+    assert sig.parameters["session_variables"].default is None
+    assert sig.parameters["campaign_id"].default == ""
 
 
 # T044 — Method is async (coroutine function)
@@ -841,3 +871,378 @@ def test_empty_env_raises_missing_error(monkeypatch):
 
     with pytest.raises(MissingBundleConfigurationError):
         IntentClassifierAdapter()
+
+
+# ---------------------------------------------------------------------------
+# Spec 005 — Adapter híbrido con orquestación opt-in (v1.4.0)
+# US1: sin engine inyectado / US2: con engine inyectado / US3: RAG reservado
+# ---------------------------------------------------------------------------
+
+from unittest.mock import AsyncMock
+
+
+@pytest.fixture
+def mock_decision_engine() -> AsyncMock:
+    """AsyncMock para `DecisionEngineAdapter.resolve()`.
+
+    Cada test configura `mock_decision_engine.resolve.return_value` antes de
+    ejercitar el adapter. El AsyncMock garantiza que el `await` en
+    `classify_intent` resuelva con el `AdapterResult` configurado.
+    """
+    return AsyncMock()
+
+
+@pytest.fixture
+def adapter_with_engine(
+    patched_classifier, valid_bundle_dir, patched_embed_batch, mock_decision_engine
+):
+    """Adapter instanciado con `decision_engine` inyectado (US2).
+
+    Reuso de las fixtures Spec 001-004 (patched_classifier, valid_bundle_dir,
+    patched_embed_batch) para no requerir filesystem ni modelo real.
+    """
+    from intent_classifier_adapter import IntentClassifierAdapter
+    return IntentClassifierAdapter(
+        bundle_dir=str(valid_bundle_dir),
+        onnx_dir="/fake/onnx",
+        decision_engine=mock_decision_engine,
+    )
+
+
+# --- US1 (Spec 005): adapter sin engine inyectado ----------------------------
+
+# T009 [US1]
+async def test_engine_not_invoked_when_not_injected(adapter, patched_classifier):
+    """FR-013 / Acceptance US1 #1: sin `decision_engine` inyectado, ningún
+    engine es invocado, sin importar el `campaign_id` que pase el caller.
+    Adicionalmente verifica FR-027: no se emite log INFO `engine_fallback`
+    cuando no hay engine (no hay nada que reportar).
+    """
+    from structlog.testing import capture_logs
+
+    with capture_logs() as cap_logs:
+        result = await adapter.classify_intent(
+            transcript="cliente paga todo mañana",
+            current_state="ESCUCHA_CLIENTE",
+            transitions={"promesa_pago": "CONFIRMAR"},
+            campaign_id="bam_mora30",  # presente, pero engine=None bloquea el gate
+        )
+
+    # El classifier sí se invoca (camino normal sin engine).
+    instance = patched_classifier.return_value
+    instance.predict.assert_called_once_with("cliente paga todo mañana")
+
+    # FR-018: transition resuelta vía transitions.get(intent).
+    assert result.transition == "CONFIRMAR"
+    assert result.extracted is None
+
+    # FR-027 (negativa): sin engine no se emite log de fallback.
+    assert not any(
+        log_entry.get("event") == "engine_fallback" for log_entry in cap_logs
+    ), "FR-027 violado: engine_fallback emitido sin engine inyectado"
+
+
+# T011 [US1]
+async def test_fallback_to_transitions_when_no_engine_injected(adapter):
+    """FR-018 / Acceptance US1 #1: con engine=None y confidence ≥ threshold,
+    `result.transition = transitions.get(intent)` (no se invoca engine)."""
+    transitions = {"promesa_pago": "CONFIRMAR", "rechaza": "NEGOCIACION"}
+    result = await adapter.classify_intent(
+        transcript="cliente paga todo",
+        current_state="ESCUCHA_CLIENTE",
+        transitions=transitions,
+    )
+    assert result.transition == "CONFIRMAR"  # mock retorna intent="promesa_pago"
+    assert result.extracted is None
+
+
+# --- US2 (Spec 005): adapter con engine inyectado ----------------------------
+
+# T014 [US2]
+async def test_engine_invoked_when_injected_and_classification_confident(
+    adapter_with_engine, mock_decision_engine
+):
+    """FR-013 + FR-014 + FR-015 / Acceptance US2 #1: con engine inyectado,
+    confidence ≥ threshold y campaign_id no vacío, el engine se invoca con
+    los args correctos y el resultado se empaqueta en RouterResult.
+
+    FR-027 (negativa): no se emite log INFO `engine_fallback` cuando engine
+    resuelve exitosamente.
+    """
+    from decision_engine.adapter import AdapterResult
+    from structlog.testing import capture_logs
+
+    mock_decision_engine.resolve.return_value = AdapterResult(
+        resolved=True,
+        decision={
+            "next_state": "S2",
+            "strategy_prompt": "Confirma monto y fecha",
+            "variables": {"k": "v"},
+        },
+    )
+
+    with capture_logs() as cap_logs:
+        result = await adapter_with_engine.classify_intent(
+            transcript="acepto pagar 500 mañana",
+            current_state="ESCUCHA_CLIENTE",
+            transitions={"promesa_pago": "@decision_engine"},
+            campaign_id="bam_mora30",
+            session_id="sess_abc",
+            session_variables={"dias_mora": 30},
+        )
+
+    # FR-014: args del engine.
+    mock_decision_engine.resolve.assert_awaited_once()
+    call = mock_decision_engine.resolve.await_args
+    assert call.kwargs["campaign_id"] == "bam_mora30"
+    assert call.kwargs["state"] == "ESCUCHA_CLIENTE"
+    assert call.kwargs["intent"] == "promesa_pago"
+    assert call.kwargs["intent_confidence"] == pytest.approx(0.92)
+    assert call.kwargs["session_variables"] == {"dias_mora": 30}
+    assert call.kwargs["session_id"] == "sess_abc"
+
+    # FR-015 / FR-019: empaquetado.
+    assert result.transition == "S2"
+    assert result.extracted == {"strategy_prompt": "Confirma monto y fecha", "k": "v"}
+    assert result.intent == "promesa_pago"
+
+    # FR-027 (negativa): engine resolvió → no log de fallback.
+    assert not any(
+        log_entry.get("event") == "engine_fallback" for log_entry in cap_logs
+    ), "FR-027 violado: engine_fallback emitido cuando engine resolvió"
+
+
+# T015 [US2]
+async def test_engine_not_invoked_when_classification_below_threshold(
+    patched_classifier, valid_bundle_dir, patched_embed_batch, mock_decision_engine
+):
+    """FR-012 + FR-013 / Acceptance US2 #2: con confidence < threshold el
+    engine NO se invoca; result.transition es None y extracted es None.
+
+    FR-027 (negativa): el threshold filtra antes de invocar engine →
+    ningún log `engine_fallback`.
+    """
+    from intent_classifier_adapter import IntentClassifierAdapter
+    from intent_router.schemas import ClassificationResult
+    from structlog.testing import capture_logs
+
+    instance = patched_classifier.return_value
+    instance.predict.return_value = ClassificationResult(
+        intent="negociacion",
+        confidence=0.30,  # < threshold default 0.40
+        margin=0.05,
+        abstained=False,
+        top2_intent="rechaza",
+        top2_confidence=0.25,
+    )
+
+    adapter = IntentClassifierAdapter(
+        bundle_dir=str(valid_bundle_dir),
+        onnx_dir="/fake/onnx",
+        decision_engine=mock_decision_engine,
+    )
+
+    with capture_logs() as cap_logs:
+        result = await adapter.classify_intent(
+            transcript="texto ambiguo",
+            current_state="ESCUCHA_CLIENTE",
+            transitions={"negociacion": "RENEG"},
+            campaign_id="bam_mora30",
+        )
+
+    mock_decision_engine.resolve.assert_not_awaited()
+    assert result.transition is None
+    assert result.extracted is None
+    assert result.intent == "negociacion"
+    assert result.confidence == pytest.approx(0.30)
+
+    assert not any(
+        log_entry.get("event") == "engine_fallback" for log_entry in cap_logs
+    ), "FR-027 violado: engine_fallback emitido tras filtro de threshold"
+
+
+# T016 [US2]
+async def test_pack_with_decision_when_engine_resolves(adapter_with_engine, mock_decision_engine):
+    """FR-019 + FR-024: cuando engine resuelve, `_pack_with_decision` retorna
+    `extracted` con `strategy_prompt` + spread de `variables`."""
+    from decision_engine.adapter import AdapterResult
+
+    mock_decision_engine.resolve.return_value = AdapterResult(
+        resolved=True,
+        decision={
+            "next_state": "PROMESA_CONFIRMADA",
+            "strategy_prompt": "Confirma el monto y la fecha",
+            "variables": {"monto_acordado": 500, "fecha_pago": "2026-05-10"},
+        },
+    )
+    result = await adapter_with_engine.classify_intent(
+        transcript="acepto",
+        current_state="X",
+        transitions={"promesa_pago": "@decision_engine"},
+        campaign_id="bam_mora30",
+    )
+
+    assert result.transition == "PROMESA_CONFIRMADA"
+    assert result.extracted is not None
+    assert result.extracted["strategy_prompt"] == "Confirma el monto y la fecha"
+    assert result.extracted["monto_acordado"] == 500
+    assert result.extracted["fecha_pago"] == "2026-05-10"
+
+
+# T017 [US2]
+async def test_fallback_to_transitions_when_engine_returns_resolved_false(
+    adapter_with_engine, mock_decision_engine
+):
+    """FR-016 / Acceptance US2 #3: con engine inyectado pero resolved=False,
+    se cae al camino normal (transitions.get) Y se emite log INFO
+    `engine_fallback` con campos enumerados."""
+    from decision_engine.adapter import AdapterResult
+    from structlog.testing import capture_logs
+
+    mock_decision_engine.resolve.return_value = AdapterResult(
+        resolved=False,
+        decision=None,
+        fallback_reason="unmapped_router_intent",
+    )
+    transitions = {"promesa_pago": "FALLBACK_STATE"}
+
+    with capture_logs() as cap_logs:
+        result = await adapter_with_engine.classify_intent(
+            transcript="acepto",
+            current_state="ESCUCHA_CLIENTE",
+            transitions=transitions,
+            campaign_id="bam_mora30",
+        )
+
+    # Caída al camino normal.
+    assert result.transition == "FALLBACK_STATE"
+    assert result.extracted is None
+
+    # FR-016: log INFO emitido con campos enumerados.
+    fallback_logs = [le for le in cap_logs if le.get("event") == "engine_fallback"]
+    assert len(fallback_logs) == 1, f"Esperado 1 log engine_fallback, got {len(fallback_logs)}"
+    log_entry = fallback_logs[0]
+    assert log_entry["campaign_id"] == "bam_mora30"
+    assert log_entry["state"] == "ESCUCHA_CLIENTE"
+    assert log_entry["intent"] == "promesa_pago"
+    assert log_entry["reason"] == "unmapped_router_intent"
+    assert log_entry["confidence"] == pytest.approx(0.92)
+
+
+# T018 [US2]
+async def test_session_variables_not_mutated_by_adapter(
+    adapter_with_engine, mock_decision_engine
+):
+    """FR-020 / Acceptance US2 #5: el adapter NO muta el dict
+    `session_variables` recibido (ni añade, modifica ni elimina keys)."""
+    from decision_engine.adapter import AdapterResult
+
+    mock_decision_engine.resolve.return_value = AdapterResult(
+        resolved=True,
+        decision={"next_state": "S2", "strategy_prompt": "p", "variables": {}},
+    )
+
+    session_variables = {"x": 1, "y": "hello"}
+    original_id = id(session_variables)
+    snapshot = dict(session_variables)
+
+    await adapter_with_engine.classify_intent(
+        transcript="acepto",
+        current_state="X",
+        transitions={"promesa_pago": "@decision_engine"},
+        campaign_id="bam_mora30",
+        session_variables=session_variables,
+    )
+
+    assert id(session_variables) == original_id
+    assert session_variables == snapshot
+
+
+# T019 [US2]
+async def test_extracted_dict_contains_strategy_prompt_and_de_metadata(
+    adapter_with_engine, mock_decision_engine
+):
+    """FR-019 + FR-024: cuando `variables` incluye keys con prefijo `de_*` y
+    keys de dominio (e.g., `monto`), todas se propagan tal cual al `extracted`
+    junto con `strategy_prompt` (top-level). El adapter no renombra ni añade
+    prefijos.
+    """
+    from decision_engine.adapter import AdapterResult
+
+    mock_decision_engine.resolve.return_value = AdapterResult(
+        resolved=True,
+        decision={
+            "next_state": "S2",
+            "strategy_prompt": "P",
+            "variables": {
+                "de_action": "speak",
+                "de_path": "rule_42",
+                "monto": 500,
+            },
+        },
+    )
+
+    result = await adapter_with_engine.classify_intent(
+        transcript="acepto",
+        current_state="X",
+        transitions={"promesa_pago": "@decision_engine"},
+        campaign_id="bam_mora30",
+    )
+
+    assert result.extracted == {
+        "strategy_prompt": "P",
+        "de_action": "speak",
+        "de_path": "rule_42",
+        "monto": 500,
+    }
+
+
+# --- US3 (Spec 005): RAG reservado en la firma -------------------------------
+
+# T022 [US3]
+def test_rag_param_accepted_and_stored(patched_classifier, valid_bundle_dir, patched_embed_batch):
+    """FR-001 + FR-017 / Acceptance US3 #1: el constructor acepta `rag` opt-in
+    y lo persiste como `self._rag`. La firma lista `rag` como sexto param."""
+    import inspect
+
+    from intent_classifier_adapter import IntentClassifierAdapter
+
+    rag_mock = MagicMock(name="RAGRetrieverStub")
+    adapter = IntentClassifierAdapter(
+        bundle_dir=str(valid_bundle_dir),
+        onnx_dir="/fake/onnx",
+        rag=rag_mock,
+    )
+    assert adapter._rag is rag_mock
+
+    sig = inspect.signature(IntentClassifierAdapter.__init__)
+    names = list(sig.parameters.keys())
+    # ['self', 'bundle_dir', 'onnx_dir', 'threshold', 'margin', 'decision_engine', 'rag']
+    assert names[6] == "rag", f"Expected 'rag' como 6º param nombrado, got {names}"
+
+
+# T023 [US3]
+async def test_rag_not_invoked_in_classify_intent(
+    patched_classifier, valid_bundle_dir, patched_embed_batch
+):
+    """FR-017 / Acceptance US3 #2: con `rag` inyectado pero `decision_engine=None`,
+    el RAG no se invoca durante `classify_intent` (queda reservado para futuro)."""
+    from intent_classifier_adapter import IntentClassifierAdapter
+
+    rag_mock = MagicMock(name="RAGRetrieverStub")
+    adapter = IntentClassifierAdapter(
+        bundle_dir=str(valid_bundle_dir),
+        onnx_dir="/fake/onnx",
+        rag=rag_mock,
+    )
+
+    await adapter.classify_intent(
+        transcript="cliente paga todo",
+        current_state="X",
+        transitions={"promesa_pago": "CONFIRMAR"},
+    )
+
+    # El mock no debe haber recibido ninguna llamada a sus métodos.
+    assert rag_mock.method_calls == [], (
+        f"FR-017 violado: RAG fue invocado: {rag_mock.method_calls}"
+    )
