@@ -295,6 +295,7 @@ class IntentClassifierAdapter:
         session_id: str = "",
         session_variables: Optional[Dict[str, Any]] = None,
         campaign_id: str = "",
+        globals: Optional[List[tuple]] = None,
     ) -> RouterResult:
         """Clasifica el intent del cliente y retorna `RouterResult`.
 
@@ -332,6 +333,9 @@ class IntentClassifierAdapter:
             campaign_id: (Spec 005) Identificador de campaña. Si vacío, el
                 gate de FR-013 falla y el engine **no** se invoca (camino
                 normal con ``transitions.get``).
+            globals: Keyword argument adicional que GoldenBridge puede pasar
+                en L3. El adapter lo absorbe por compatibilidad de interfaz y
+                hoy no lo usa ni lo propaga al engine.
 
         Returns:
             ``RouterResult`` inmutable con 5 campos (FR-022):
@@ -358,6 +362,7 @@ class IntentClassifierAdapter:
             - Log INFO ``engine_fallback`` solo cuando ``decision.resolved=False``
               (FR-016 + FR-027).
         """
+        _ = globals
         # FR-009: transcript vacío → RouterResult vacío sin invocar al classifier.
         if not transcript:
             return RouterResult()

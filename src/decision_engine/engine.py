@@ -81,6 +81,7 @@ class SessionContext:
     state: str
     intent: str
     intent_confidence: float
+    decision_rules_version: int | None = None
 
     # Datos del cliente (precargados al inicio de la llamada)
     days_past_due: int = 0
@@ -468,9 +469,18 @@ class KnowledgeStore:
             clone._rule_count = self._rule_count
         return clone
 
-    def get_rules(self, campaign_id: str, state: str, intent: str) -> list[Rule]:
+    def get_rules(
+        self,
+        campaign_id: str,
+        state: str,
+        intent: str,
+        version: int | None = None,
+    ) -> list[Rule]:
         with self._lock:
-            return list(self._rules.get((campaign_id, state, intent), ()))
+            rules = list(self._rules.get((campaign_id, state, intent), ()))
+        if version is None:
+            return rules
+        return [rule for rule in rules if rule.version == version]
 
     def get_objection_handlers(self, campaign_id: str, objection_type: str) -> list[ObjectionHandler]:
         with self._lock:
@@ -567,7 +577,12 @@ class DecisionEngine:
         )
 
     def _try_rules(self, ctx: SessionContext) -> DecisionResult | None:
-        candidates = self._store.get_rules(ctx.campaign_id, ctx.state, ctx.intent)
+        candidates = self._store.get_rules(
+            ctx.campaign_id,
+            ctx.state,
+            ctx.intent,
+            version=ctx.decision_rules_version,
+        )
 
         for rule in candidates:
             # Filtro por producto si la regla lo requiere

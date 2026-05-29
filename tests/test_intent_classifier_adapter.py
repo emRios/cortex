@@ -94,12 +94,13 @@ def adapter(patched_classifier: MagicMock, valid_bundle_dir: Path, patched_embed
 # Phase 3 — User Story 1: Drop-In Replacement with Core Classification
 # ---------------------------------------------------------------------------
 
-# T009 — Contract test for method signature (Spec 005 v1.4.0: 12 params)
+# T009 — Contract test for method signature (Spec 005 + compat GB: 13 params)
 def test_us1_classify_intent_signature_matches_contract():
-    """classify_intent debe tener exactamente 12 parámetros, async, → RouterResult.
+    """classify_intent debe tener exactamente 13 parámetros, async, → RouterResult.
 
     Spec 005 (v1.4.0) extiende la firma con 3 params opt-in al final
-    (session_id, session_variables, campaign_id) preservando los 9 originales.
+    (session_id, session_variables, campaign_id). El bridge de GB añade además
+    `globals`, que el adapter debe absorber sin romper el contrato async.
     """
     import inspect
     import typing
@@ -109,8 +110,8 @@ def test_us1_classify_intent_signature_matches_contract():
     sig = inspect.signature(IntentClassifierAdapter.classify_intent)
     params = list(sig.parameters.values())
 
-    # 12 parámetros: self + 11 nombrados (9 originales + 3 nuevos de Spec 005).
-    assert len(params) == 12, f"Expected 12 params, got {len(params)}"
+    # 13 parámetros: self + 12 nombrados.
+    assert len(params) == 13, f"Expected 13 params, got {len(params)}"
 
     expected_names = [
         "self",
@@ -125,6 +126,7 @@ def test_us1_classify_intent_signature_matches_contract():
         "session_id",
         "session_variables",
         "campaign_id",
+        "globals",
     ]
     actual_names = [p.name for p in params]
     assert actual_names == expected_names, f"Param names mismatch: {actual_names}"
@@ -368,24 +370,24 @@ def test_us4_classify_intent_method_exists(adapter):
     assert callable(adapter.classify_intent)
 
 
-# T041 — Exact parameter count (Spec 005 v1.4.0: 12 = self + 11 named)
-def test_us4_parameter_count_is_exactly_twelve():
-    """FR-001 + FR-007: classify_intent tiene exactamente 12 parámetros
-    (self + 11) tras Spec 005 (v1.4.0)."""
+# T041 — Exact parameter count (Spec 005 + compat GB: 13 = self + 12 named)
+def test_us4_parameter_count_is_exactly_thirteen():
+    """FR-001 + FR-007: classify_intent tiene exactamente 13 parámetros
+    (self + 12) tras absorber `globals`."""
     import inspect
 
     from intent_classifier_adapter import IntentClassifierAdapter
 
     sig = inspect.signature(IntentClassifierAdapter.classify_intent)
-    assert len(sig.parameters) == 12
+    assert len(sig.parameters) == 13
 
 
-# T042 — Parameter names match contract exactly (Spec 005 v1.4.0)
+# T042 — Parameter names match contract exactly (Spec 005 + compat GB)
 def test_us4_parameter_names_match_contract():
     """FR-001 + FR-007: nombres de parámetros idénticos al contrato v1.4.0.
 
     Los 9 originales (Specs 001-004) se preservan en el mismo orden; los 3
-    nuevos opt-in (session_id, session_variables, campaign_id) van al final.
+    opt-in de Spec 005 y el kwarg `globals` de GB van al final.
     """
     import inspect
 
@@ -406,10 +408,11 @@ def test_us4_parameter_names_match_contract():
         "session_id",
         "session_variables",
         "campaign_id",
+        "globals",
     ]
 
 
-# T043 — Parameter defaults match contract (Spec 005 v1.4.0)
+# T043 — Parameter defaults match contract (Spec 005 + compat GB)
 def test_us4_parameter_defaults_match_contract():
     """FR-001 + FR-007: transcript, current_state, transitions son REQUIRED;
     el resto tiene default. Spec 005 añade 3 defaults nuevos.
@@ -438,6 +441,7 @@ def test_us4_parameter_defaults_match_contract():
     assert sig.parameters["session_id"].default == ""
     assert sig.parameters["session_variables"].default is None
     assert sig.parameters["campaign_id"].default == ""
+    assert sig.parameters["globals"].default is None
 
 
 # T044 — Method is async (coroutine function)
@@ -1010,6 +1014,37 @@ async def test_engine_invoked_when_injected_and_classification_confident(
     assert not any(
         log_entry.get("event") == "engine_fallback" for log_entry in cap_logs
     ), "FR-027 violado: engine_fallback emitido cuando engine resolvió"
+
+
+# T014b [US2]
+async def test_globals_kwarg_is_absorbed_without_typeerror(
+    adapter_with_engine, mock_decision_engine
+):
+    """GB puede pasar `globals=...`; el adapter debe absorberlo sin TypeError."""
+    from decision_engine.adapter import AdapterResult
+
+    mock_decision_engine.resolve.return_value = AdapterResult(
+        resolved=True,
+        decision={
+            "next_state": "S2",
+            "strategy_prompt": "Confirma monto y fecha",
+            "variables": {"k": "v"},
+        },
+    )
+
+    result = await adapter_with_engine.classify_intent(
+        transcript="acepto pagar 500 mañana",
+        current_state="ESCUCHA_CLIENTE",
+        transitions={"promesa_pago": "@decision_engine"},
+        campaign_id="bam_mora30",
+        session_id="sess_abc",
+        session_variables={"dias_mora": 30},
+        globals=[("g_help", "always"), ("g_pricing", "when_amount > 1000")],
+    )
+
+    assert result.transition == "S2"
+    mock_decision_engine.resolve.assert_awaited_once()
+    assert "globals" not in mock_decision_engine.resolve.await_args.kwargs
 
 
 # T015 [US2]

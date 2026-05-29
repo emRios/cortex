@@ -37,7 +37,21 @@
       "Bash(\"/c/Users/GESTION/Documents/proyectos/desicion engine/rule engine/.venv/bin/python\" -c \"import numpy; print\\(numpy.__version__\\)\")",
       "Bash(python -m pytest tests/ --collect-only -q)",
       "Bash(python -m pytest tests/decision_engine/ -v --no-header)",
-      "Read(//c/c/Users/GESTION/Documents/proyectos/**)"
+      "Read(//c/c/Users/GESTION/Documents/proyectos/**)",
+      "Bash(wsl -l -q)",
+      "Bash(wsl ls *)",
+      "Bash(wsl -d Ubuntu -- bash -c \"ls /mnt/c/Users/GESTION/Documents/proyectos/cortex/models/intent_router_v1/ 2>&1; echo '---'; ls /opt/models/bge-m3-onnx 2>&1 | head -10\")",
+      "Bash(wsl -d Ubuntu -- bash -c \"cd /mnt/c/Users/GESTION/Documents/proyectos/GoldenBridge && ls -la venv .venv 2>&1 | head -10; echo '---'; python3 --version; which python3\")",
+      "Bash(wsl -d Ubuntu -- bash -c \"cd /mnt/c/Users/GESTION/Documents/proyectos/GoldenBridge && .venv/bin/python --version && .venv/bin/python -c 'import sys; print\\(sys.executable\\); import fastapi, uvicorn; print\\(f\\\\\"fastapi {fastapi.__version__} uvicorn {uvicorn.__version__}\\\\\"\\)'\")",
+      "Bash(wsl -d Ubuntu -- bash -c \"cd /mnt/c/Users/GESTION/Documents/proyectos/GoldenBridge && .venv/bin/python -c 'import sys; sys.path.insert\\(0, \\\\\".\\\\\"\\); from src.server.test_control_plane import IntentRouterProxy, register_test_control_plane; print\\(\\\\\"imports OK in venv\\\\\"\\)'\")",
+      "Bash(wsl -d Ubuntu -- bash -c \"cd /mnt/c/Users/GESTION/Documents/proyectos/GoldenBridge && .venv/bin/python -c 'import intent_classifier_adapter; print\\(\\\\\"adapter importable\\\\\"\\)'\")",
+      "Bash(wsl -d Ubuntu -- bash -c \"lsof -ti :8765 2>/dev/null | xargs -r kill -9 2>/dev/null; echo 'port cleared'\")",
+      "Bash(wsl -d Ubuntu -- bash -c \"cd /mnt/c/Users/GESTION/Documents/proyectos/GoldenBridge && rm -f /tmp/gb_mock.log && nohup .venv/bin/python run_server_mock.py > /tmp/gb_mock.log 2>&1 & echo \\\\\"started pid=\\\\$!\\\\\"\")",
+      "Bash(wsl -d Ubuntu -- bash -c \"if grep -q 'Uvicorn running' /tmp/gb_mock.log 2>/dev/null; then echo READY; cat /tmp/gb_mock.log; exit 0; fi; if grep -qiE 'Error|Traceback|Exception' /tmp/gb_mock.log 2>/dev/null; then echo FAILED; cat /tmp/gb_mock.log; exit 0; fi; echo waiting...; sleep 3\")",
+      "Bash(wsl -d Ubuntu -- bash -c \"grep -q 'Uvicorn running' /tmp/gb_mock.log 2>/dev/null || grep -qiE 'Error|Traceback' /tmp/gb_mock.log 2>/dev/null\")",
+      "Bash(break)",
+      "Bash(wsl -d Ubuntu -- bash -c \"tail -80 /tmp/gb_mock.log 2>&1; echo '---'; lsof -i :8765 2>&1 | head -5\")",
+      "Bash(wsl -d Ubuntu -- bash -c \"ps -eaf | grep run_server_mock | grep -v grep; echo '---ports'; ss -ltn 2>/dev/null | grep -E ':8765|LISTEN' | head -10; echo '---tmp'; ls -la /tmp/*.log 2>/dev/null\")"
     ],
     "additionalDirectories": [
       "C:\\Users\\GESTION\\Documents\\proyectos\\desicion engine\\intent_router\\docs"

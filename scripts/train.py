@@ -64,6 +64,10 @@ def main():
     )
     print(f"\nTrain: {len(X_tr)}   Test: {len(X_te)}")
 
+    val_path = args.csv.parent / "val.csv"
+    pd.DataFrame({"text": X_te, "intent": y_te}).to_csv(val_path, index=False)
+    print(f"Validation set guardado en: {val_path}")
+
     print("\nConstruyendo clasificador (carga ONNX)...")
     classifier = IntentClassifier(threshold=args.threshold, margin=args.margin)
 

@@ -81,7 +81,16 @@ PostgreSQL es compartido: misma instancia para engine + futuro RAG
 
 ## 4. Cliente del contrato
 
-**El único cliente es GoldenBridge.** Cortex no tiene API pública, no tiene UI, no se expone a internet. GoldenBridge lo consume internamente via import de Python.
+En la fase actual hay dos clientes de Cortex:
+
+1. **GoldenBridge** para el path de runtime conversacional.
+2. **Release Coordinator** para el flujo de publish y validacion/activacion.
+
+Nota de alineacion 2026-04-29:
+
+- Esta especificacion historica describia un consumo solo via import interno.
+- El flujo acordado de publish ahora usa Coordinator con API de Cortex.
+- La fuente canónica de ese flujo es [CORTEX_FLUJO_COMPLETO.md](/c:/Users/GESTION/Documents/proyectos/cortex/docs/CORTEX_FLUJO_COMPLETO.md).
 
 ### 4.1 Punto de integración: Intent Router
 
@@ -95,7 +104,13 @@ PostgreSQL es compartido: misma instancia para engine + futuro RAG
 **Qué cambia:** Si `transition == "@decision_engine"`, llama al adapter
 **Contrato:** `await decision_adapter.resolve() → AdapterResult`
 
-### 4.3 Punto de integración: RAG (futuro)
+### 4.3 Punto de integración: Release Coordinator (publish)
+
+**Dónde:** `src/release_coordinator/*` y `src/cortex_runtime/*`  
+**Qué hace:** orquesta publish contra Golden y valida/activa runtime en Cortex.  
+**Contrato:** Lasik solo recibe exito final cuando Golden y Cortex responden OK.
+
+### 4.4 Punto de integración: RAG (futuro)
 
 **Dónde:** Dentro del adapter del Decision Engine
 **Qué cambia:** Si engine retorna `llm_fallback` y RAG está habilitado, busca contexto documental

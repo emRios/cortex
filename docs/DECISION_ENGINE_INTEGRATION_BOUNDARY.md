@@ -2,8 +2,15 @@
 
 ## Decision
 
-`DecisionEngineAdapter` es la unica ruta canónica de integración entre
-GoldenBridge y el Decision Engine.
+`DecisionEngineAdapter` es la unica ruta canónica de integración hacia el
+Decision Engine.
+
+> **Nota (2026-05-07):** desde la decisión arquitectónica del adapter "fat"
+> (`CORTEX_ACUERDOS.md` §3), el `DecisionEngineAdapter` es invocado por el
+> `IntentClassifierAdapter`, **no directamente por GoldenBridge**. GB solo
+> conoce el contrato `RouterResult` y nunca llama a `decision_adapter.resolve()`
+> ni parsea `"@decision_engine"` en runtime. El contrato de `resolve()` no
+> cambia.
 
 ## Alcance
 
@@ -30,23 +37,29 @@ Eso introducía riesgo de:
 
 ## Ruta soportada
 
-La única integración soportada hacia GoldenBridge es:
+La única integración soportada hacia el engine es la invocación de
+`decision_adapter.resolve(...)`. Su caller canónico es el
+`IntentClassifierAdapter`:
 
 ```python
 result = await decision_adapter.resolve(
-    campaign_id=session.campaign_id,
-    state=session.current_state,
-    intent=detected_intent,
-    intent_confidence=confidence,
-    session_variables=session.variables,
-    session_id=session.session_id,
+    campaign_id=campaign_id,
+    state=current_state,
+    intent=classification.intent,
+    intent_confidence=classification.confidence,
+    session_variables=session_variables or {},
+    session_id=session_id,
 )
 ```
 
 Regla operativa:
 
-- si `result.resolved` es `True`, GoldenBridge aplica `result.decision`;
-- si `result.resolved` es `False`, GoldenBridge continúa con su flujo LLM normal.
+- si `result.resolved` es `True`, el `IntentClassifierAdapter` empaqueta la
+  decisión en `RouterResult` (`transition = next_state`, `extracted` con
+  `strategy_prompt` + variables) y la entrega a GoldenBridge por el contrato
+  `RouterResult`;
+- si `result.resolved` es `False`, el `IntentClassifierAdapter` cae a la
+  transición fija del YAML (`transitions[intent]`) y GB sigue su flujo normal.
 
 ## Bootstrap
 

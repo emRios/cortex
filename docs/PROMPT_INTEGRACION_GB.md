@@ -1,20 +1,18 @@
-# PROMPT: IntentClassifierAdapter — Integración Cortex ↔ GoldenBridge
+# PROMPT: IntentClassifierAdapter "fat" — Integración Cortex ↔ GoldenBridge
 
-> **Versión 2.0** (2026-05-06) — Alineado con `docs/CORTEX_ACUERDOS.md` (sec. 3 + sec. 11).
+> **Versión 3.0** (2026-05-07) — Reemplaza completamente las versiones v1 y v2.
 >
-> **Cambios respecto a v1:**
-> - El adapter es un drop-in **simple**: solo clasifica y retorna `RouterResult`.
-> - Eliminados `legacy_router`, `decision_adapter` y `shadow_mode` como parámetros internos del adapter.
-> - El `DecisionEngineAdapter` se invoca **fuera** del adapter, en `websocket_server.py` (per Acuerdos sec. 3 línea 70: *"El IntentClassifierAdapter NO vive en classify_intent() para el Decision Engine"*).
-> - "Shadow mode / hybrid" es operacional (configuración / main.py / deployment), no parte del adapter.
-> - Esta v2 sigue el código de ejemplo de Acuerdos sec. 11 líneas 325-329 (Fase 1) y 337-340 (Fase 2).
+> **Cambio respecto a v2:** se abandona el modelo "thin adapter + dos hooks separados en GB". El nuevo diseño es un **adapter "fat"** que orquesta internamente clasificador + Decision Engine (+ RAG futuro) por inyección de dependencias. GoldenBridge se toca **solo una vez**: instanciación en `main.py` + 3 args nuevos en el call site existente de `classify_intent()`. **No hay branch `if target_state == "@decision_engine"` en GB.**
 >
-> **Ámbito de este documento:** Fase 1 (solo Intent Router clasificador). Decision Engine es Fase 2; ver sec. 9.
+> **Fuente de verdad:** `docs/CORTEX_ACUERDOS.md` §3 y §11. Si este prompt contradice CORTEX_ACUERDOS, prevalecen los Acuerdos.
 
 ## INSTRUCCIONES
-Implementa un `IntentClassifierAdapter` que reemplaza al `IntentRouter` LLM actual de GoldenBridge para Fase 1. Es un drop-in replacement: misma firma `classify_intent()`, mismo `RouterResult`. GoldenBridge no sabe que algo cambió.
+Refactorizar `IntentClassifierAdapter` (actualmente thin, v1.3.0 en `src/intent_classifier_adapter.py`) a un adapter "fat" que:
 
-**Alcance:** solo clasificación. El adapter envuelve el `IntentClassifier` (sklearn + BGE-M3) y devuelve `RouterResult`. NO incluye Decision Engine ni fallback al LLM legacy.
+1. Reciba `classifier`, `decision_engine` opcional y `rag` opcional en el constructor (por **inyección de dependencias**, no por carga interna de bundles).
+2. Oriente su comportamiento según qué dependencias tenga inyectadas — **sin parsear strings de transitions en runtime**.
+3. Mantenga el contrato `RouterResult` (5 campos) inmutable.
+4. Acepte 3 params nuevos opcionales en `classify_intent()`: `session_id`, `session_variables`, `campaign_id`.
 
 No generes todo de golpe. Preguntame módulo por módulo.
 
@@ -29,26 +27,20 @@ Emerson Ríos. Senior developer, +15 años banca guatemalteca. C#/.NET fuerte, P
 
 ---
 
-## 2. QUÉ EXISTE HOY (NO tocar)
+## 2. QUÉ EXISTE HOY (NO tocar salvo cuando se indique)
 
 ### Intent Router (`src/intent_router/`)
 Clasificador standalone. `IntentClassifier.predict(text)` retorna `ClassificationResult(intent, confidence, margin, abstained, top2_intent, top2_confidence)`. Opera 100% en memoria.
 
-> **Nota:** el modelo entrenado actual tiene 7 intents (`ya_pague`, `promesa_pago`, `no_puedo_pagar`, `solicita_descuento`, `quiere_hablar_supervisor`, `saludo`, `unknown`). Per Acuerdos sec. 15 está pendiente reentrenar con 30 intents consolidados (`docs/PROMPT_DATASET_30_INTENTS.md`). Ese reentreno NO bloquea esta feature: el adapter es agnóstico al número de intents.
-
-### IntentRouter LLM (en GoldenBridge)
-Clase actual de GB que llama a un LLM (Gotenks/GPT) para clasificar intents. **Sigue existiendo** durante Fase 1 — el `IntentClassifierAdapter` lo reemplaza por configuración en `main.py`. La clase legacy puede quedar en el código o eliminarse según política del integrador GB; no es responsabilidad del adapter.
+### IntentRouter LLM legacy (en GoldenBridge)
+Clase actual de GB que llama a un LLM para clasificar intents. Coexiste durante la transición. **Debe modificarse para absorber 3 params nuevos opcionales** (`session_id`, `session_variables`, `campaign_id`) con defaults — así GB puede pasar siempre los 3 args sin romper la ruta legacy.
 
 ### DecisionEngineAdapter (`src/decision_engine/adapter.py`)
-Adapter del Decision Engine, completo y testeado. Su método `resolve(campaign_id, state, intent, intent_confidence, session_variables, session_id)` retorna `AdapterResult(resolved, decision, fallback_reason, resolve_ms, hard_failure)`.
+Completo y testeado. `resolve(campaign_id, state, intent, intent_confidence, session_variables, session_id)` retorna `AdapterResult(resolved, decision, fallback_reason, resolve_ms, hard_failure)`. **Ahora se invoca desde el `IntentClassifierAdapter`**, no desde GB.
 
-**NO se invoca dentro del `IntentClassifierAdapter`.** Per Acuerdos sec. 3 (líneas 70 y 115), las dos integraciones con GB son **hooks separados**:
-- **Integración 1** = `classify_intent()` (este adapter; solo clasifica)
-- **Integración 2** = `decision_adapter.resolve()` (en `websocket_server.py` cuando el YAML declara `@decision_engine`; ver sec. 9)
+### Contrato de GoldenBridge
 
-### Contrato de GoldenBridge (NO modificable)
-
-**RouterResult:**
+**RouterResult — NO modificable, 5 campos:**
 ```python
 @dataclass
 class RouterResult:
@@ -59,49 +51,42 @@ class RouterResult:
     latency_ms: float = 0.0
 ```
 
-**classify_intent — firma exacta:**
+**classify_intent — firma extendida con 3 params nuevos opcionales:**
 ```python
 async def classify_intent(
     self,
     transcript: str,
     current_state: str,
-    transitions: Dict[str, str],          # {intent_name: target_state}
+    transitions: Dict[str, str],
     state_objective: str = "",
     agent_last_message: str = "",
     system_prompt_modifier: str = "",
     extract_fields: Optional[List[Dict[str, Any]]] = None,
     intent_descriptions: Optional[Dict[str, str]] = None,
+    # NUEVOS — opcionales, default vacío
+    session_id: str = "",
+    session_variables: Optional[Dict[str, Any]] = None,
+    campaign_id: str = "",
 ) -> RouterResult
 ```
 
 **Reglas de consumo en `websocket_server.py`:**
-- Si `confidence < intent_threshold` (default 0.7 por campaña) → GB descarta el intent y sigue flujo normal (típicamente delegando al LLM como fallback)
-- Si transcript vacío o < 5 palabras con intent=None → GB aborta turno
-- `extracted` se copia a `session.variables` → disponible como `{{var}}` en YAML
-- Si `transition` existe → GB transiciona
-- El adapter debe ser truthy: `if self.intent_router:` cambia el flujo de GB
-- `extract_fields` presente → el clasificador no extrae; GB sabe que necesita LLM extractor (el adapter retorna `extracted=None` como señal)
-
-**Instanciación actual en `main.py`:**
-```python
-intent_router_instance = IntentRouter(
-    api_key=gotenks_api_key,
-    model=router_model,
-    base_url=gotenks_url,
-    temperature=router_config.get("temperature", 0.0),
-    max_tokens=router_config.get("max_tokens", 150),
-)
-```
+- Si `confidence < intent_threshold` (default 0.7) → GB descarta y sigue flujo LLM normal.
+- Si transcript vacío → adapter retorna `RouterResult()` vacío.
+- `extracted` se copia a `session.variables` → disponible como `{{var}}` en YAML.
+- Adapter truthy: `if self.intent_router:`.
+- `extract_fields` presente → adapter retorna `extracted=None` (señal para LLM extractor).
+- Cuando el adapter resolvió vía Decision Engine, `transition` ya es el **estado destino real** (no `"@decision_engine"`).
 
 ---
 
 ## 3. LO QUE DEBE IMPLEMENTARSE
 
-### IntentClassifierAdapter — versión simple (Acuerdos sec. 11 Fase 1)
+### IntentClassifierAdapter — versión "fat"
 
-**Ubicación:** `src/intent_classifier_adapter.py` (raíz de `src/`, no dentro de un submódulo — es el punto de contacto con GB).
+**Ubicación:** `src/intent_classifier_adapter.py` (raíz de `src/`).
 
-**Responsabilidad:** envolver el `IntentClassifier` y exponer `classify_intent()` con el contrato de GoldenBridge. **Solo clasifica. No orquesta otros componentes.**
+**Responsabilidad:** orquestar internamente clasificador + Decision Engine (+ RAG) según qué dependencias estén inyectadas. GB solo conoce el contrato `RouterResult`.
 
 ### Constructor
 
@@ -109,24 +94,18 @@ intent_router_instance = IntentRouter(
 class IntentClassifierAdapter:
     def __init__(
         self,
-        bundle_dir: str | Path | None = None,  # tfidf+logreg+metadata. Opcional: puede venir de CORTEX_BUNDLE_DIR.
-        onnx_dir: str | Path | None = None,    # BGE-M3 ONNX + tokenizer. Opcional: puede venir de CORTEX_ONNX_DIR.
-        threshold: float = DEFAULT_THRESHOLD,  # threshold INTERNO de abstención del classifier
-        margin: float = DEFAULT_MARGIN,         # margin INTERNO de abstención del classifier
+        classifier: IntentClassifier,
+        decision_engine: Optional[DecisionEngineAdapter] = None,
+        rag: Optional[RAGRetriever] = None,
     ):
-        # Resolución de rutas (precedencia: param > variable de entorno > fallback/error):
-        #   bundle_dir: param > CORTEX_BUNDLE_DIR > MissingBundleConfigurationError
-        #   onnx_dir:   param > MODEL_DIR (que incorpora CORTEX_ONNX_DIR) > /opt/models/bge-m3-onnx
-        # Validaciones de integridad: versión bundle, coherencia clases, dimensión embedding.
-        # Raises FileNotFoundError si faltan archivos (constructor → ONNX, .load → bundle)
-        # Raises RuntimeError si ONNX session no inicia
-        # Raises MissingBundleConfigurationError si bundle_dir no está configurado por ningún medio
+        self._classifier = classifier
+        self._decision_engine = decision_engine
+        self._rag = rag
 ```
 
-**Aclaraciones importantes:**
-- `threshold` y `margin` son parámetros **internos del classifier** para abstención. **NO son** el threshold de GoldenBridge (default 0.7), que GB aplica DESPUÉS sobre `RouterResult.confidence`.
-- El adapter debe ser truthy: `def __bool__(self): return True`.
-- Si `__init__()` retorna exitosamente, el classifier está **garantizado cargado por construcción**. Ese estado es invariante para `classify_intent()` (ver FR-014).
+- **Clasificador es obligatorio.** Decision Engine y RAG son opt-in por inyección.
+- El adapter decide qué tecnología usar según las dependencias inyectadas; **no parsea strings de transitions en runtime**.
+- Adapter truthy: `def __bool__(self): return True`.
 
 ### classify_intent — lógica interna
 
@@ -141,232 +120,190 @@ async def classify_intent(
     system_prompt_modifier: str = "",
     extract_fields: Optional[List[Dict[str, Any]]] = None,
     intent_descriptions: Optional[Dict[str, str]] = None,
+    session_id: str = "",
+    session_variables: Optional[Dict[str, Any]] = None,
+    campaign_id: str = "",
 ) -> RouterResult:
-    # 1. Validación mínima — única regla en spec (FR-003)
-    if not transcript or not transcript.strip():
+    if not transcript:
         return RouterResult()
 
-    # 2. Medir tiempo total (incluye embedding + TF-IDF + inference)
     start = time.monotonic()
 
-    # 3. Predecir con el classifier
-    classification = self.classifier.predict(transcript)
+    # 1. Clasifica siempre
+    classification = self._classifier.predict(transcript)
 
-    # 4. Mapear a RouterResult
-    elapsed_ms = (time.monotonic() - start) * 1000
+    # 2. Si hay Decision Engine inyectado y campaign_id, intenta resolver
+    if self._decision_engine and campaign_id:
+        decision = await self._decision_engine.resolve(
+            campaign_id=campaign_id,
+            state=current_state,
+            intent=classification.intent,
+            intent_confidence=classification.confidence,
+            session_variables=session_variables or {},
+            session_id=session_id,
+        )
+        if decision.resolved:
+            return self._pack_with_decision(classification, decision, start)
+
+    # 3. Si hay RAG inyectado (futuro)
+    if self._rag:
+        ...  # extender en Fase 3
+
+    # 4. Clasificación pura: transition fija desde el YAML
     return RouterResult(
         intent=classification.intent,
-        transition=None,                # reservado, siempre None en Fase 1
+        transition=transitions.get(classification.intent) if classification.intent else None,
         confidence=classification.confidence,
-        extracted=None,                 # adapter no extrae; LLM responsable
-        latency_ms=elapsed_ms,
+        extracted=None,
+        latency_ms=(time.monotonic() - start) * 1000.0,
     )
 ```
 
-**Eso es todo el adapter.** Sin shadow_mode interno, sin `decision_adapter`, sin `legacy_router`, sin manejo de fallback al LLM. Una sola responsabilidad: clasificar.
-
-### Lo que el adapter NO hace, y dónde vive cada cosa
-
-| Funcionalidad | ¿Vive en el adapter? | Vive realmente en |
-|---|---|---|
-| Decision Engine (`resolve`, mapping, policies, snapshots) | ❌ No | `websocket_server.py` cuando detecta `@decision_engine` (Integración 2; ver sec. 9). Llama a `decision_adapter.resolve()` directamente. |
-| Fallback al LLM cuando classifier abstiene o confianza baja | ❌ No | GoldenBridge. El adapter retorna `RouterResult` con `confidence=score_real` (incluso bajo o `intent=None` si abstained). GB aplica su threshold (default 0.7) y desencadena flujo LLM si corresponde. |
-| Shadow mode / hybrid (clasificador + LLM en paralelo para análisis) | ❌ No | **Operacional, no implementación.** Se logra a nivel de configuración / main.py / deployment (ver sec. 5). |
-| Extracción de campos (`extract_fields`) | ❌ No | LLM extractor en GoldenBridge. El adapter retorna `extracted=None` cuando `extract_fields` está presente (FR-008): es la señal para GB. |
-| Mapping `(state, router_intent) → engine_intent` | ❌ No | `DecisionEngineAdapter` (Fase 2). El IntentClassifierAdapter no necesita conocer mappings. |
-| Validación de runtime (`ready_for_traffic`, modelos) | ❌ No (en turno) | En `__init__` del adapter (FR-013) y en activación de campañas (`cortex_runtime`). En el turno, **cero validación** (FR-014). |
-
----
-
-## 4. CAMBIOS EN GOLDENBRIDGE
-
-### `main.py` (~10 líneas)
+### Empaquetado cuando engine resolvió
 
 ```python
-# ANTES:
-intent_router_instance = IntentRouter(
-    api_key=gotenks_api_key,
-    model=router_model,
-    base_url=gotenks_url,
-    temperature=router_config.get("temperature", 0.0),
-    max_tokens=router_config.get("max_tokens", 150),
-)
-
-# DESPUÉS (Fase 1) — opción A: rutas desde variables de entorno (recomendado para producción):
-from intent_classifier_adapter import IntentClassifierAdapter
-
-# Con CORTEX_BUNDLE_DIR y opcionalmente CORTEX_ONNX_DIR definidas en el entorno:
-intent_router_instance = IntentClassifierAdapter()
-
-# DESPUÉS (Fase 1) — opción B: rutas explícitas en código (tests, scripts puntuales):
-intent_router_instance = IntentClassifierAdapter(
-    bundle_dir=config["intent_classifier"]["bundle_path"],
-    # onnx_dir omitido → usa CORTEX_ONNX_DIR del entorno o /opt/models/bge-m3-onnx como fallback.
-)
+def _pack_with_decision(self, classification, decision, start) -> RouterResult:
+    return RouterResult(
+        intent=classification.intent,
+        transition=decision.decision["next_state"],
+        confidence=classification.confidence,
+        extracted={
+            "strategy_prompt": decision.decision.get("strategy_prompt", ""),
+            **decision.decision.get("variables", {}),
+        },
+        latency_ms=(time.monotonic() - start) * 1000.0,
+    )
 ```
 
-Eso es todo. Una línea de `import` + reemplazo de la instanciación.
+GB recibe `transition` con el estado destino real y `extracted` con `strategy_prompt` + variables. Todo viaja por el contrato existente. El estado destino del YAML consume `{{strategy_prompt}}` directamente en su `system_prompt_modifier`.
 
-La clase `IntentRouter` legacy puede:
-- Mantenerse en el código como fallback configurable (decisión del integrador GB).
-- Eliminarse cuando se confirme estabilidad del classifier.
+### Lo que el adapter SÍ hace — y dónde vive cada cosa
 
-**Esa decisión NO es del adapter.** Para shadow mode, ver sec. 5.
-
-### `config/default.yaml` (~3 líneas)
-
-```yaml
-# Opción A (recomendada): rutas por variables de entorno, sin hardcode en config.yaml.
-# Definir CORTEX_BUNDLE_DIR y opcionalmente CORTEX_ONNX_DIR en el entorno de despliegue.
-intent_classifier:
-  enabled: true
-```
-
-### `websocket_server.py` (0 líneas)
-
-**Sin cambios para Fase 1.** El adapter expone `classify_intent()` con la misma firma que el `IntentRouter` legacy.
-
-**En Fase 2** (Decision Engine), `websocket_server.py` SÍ se modificará agregando el branch `if target_state == "@decision_engine"` que llama a `decision_adapter.resolve()`. Eso NO es parte de este prompt; ver sec. 9.
+| Funcionalidad | ¿Vive en el adapter? | Notas |
+|---|---|---|
+| Clasificación de intent | ✅ Sí | Siempre. |
+| Invocación del Decision Engine | ✅ Sí | Solo si `decision_engine` está inyectado y hay `campaign_id`. |
+| Empaquetado de `strategy_prompt` y `variables` en `extracted` | ✅ Sí | Cuando el engine resuelve. |
+| RAG (futuro) | ✅ Sí | Solo si `rag` está inyectado. |
+| Fallback al LLM por `confidence < 0.7` | ❌ No | GB aplica el threshold después. |
+| Branch `if target_state == "@decision_engine"` | ❌ No existe | El adapter actúa por inyección de dependencias, no por parseo de strings. |
+| Extracción de campos (`extract_fields`) | ❌ No | LLM extractor en GB. Adapter retorna `extracted=None`. |
+| Mapping `(state, router_intent) → engine_intent` | ❌ No (vive en `DecisionEngineAdapter`) | El IntentClassifierAdapter no necesita conocer mappings; el engine ya los carga del snapshot. |
 
 ---
 
-## 5. SHADOW MODE Y MODOS DE OPERACIÓN — operacional, NO interno al adapter
+## 4. CAMBIOS EN GOLDENBRIDGE — solo dos sitios
 
-Acuerdos sec. 11 línea 331 menciona: *"el clasificador opera en shadow mode o hybrid"* durante Fase 1. **Eso es una característica operacional de despliegue**, no de implementación dentro del adapter.
+### `main.py` — instanciación
 
-### Cómo se logra shadow mode (3 enfoques fuera del scope del adapter)
+```python
+from intent_classifier_adapter import IntentClassifierAdapter
 
-1. **Por configuración (recomendado, simple):** GB lee `config.yaml`. Según un flag (`use_classifier: true|false`), instancia `IntentClassifierAdapter` o el `IntentRouter` LLM legacy. No hay paralelismo; se decide al boot. Útil para canary.
+# Fase 1 (solo clasificador):
+intent_router_instance = IntentClassifierAdapter(classifier=classifier)
 
-2. **Por orquestación en `main.py` (shadow real con paralelo):** GB instancia ambos. Un wrapper externo (no el adapter) los llama en paralelo, usa el LLM como autoritativo y loguea el classifier para análisis comparativo. **Ese wrapper NO es el `IntentClassifierAdapter`** — es un componente aparte que vive en GB o en código de despliegue.
+# Fase 2 (clasificador + decision engine):
+intent_router_instance = IntentClassifierAdapter(
+    classifier=classifier,
+    decision_engine=decision_engine_adapter,
+)
 
-3. **Por deployment (canary externo):** algunos clientes/llamadas usan el adapter (canary); otros usan el LLM. Se compara métricas en producción.
+# Fase 3 (clasificador + decision engine + rag):
+intent_router_instance = IntentClassifierAdapter(
+    classifier=classifier,
+    decision_engine=decision_engine_adapter,
+    rag=rag_retriever,
+)
+```
 
-### Por qué el adapter NO implementa shadow mode internamente
+### `websocket_server.py` línea ~2545 — agregar 3 args
 
-- Acuerdos sec. 11 muestra el adapter de Fase 1 sin shadow mode interno (líneas 325-329).
-- Mantener el adapter simple respeta la regla "una sola responsabilidad".
-- Shadow mode interno requeriría que el adapter dependa del `IntentRouter` LLM legacy. Esa dependencia es invasiva y acopla dos vidas que deberían poder evolucionar por separado.
-- Si en el futuro se decide que el shadow mode debe vivir en el adapter, será una nueva spec/feature, no parte de Fase 1.
+```python
+result = await self.intent_router.classify_intent(
+    transcript=transcript,
+    current_state=sm.get_current_state_name(),
+    transitions=transitions,
+    state_objective=state_objective,
+    agent_last_message=agent_last_message,
+    system_prompt_modifier=system_prompt_modifier,
+    extract_fields=extract_fields,
+    intent_descriptions=intent_descriptions,
+    # NUEVOS — siempre se pasan; el adapter decide si los usa
+    session_id=session.session_id,
+    session_variables=session.variables,
+    campaign_id=session.campaign_id,
+)
+```
+
+**No se agrega ningún branch `@decision_engine`.** No hay `_apply_decision()` separado. Toda la orquestación vive dentro del adapter.
+
+### `IntentRouter` legacy de GB
+
+Modificar la firma de `classify_intent()` para absorber los 3 params nuevos con defaults. El cuerpo del legacy los ignora — solo evita `TypeError` cuando GB siempre los pasa.
+
+---
+
+## 5. MODOS DE OPERACIÓN
+
+Ya no son shadow / hybrid / sole basados en Decision Engine. Son simplemente **qué dependencias se inyectan al adapter**:
+
+1. **Solo clasificador** (Fase 1): `IntentClassifierAdapter(classifier=...)`. GB sigue usando LLM como fallback.
+2. **Clasificador + Decision Engine** (Fase 2): adapter resuelve internamente cuando el engine puede; cae a `transitions.get(intent)` cuando no.
+3. **Clasificador + Decision Engine + RAG** (Fase 3): RAG complementa al engine para casos sin regla.
+
+> La opción A/B de `session_provider` discutida en versiones previas queda **descartada**. La inyección de contexto de sesión se hace por args explícitos en `classify_intent()`, no por un proveedor inyectado.
+
+Shadow mode sigue siendo **operacional** (config / main.py / deployment), no parte del adapter.
 
 ---
 
 ## 6. TESTS
 
-### Unit tests (sin ONNX real, sin DB, sin GoldenBridge)
+### Unit tests
+- Constructor con solo `classifier` → comportamiento Fase 1.
+- Constructor con `classifier + decision_engine` → cuando engine resuelve, `transition` es next_state real y `extracted` trae `strategy_prompt`; cuando no resuelve, transition viene de `transitions[intent]`.
+- Sin `campaign_id` → no se invoca al engine aunque esté inyectado.
+- `extract_fields` presente → `extracted=None` (señal para LLM extractor).
+- Transcript vacío → `RouterResult()` vacío.
+- Adapter truthy.
+- `transitions` no se muta.
 
-```python
-# tests/test_intent_classifier_adapter.py
-
-# Fixture: mock_classifier — instancia con MagicMock(IntentClassifier)
-#                            que retorna ClassificationResult configurable
-
-# === Contrato ===
-def test_signature_matches_acuerdos_sec3()
-def test_router_result_immutable_5_fields()
-def test_router_result_field_types()
-def test_adapter_is_truthy()
-def test_classify_intent_is_async()
-
-# === Comportamiento funcional ===
-def test_empty_transcript_returns_empty_result()         # FR-003
-def test_whitespace_only_transcript_returns_empty()      # FR-003
-def test_basic_classification_populates_router_result()  # FR-005, FR-006, FR-007
-def test_latency_ms_measured()                           # FR-004
-def test_confidence_in_closed_range_0_to_1()             # FR-006
-def test_extract_fields_returns_extracted_none()         # FR-008
-def test_transitions_dict_not_mutated()                  # FR-009
-def test_adapter_does_not_apply_gb_threshold()           # GB aplica 0.7, no el adapter
-
-# === Excepciones de carga del modelo ===
-def test_init_raises_file_not_found_when_model_files_missing()  # FR-013
-def test_init_raises_runtime_error_when_onnx_session_fails()    # FR-013
-def test_classify_intent_does_not_validate_model_at_runtime()   # FR-014
-
-# === Edge cases ===
-def test_non_ascii_transcript_passes_through()
-def test_low_confidence_returned_as_is()    # GB aplica threshold después
-def test_unknown_intent_returned_as_is()    # GB decide qué hacer
-def test_classifier_abstained_returned_as_is()  # GB ve confidence baja → fallback LLM
-```
-
-### Lo que NO se testea aquí (porque no vive en el adapter)
-
-- `test_shadow_mode_*` — shadow mode no está en el adapter (ver sec. 5)
-- `test_decision_adapter_*` — Decision Engine es Fase 2 (ver sec. 9)
-- `test_legacy_router_fallback_*` — el fallback al LLM lo decide GB, no el adapter
-- `test_full_flow_classify_then_resolve_*` — eso es integration test de Fase 2
+### Lo que NO se testea aquí
+- Carga de bundles/ONNX — el clasificador llega ya construido (responsabilidad del bootstrap externo).
+- `_apply_decision` en GB — no existe en este diseño.
+- Branch `@decision_engine` en GB — no existe.
 
 ---
 
 ## 7. RESTRICCIONES
 
-1. **NO modificar** `src/intent_router/` — el clasificador no sabe que existe un adapter.
-2. **NO modificar** `src/decision_engine/adapter.py` — ya está completo y testeado, **y no se invoca desde el `IntentClassifierAdapter`**.
-3. **NO modificar** `websocket_server.py` para Fase 1 — el adapter se adapta a GB, no al revés.
-4. **NO incluir lógica de Decision Engine** dentro del adapter (Acuerdos sec. 3 línea 70).
-5. **NO incluir LLM legacy fallback** dentro del adapter — GB maneja el threshold y decide qué hacer cuando confidence es baja.
-6. **NO hacer queries a PostgreSQL** dentro de `classify_intent()` (Constitución Principio II, Plano 3).
-7. **NO incluir shadow_mode dentro del adapter** — es operacional (config/main.py/deployment), ver sec. 5.
-8. **NO validar disponibilidad del modelo en `classify_intent()`** (FR-014). La validación va en `__init__` (FR-013).
-9. **`RouterResult` es el contrato de salida** — no se extiende, no se modifica (Acuerdos sec. 3).
-10. **Adapter truthy** (`__bool__` retorna True; FR-010).
-11. **Excepciones en `__init__`:** `FileNotFoundError` o `RuntimeError` si modelo no carga (FR-013). En `classify_intent()`, asumir que classifier está cargado (estado garantizado por construcción).
+1. **NO modificar** `src/intent_router/` ni `src/decision_engine/adapter.py`.
+2. **NO incluir lógica de carga de bundles** dentro del adapter — el clasificador llega construido por inyección.
+3. **NO parsear el contenido de `transitions`** en runtime — el adapter actúa por inyección de dependencias.
+4. **NO hacer queries a PostgreSQL** dentro de `classify_intent()` (RUNTIME_TURN_PATH_BOUNDARY.md).
+5. **NO agregar ningún branch nuevo en `websocket_server.py`** además de los 3 args en el call site existente.
+6. **`RouterResult` es el contrato de salida** — no se extiende, no se modifica (Acuerdos §3).
+7. **Adapter truthy** (`__bool__` retorna True).
 
 ---
 
-## 8. ARCHIVOS DE REFERENCIA (para Fase 1)
+## 8. ARCHIVOS DE REFERENCIA
 
-**Fuentes de verdad (en orden de precedencia):**
-1. `docs/CORTEX_ACUERDOS.md` — sec. 3 (Integración 1) y sec. 11 (Fase 1). Prevalece sobre cualquier otro doc (sec. 18).
+**Fuentes de verdad (orden de precedencia):**
+1. `docs/CORTEX_ACUERDOS.md` — §3 (Punto único de integración) y §11 (Fases). Prevalece sobre cualquier otro doc (§18).
 2. `.specify/memory/constitution.md` — principios I, II, IV, X aplicables.
-3. `specs/001-intent-classifier-adapter/spec.md` — requirements aprobados.
-4. `specs/001-intent-classifier-adapter/plan.md` — plan técnico.
-5. `specs/001-intent-classifier-adapter/contracts/classifier-contract.md` — contrato detallado.
-6. `specs/001-intent-classifier-adapter/quickstart.md` — guía de integración GB.
+3. `docs/DECISION_ENGINE_INTEGRATION_BOUNDARY.md` — contrato del DecisionEngineAdapter (su caller ahora es este adapter).
+4. `docs/RUNTIME_TURN_PATH_BOUNDARY.md` — invariantes del turno (cero queries DB).
 
 **Código a leer:**
-- `src/intent_router/classifier.py` — contrato de `IntentClassifier.predict()`, `ClassificationResult`.
-- `src/intent_router/schemas.py` — `ClassificationResult` dataclass.
-
-**Para invariantes/contexto:**
-- `docs/RUNTIME_TURN_PATH_BOUNDARY.md` — invariantes del turno (cero queries DB).
-- `docs/GB_CONTRACT.md` — contrato operativo de GoldenBridge.
-
-**NO leer (para Fase 1):**
-- `src/decision_engine/adapter.py` — eso es Fase 2; en Fase 1 el adapter no lo invoca. Si lo lees, vas a sentir tentación de meterlo dentro y eso viola Acuerdos.
-
----
-
-## 9. DECISION ENGINE INTEGRATION (Fase 2 — fuera de scope de este prompt)
-
-Para referencia: en Fase 2, GoldenBridge agregará en `websocket_server.py` (per Acuerdos sec. 11 Fase 2):
-
-```python
-if target_state == "@decision_engine" and hasattr(self, "decision_adapter"):
-    result = await self.decision_adapter.resolve(
-        campaign_id=session.campaign_id,
-        state=sm.get_current_state_name(),
-        intent=detected_intent,
-        intent_confidence=confidence,
-        session_variables=session.variables,
-        session_id=session.session_id,
-    )
-    if result.resolved:
-        await _apply_decision(result.decision, websocket, session)
-        return
-    # fallback: continúa flujo LLM normal sin cambios
-```
-
-**Esa lógica vive en GoldenBridge**, no dentro del `IntentClassifierAdapter`. Per Acuerdos sec. 3 línea 115: *"La integración 2 no vive dentro de classify_intent()."*
-
-El `decision_adapter.resolve()` retorna `AdapterResult(resolved, decision, fallback_reason, resolve_ms, hard_failure)`. Los `fallback_reason` posibles (`unmapped_router_intent`, `llm_extractor_required`, `llm_decision_required`, `terminal_state`, `state_disabled`, `runtime_not_ready_for_traffic`, `no_active_runtime`, `timeout`) los maneja GB en su `_apply_decision` o en el flujo LLM de fallback. **Ninguno de esos `fallback_reason` aparece dentro del `IntentClassifierAdapter`.**
-
-Cuando se implemente Fase 2, será una spec/feature aparte (`002-decision-engine-integration` o similar), con su propio `/speckit-specify`.
+- `src/intent_router/classifier.py` — `IntentClassifier.predict()`, `ClassificationResult`.
+- `src/decision_engine/adapter.py` — `DecisionEngineAdapter.resolve()`, `AdapterResult`.
+- `src/intent_classifier_adapter.py` — versión thin v1.3.0 actual (a refactorizar).
 
 ---
 
 ## CHANGELOG
 
-- **v2.0** (2026-05-06) — Alineado con Acuerdos. Eliminados `legacy_router`, `decision_adapter`, `shadow_mode` como parámetros internos. Adapter simplificado a single-responsibility.
-- **v1** (anterior) — Versión exploratoria que mezclaba Integración 1 + Integración 2 dentro del adapter. Desalineada con Acuerdos sec. 3 (línea 70). **Obsoleta.**
+- **v3.0** (2026-05-07) — Reescrito al diseño "fat": orquestación por inyección de dependencias dentro del adapter, GB se toca solo en `main.py` + 3 args en línea 2545. Eliminado el branch `@decision_engine` en `websocket_server.py`. Eliminada la opción A/B de session_provider.
+- **v2.0** (2026-05-06) — Adapter thin (solo clasifica); Decision Engine se invocaba desde un hook separado en `websocket_server.py`. **Obsoleto** — superado por v3.
+- **v1** — Versión exploratoria. Obsoleta.

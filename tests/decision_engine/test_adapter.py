@@ -23,6 +23,7 @@ import pytest
 from src.decision_engine.adapter import (
     AdapterResult,
     DecisionEngineAdapter,
+    RuntimeSnapshot,
     _build_session_context,
     _format_decision,
     _to_decimal,
@@ -165,10 +166,44 @@ def make_store(*rules: Rule, objections: list | None = None) -> KnowledgeStore:
     return store
 
 
+def make_snapshot(
+    *,
+    campaign_id: str = "bam_mora30",
+    runtime_version_id: int = 1,
+    decision_rules_version: int = 1,
+    ready_for_traffic: bool = True,
+    mode_by_state: dict[str, str] | None = None,
+    mapping_by_state: dict[tuple[str, str], str] | None = None,
+) -> RuntimeSnapshot:
+    return RuntimeSnapshot(
+        campaign_id=campaign_id,
+        runtime_version_id=runtime_version_id,
+        decision_rules_version=decision_rules_version,
+        ready_for_traffic=ready_for_traffic,
+        mode_by_state=mode_by_state
+        if mode_by_state is not None
+        else {
+            "ESCUCHA_CLIENTE": "router_mapping",
+            "s": "router_mapping",
+        },
+        mapping_by_state=mapping_by_state
+        if mapping_by_state is not None
+        else {
+            ("ESCUCHA_CLIENTE", "acepta_pagar"): "acepta_pagar",
+            ("ESCUCHA_CLIENTE", "rechaza"): "rechaza",
+            ("s", "i"): "i",
+        },
+    )
+
+
 def make_adapter(*rules: Rule, timeout: float = 2.0) -> DecisionEngineAdapter:
     store = make_store(*rules)
     engine = DecisionEngine(store)
-    return DecisionEngineAdapter(engine, timeout=timeout)
+    return DecisionEngineAdapter(
+        engine,
+        runtime_snapshots=[make_snapshot()],
+        timeout=timeout,
+    )
 
 
 # Variables de sesión en formato GoldenBridge (strings)
@@ -350,7 +385,11 @@ class TestAdapterTimeout:
         engine.resolve = slow_resolve
         engine.health.return_value = {"status": "ok", "rules_loaded": 0, "knowledge_version": "test"}
 
-        adapter = DecisionEngineAdapter(engine, timeout=0.05)  # 50ms timeout
+        adapter = DecisionEngineAdapter(
+            engine,
+            runtime_snapshots=[make_snapshot()],
+            timeout=0.05,
+        )  # 50ms timeout
         result = await adapter.resolve(
             campaign_id="bam_mora30",
             state="ESCUCHA_CLIENTE",
@@ -368,7 +407,11 @@ class TestAdapterTimeout:
         """El caller nunca recibe una excepción, siempre un AdapterResult."""
         engine = MagicMock()
         engine.resolve = lambda ctx: __import__("time").sleep(1)
-        adapter = DecisionEngineAdapter(engine, timeout=0.01)
+        adapter = DecisionEngineAdapter(
+            engine,
+            runtime_snapshots=[make_snapshot(campaign_id="x")],
+            timeout=0.01,
+        )
 
         # No debe lanzar excepción
         result = await adapter.resolve(
@@ -384,7 +427,11 @@ class TestAdapterTimeout:
         engine = MagicMock()
         engine.resolve = lambda ctx: __import__("time").sleep(1)
         timeout = 0.1
-        adapter = DecisionEngineAdapter(engine, timeout=timeout)
+        adapter = DecisionEngineAdapter(
+            engine,
+            runtime_snapshots=[make_snapshot(campaign_id="x")],
+            timeout=timeout,
+        )
 
         result = await adapter.resolve(
             campaign_id="x", state="s", intent="i",
@@ -405,7 +452,11 @@ class TestAdapterErrorHandling:
         engine = MagicMock()
         engine.resolve.side_effect = ValueError("error simulado en engine")
 
-        adapter = DecisionEngineAdapter(engine, timeout=2.0)
+        adapter = DecisionEngineAdapter(
+            engine,
+            runtime_snapshots=[make_snapshot()],
+            timeout=2.0,
+        )
         result = await adapter.resolve(
             campaign_id="bam_mora30",
             state="ESCUCHA_CLIENTE",
@@ -424,7 +475,11 @@ class TestAdapterErrorHandling:
         engine = MagicMock()
         engine.resolve.side_effect = RuntimeError("DB connection lost")
 
-        adapter = DecisionEngineAdapter(engine, timeout=2.0)
+        adapter = DecisionEngineAdapter(
+            engine,
+            runtime_snapshots=[make_snapshot(campaign_id="x")],
+            timeout=2.0,
+        )
         result = await adapter.resolve(
             campaign_id="x", state="s", intent="i",
             intent_confidence=0.9, session_variables={},
@@ -436,7 +491,154 @@ class TestAdapterErrorHandling:
 
 
 # ---------------------------------------------------------------------------
-# 6. FakeGoldenBridge — integración completa sin Modal
+# 6. Runtime snapshot — contrato runtime en memoria
+# ---------------------------------------------------------------------------
+
+class TestAdapterRuntimeSnapshot:
+
+    @pytest.mark.asyncio
+    async def test_runtime_not_ready_returns_hard_failure(self):
+        store = make_store(make_rule())
+        adapter = DecisionEngineAdapter(
+            DecisionEngine(store),
+            runtime_snapshots=[make_snapshot(ready_for_traffic=False)],
+        )
+
+        result = await adapter.resolve(
+            campaign_id="bam_mora30",
+            state="ESCUCHA_CLIENTE",
+            intent="acepta_pagar",
+            intent_confidence=0.9,
+            session_variables=GB_SESSION_VARS,
+        )
+
+        assert result.resolved is False
+        assert result.fallback_reason == "runtime_not_ready_for_traffic"
+        assert result.hard_failure is True
+
+    @pytest.mark.asyncio
+    async def test_unmapped_router_intent_returns_hard_failure(self):
+        store = make_store(make_rule())
+        adapter = DecisionEngineAdapter(
+            DecisionEngine(store),
+            runtime_snapshots=[make_snapshot(mapping_by_state={})],
+        )
+
+        result = await adapter.resolve(
+            campaign_id="bam_mora30",
+            state="ESCUCHA_CLIENTE",
+            intent="acepta_pagar",
+            intent_confidence=0.9,
+            session_variables=GB_SESSION_VARS,
+        )
+
+        assert result.resolved is False
+        assert result.fallback_reason == "unmapped_router_intent"
+        assert result.hard_failure is True
+
+    @pytest.mark.asyncio
+    async def test_llm_extractor_policy_short_circuits_engine(self):
+        engine = MagicMock()
+        adapter = DecisionEngineAdapter(
+            engine,
+            runtime_snapshots=[
+                make_snapshot(
+                    mode_by_state={"ESCUCHA_CLIENTE": "llm_extractor"},
+                    mapping_by_state={},
+                )
+            ],
+        )
+
+        result = await adapter.resolve(
+            campaign_id="bam_mora30",
+            state="ESCUCHA_CLIENTE",
+            intent="acepta_pagar",
+            intent_confidence=0.9,
+            session_variables=GB_SESSION_VARS,
+        )
+
+        assert result.resolved is False
+        assert result.fallback_reason == "llm_extractor_required"
+        assert result.hard_failure is False
+        engine.resolve.assert_not_called()
+
+    @pytest.mark.asyncio
+    async def test_terminal_policy_short_circuits_engine(self):
+        engine = MagicMock()
+        adapter = DecisionEngineAdapter(
+            engine,
+            runtime_snapshots=[
+                make_snapshot(
+                    mode_by_state={"ESCUCHA_CLIENTE": "terminal"},
+                    mapping_by_state={},
+                )
+            ],
+        )
+
+        result = await adapter.resolve(
+            campaign_id="bam_mora30",
+            state="ESCUCHA_CLIENTE",
+            intent="acepta_pagar",
+            intent_confidence=0.9,
+            session_variables=GB_SESSION_VARS,
+        )
+
+        assert result.resolved is False
+        assert result.fallback_reason == "terminal_state"
+        assert result.hard_failure is False
+        engine.resolve.assert_not_called()
+
+    @pytest.mark.asyncio
+    async def test_session_is_pinned_to_runtime_snapshot(self):
+        rule_v1 = make_rule(
+            rule_id="r_v1",
+            version=1,
+            next_state="PAGO_TOTAL",
+        )
+        rule_v2 = make_rule(
+            rule_id="r_v2",
+            version=2,
+            next_state="PAGO_MINIMO",
+        )
+        adapter = make_adapter(rule_v1, rule_v2)
+
+        first = await adapter.resolve(
+            campaign_id="bam_mora30",
+            state="ESCUCHA_CLIENTE",
+            intent="acepta_pagar",
+            intent_confidence=0.9,
+            session_variables=GB_SESSION_VARS,
+            session_id="sess-pin",
+        )
+
+        adapter.replace_runtime_snapshots([
+            make_snapshot(runtime_version_id=2, decision_rules_version=2)
+        ])
+
+        pinned = await adapter.resolve(
+            campaign_id="bam_mora30",
+            state="ESCUCHA_CLIENTE",
+            intent="acepta_pagar",
+            intent_confidence=0.9,
+            session_variables=GB_SESSION_VARS,
+            session_id="sess-pin",
+        )
+        fresh = await adapter.resolve(
+            campaign_id="bam_mora30",
+            state="ESCUCHA_CLIENTE",
+            intent="acepta_pagar",
+            intent_confidence=0.9,
+            session_variables=GB_SESSION_VARS,
+            session_id="sess-new",
+        )
+
+        assert first.decision["next_state"] == "PAGO_TOTAL"
+        assert pinned.decision["next_state"] == "PAGO_TOTAL"
+        assert fresh.decision["next_state"] == "PAGO_MINIMO"
+
+
+# ---------------------------------------------------------------------------
+# 7. FakeGoldenBridge — integración completa sin Modal
 # ---------------------------------------------------------------------------
 
 class TestFakeGoldenBridgeIntegration:
@@ -577,7 +779,11 @@ class TestFakeGoldenBridgeIntegration:
         """Cuando el engine falla, GB no debe tener efectos colaterales."""
         engine = MagicMock()
         engine.resolve.side_effect = RuntimeError("fallo del engine")
-        adapter = DecisionEngineAdapter(engine, timeout=2.0)
+        adapter = DecisionEngineAdapter(
+            engine,
+            runtime_snapshots=[make_snapshot()],
+            timeout=2.0,
+        )
         gb = FakeGoldenBridge(variables=GB_SESSION_VARS)
 
         result = await adapter.resolve(
