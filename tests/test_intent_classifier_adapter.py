@@ -1281,3 +1281,124 @@ async def test_rag_not_invoked_in_classify_intent(
     assert rag_mock.method_calls == [], (
         f"FR-017 violado: RAG fue invocado: {rag_mock.method_calls}"
     )
+
+
+# ---------------------------------------------------------------------------
+# Enganche lite (Fase 1) — estrategia opt-in por estado
+# ---------------------------------------------------------------------------
+
+@pytest.fixture
+def lite_adapter(patched_classifier, valid_bundle_dir, patched_embed_batch):
+    """Adapter con estrategia lite inyectada para SALUDO y MOTIVO_LLAMADA."""
+    from intent_classifier_adapter import IntentClassifierAdapter
+    from intent_router_lite import Archetype, LiteClassifier
+
+    return IntentClassifierAdapter(
+        bundle_dir=str(valid_bundle_dir),
+        onnx_dir="/fake/onnx",
+        lite_classifier=LiteClassifier(),
+        lite_state_archetypes={
+            "SALUDO": Archetype.IDENTIDAD,
+            "MOTIVO_LLAMADA": Archetype.ACEPTACION,
+        },
+    )
+
+
+async def test_lite_state_resolves_via_lite_and_skips_heavy(lite_adapter):
+    """En un estado del mapa lite, resuelve el lite y el classifier pesado NO se invoca."""
+    from intent_classifier_adapter import RouterResult
+
+    result = await lite_adapter.classify_intent(
+        transcript="sí así es",
+        current_state="SALUDO",
+        transitions={
+            "confirma_identidad": "MOTIVO_LLAMADA",
+            "no_es_persona": "CIERRE_NO_ES_PERSONA",
+            "respuesta_ambigua": "ACLARACION_SALUDO",
+        },
+    )
+
+    assert isinstance(result, RouterResult)
+    assert result.intent == "confirma_identidad"
+    # transition = ESTADO DESTINO (resuelto vía transitions.get(router_intent))
+    assert result.transition == "MOTIVO_LLAMADA"
+    assert result.confidence >= 0.7  # sobre intent_threshold de GB
+    assert result.extracted is None  # Fase 1: extracción es del LLM
+    assert result.latency_ms >= 0.0
+    # El classifier pesado no participó.
+    lite_adapter.classifier.predict.assert_not_called()
+
+
+async def test_lite_ambigua_returns_no_transition(lite_adapter):
+    """Ambigua → confidence 0.0 bajo threshold → transition=None (GB cae a LLM)."""
+    result = await lite_adapter.classify_intent(
+        transcript="eh este pues",
+        current_state="SALUDO",
+        transitions={"confirma_identidad": "MOTIVO_LLAMADA"},
+    )
+
+    assert result.transition is None
+    assert result.confidence == 0.0
+    lite_adapter.classifier.predict.assert_not_called()
+
+
+async def test_state_not_in_lite_map_uses_heavy_path(lite_adapter, mock_classifier_result):
+    """Estado fuera del mapa lite → camino heavy intacto (byte-idéntico)."""
+    result = await lite_adapter.classify_intent(
+        transcript="quiero pagar mi deuda",
+        current_state="PREGUNTA_1",
+        transitions={"promesa_pago": "CONFIRMAR"},
+    )
+
+    lite_adapter.classifier.predict.assert_called_once_with("quiero pagar mi deuda")
+    assert result.intent == mock_classifier_result.intent
+
+
+async def test_lite_does_not_mutate_transitions(lite_adapter):
+    """FR-021 aplica también al camino lite: transitions no se muta."""
+    transitions = {"acepta": "PREGUNTA_1", "rechaza": "CIERRE_NO_DISPONIBLE"}
+    snapshot = dict(transitions)
+
+    await lite_adapter.classify_intent(
+        transcript="sí claro",
+        current_state="MOTIVO_LLAMADA",
+        transitions=transitions,
+    )
+
+    assert transitions == snapshot
+
+
+async def test_lite_empty_transcript_returns_empty_result(lite_adapter):
+    """FR-009 precede al camino lite: transcript vacío → RouterResult()."""
+    result = await lite_adapter.classify_intent(
+        transcript="",
+        current_state="SALUDO",
+        transitions={"confirma_identidad": "MOTIVO_LLAMADA"},
+    )
+    assert result.intent is None
+    assert result.confidence == 0.0
+
+
+def test_lite_half_injection_raises_value_error(patched_classifier, valid_bundle_dir, patched_embed_batch):
+    """Mapa sin classifier (o viceversa) = misconfiguración → ValueError en bootstrap."""
+    from intent_classifier_adapter import IntentClassifierAdapter
+    from intent_router_lite import Archetype, LiteClassifier
+
+    with pytest.raises(ValueError):
+        IntentClassifierAdapter(
+            bundle_dir=str(valid_bundle_dir),
+            onnx_dir="/fake/onnx",
+            lite_state_archetypes={"SALUDO": Archetype.IDENTIDAD},
+        )
+    with pytest.raises(ValueError):
+        IntentClassifierAdapter(
+            bundle_dir=str(valid_bundle_dir),
+            onnx_dir="/fake/onnx",
+            lite_classifier=LiteClassifier(),
+        )
+
+
+def test_default_construction_has_no_lite(adapter):
+    """Sin kwargs lite, el adapter queda sin estrategia lite (default intacto)."""
+    assert adapter._lite is None
+    assert adapter._lite_states == {}

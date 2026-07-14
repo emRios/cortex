@@ -124,6 +124,32 @@ def test_conformidad(text, esperado):
     assert clf.predict(text, Archetype.CONFORMIDAD).intent == esperado
 
 
+def test_build_state_archetypes_respeta_gate_de_extraccion():
+    """Fase 1: solo estados sin extract_fields ni terminales entran al mapa.
+
+    Valida contra los YAML reales de producción (motos_v1, taller_v3):
+    identidad + aceptación entran; escala/sino/conformidad/comentario quedan
+    fuera (acuerdo GB: extract_fields → LLM obligatorio).
+    """
+    yaml = pytest.importorskip("yaml")
+    from intent_router_lite import build_state_archetypes
+
+    esperados = {
+        "SALUDO": Archetype.IDENTIDAD,
+        "ACLARACION_SALUDO": Archetype.IDENTIDAD,
+        "MOTIVO_LLAMADA": Archetype.ACEPTACION,
+        "ACLARACION_MOTIVO": Archetype.ACEPTACION,
+    }
+    for nombre in ("test_admosa_motos_encuesta_v1.yaml",
+                   "test_admosa_taller_encuesta_v3.yaml"):
+        path = Path(__file__).resolve().parents[2] / "data" / nombre
+        if not path.exists():
+            pytest.skip(f"YAML de campaña no disponible: {path}")
+        flow = yaml.safe_load(path.read_text(encoding="utf-8"))["flow"]
+        mapa = build_state_archetypes(flow)
+        assert mapa == esperados, f"{nombre}: mapa inesperado {mapa}"
+
+
 def test_infer_archetype_conformidad_y_colision():
     # firma real de P9 en taller_v3
     assert infer_archetype({"conforme", "no_conforme"}) is Archetype.CONFORMIDAD

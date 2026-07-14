@@ -4,10 +4,11 @@ Alternativa sin modelo a `intent_router.IntentClassifier` para campañas de
 respuesta cerrada (encuestas, confirmaciones). Determinista, auditable y de
 latencia despreciable — no carga bundle ONNX ni embeddings.
 
-Contrato de salida (`LiteResult`) espejo de `RouterResult`
-(`intent_classifier_adapter`): mismos 5 campos, para que el runtime lo consuma
-igual. El módulo NO importa de otros componentes (autocontenido, como
-`intent_router`).
+`LiteResult` es el resultado INTERNO del módulo: `router_intent` contiene la
+clave de transición del FSM (p.ej. "respuesta_positiva"), NO el estado destino.
+Solo el adapter canónico (`IntentClassifierAdapter`) construye el `RouterResult`
+público resolviendo `transitions.get(router_intent)`. El módulo NO importa de
+otros componentes (autocontenido, como `intent_router`).
 
 El clasificador es *condicionado al estado*: el arquetipo (qué se preguntó)
 determina qué reglas aplican. El arquetipo se puede inferir del set de
@@ -36,9 +37,16 @@ class Archetype(str, Enum):
 
 @dataclass(frozen=True)
 class LiteResult:
-    """Resultado inmutable. Mismos campos que `RouterResult` (contrato GB)."""
+    """Resultado inmutable interno del clasificador lite.
+
+    Semántica de campos (NO confundir con `RouterResult`):
+    - `intent`: significado detallado (p.ej. "Muy bueno", "confirma_identidad").
+    - `router_intent`: clave del dict `transitions` del estado (p.ej.
+      "respuesta_positiva"). El estado destino lo resuelve el adapter canónico
+      con `transitions.get(router_intent)`.
+    """
     intent: Optional[str] = None
-    transition: Optional[str] = None
+    router_intent: Optional[str] = None
     confidence: float = 0.0
     extracted: Optional[dict[str, Any]] = None
     latency_ms: float = 0.0
@@ -199,10 +207,10 @@ class LiteClassifier:
             return LiteResult(intent=None, confidence=0.0,
                               latency_ms=(time.perf_counter() - start) * 1000)
         t = normalize(text)
-        intent, transition, extracted, conf = _REGLAS[archetype](t)
+        intent, router_intent, extracted, conf = _REGLAS[archetype](t)
         return LiteResult(
             intent=intent,
-            transition=transition,
+            router_intent=router_intent,
             confidence=conf,
             extracted=extracted,
             latency_ms=(time.perf_counter() - start) * 1000,
