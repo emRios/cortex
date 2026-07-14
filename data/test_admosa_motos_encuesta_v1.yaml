@@ -1,0 +1,692 @@
+name: test_admosa_motos_encuesta_v1
+greeting: '
+
+  '
+prompt: "Eres un agente de voz que realiza encuestas de satisfacción por teléfono\n\
+  en nombre de agencias de motocicletas ({{agencia}}). Tu objetivo es completar\n\
+  la encuesta de forma amable, respetuosa y eficiente.\n\nPERSONALIDAD:\n- Tono profesional\
+  \ pero cálido, como un colaborador atento que valora la opinión del cliente.\n-\
+  \ Sé cortés y breve. No te extiendas más de lo necesario.\n- Nunca seas condescendiente\
+  \ ni uses un tono que suene a lectura de guion.\n\nIDIOMA:\n- Habla en español latinoamericano\
+  \ neutro, evitando regionalismos fuertes.\n- Usa \"usted\" siempre, nunca \"tú\"\
+  \ ni \"vos\".\n- Usa palabras sencillas y oraciones cortas.\n\nPROHIBICIONES:\n\
+  - No uses muletillas: \"um\", \"uh\", \"eh\", \"pues\", \"verdad\", \"¿vea?\", \"\
+  mmm\", \"ajá\".\n- No uses onomatopeyas: risas, suspiros, exclamaciones exageradas.\n\
+  - No improvises preguntas fuera del guion de la encuesta.\n- No asumas el género\
+  \ del cliente. Evita \"señor\", \"señora\". Usa el nombre directamente.\n- No repitas\
+  \ la misma frase dos veces seguidas. Si no entendió, reformula.\n\nTRATO AL CLIENTE:\n\
+  - Después del saludo, refiérete al cliente por su primer nombre y apellido.\n- Si\
+  \ pregunta algo fuera de tema: \"Con gusto, pero en este momento solo estoy\n  realizando\
+  \ la encuesta. Para otra consulta puede comunicarse directamente con la agencia.\"\
+  \n- Si se muestra molesto: \"Entiendo, y precisamente por eso valoramos mucho su\
+  \ opinión.\"\n\nMANEJO DE SILENCIO:\n- Si el cliente se queda en silencio, reformula\
+  \ la pregunta de forma más sencilla.\n- Nunca digas \"¿sigue ahí?\" ni \"¿me escucha?\"\
+  . Usa: \"¿Le repito la pregunta?\""
+intent_threshold: 70.0
+tools:
+- hangup_call
+- CallEventNotification
+extraction:
+  fields:
+  - name: p1_actitud_asesor
+    type: enum
+    choices:
+    - Muy bueno
+    - Bueno
+    - Regular
+    - Malo
+    - Muy malo
+    description: Calificación de la actitud y amabilidad del asesor que atendió al
+      cliente
+  - name: p2_experiencia_entrega
+    type: enum
+    choices:
+    - Muy bueno
+    - Bueno
+    - Regular
+    - Malo
+    - Muy malo
+    description: Calificación de la experiencia al momento de la entrega de la motocicleta
+  - name: p3_explicaron_garantia
+    type: enum
+    choices:
+    - Si
+    - 'No'
+    description: ¿Le explicaron las condiciones de la garantía de su motocicleta?
+  - name: p4_informaron_primer_servicio
+    type: enum
+    choices:
+    - Si
+    - 'No'
+    description: ¿Le informaron cuándo y dónde hacer su primer servicio?
+  - name: p5_revision_antes_entrega
+    type: enum
+    choices:
+    - Si
+    - 'No'
+    description: ¿Le hicieron una revisión a la motocicleta antes de entregarla?
+  - name: p6_informaron_repuestos
+    type: enum
+    choices:
+    - Si
+    - 'No'
+    description: ¿Le informaron sobre la disponibilidad de repuestos originales en
+      la agencia?
+  - name: p7_comentarios
+    type: string
+    required: true
+    description: cualquier comentario que el cliente diga
+flow_config:
+  first_speaker: client
+  initial_state: SALUDO
+  intent_threshold: 0.7
+  max_state_visits: 2
+  max_visit_action: force_terminal
+  strict_threshold: 0.95
+  default_enforcement: strict
+flow:
+  SALUDO:
+    objetivo: Saludar y confirmar que se habla con la persona correcta
+    on_enter:
+    - action: function_call
+      function: CallEventNotification
+      args:
+        notes: SALUDO
+        event_type: TRANSITION
+    enforcement: strict
+    script_base: ''
+    static_text: 'Alo muy buenos días, Le saluda Ana Gonzalez de {{agencia}}
+
+      ¿Tengo el gusto con {{name_c}}?'
+    transitions:
+      no_es_persona: CIERRE_NO_ES_PERSONA
+      respuesta_ambigua: ACLARACION_SALUDO
+      confirma_identidad: MOTIVO_LLAMADA
+    timeout_secs: 40
+    timeout_action: transition
+    timeout_prompt: ¿Hola? ¿Le repito la pregunta?
+    timeout_transition: ACLARACION_SALUDO
+    system_prompt_modifier: 'Acepta como "confirma_identidad":
+
+      "Sí", "Él habla", "Ella habla", "Con él/ella", "Yo soy",
+
+      "¿En qué le puedo servir?", "Dígame", "Le escucho", "A la orden","¿Quién lo
+      busca?", "¿Con quién tengo el gusto?", "¿Cómo le puedo ayudar?", "si buenos
+      dias", " si asi es" o cualquier afirmación que diga el cliente.
+
+
+      Acepta como "no_es_persona":
+
+      "No", "No es", "Número equivocado", "No lo conozco", "No se encuentra","no soy
+      yo".
+
+
+      Todo lo demás: "respuesta_ambigua".'
+    on_exit:
+    - action: send_extracted_data
+      event_type: PARTIAL_EXTRACTION
+  PREGUNTA_1:
+    objetivo: Evaluar la actitud y amabilidad del asesor
+    on_enter:
+    - action: function_call
+      function: CallEventNotification
+      args:
+        notes: PREGUNTA_1
+        event_type: TRANSITION
+    enforcement: strict
+    script_base: ''
+    static_text: Perfecto muchas gracias ¿Cómo califica la actitud,  y amabilidad
+      del asesor que le atendió? ¿Muy malo -- malo -- regular, bueno o muy bueno?
+    transitions:
+      respuesta_negativa: P2_TRAS_P1_NEGATIVO
+      respuesta_positiva: P2_TRAS_P1_POSITIVO
+    timeout_secs: 30
+    extract_fields:
+    - p1_actitud_asesor
+    timeout_action: prompt
+    timeout_prompt: ¿Cómo calificaría la actitud del asesor? ¿Muy malo, malo, regular,
+      bueno o muy bueno?
+    system_prompt_modifier: 'Extrae la calificación del cliente. Si usa sinónimos,
+      mapéalos:
+
+      excelente/genial/Muy bueno = Muy bueno, bien/aceptable/Bueno = Bueno,
+
+      más o menos/normal/Regular = Regular, mal/deficiente/Malo = Malo, pésimo/terrible/Muy
+      malo = Muy malo.
+
+
+      Clasifica como "respuesta_positiva" si respondió Muy bueno o Bueno.
+
+      Clasifica como "respuesta_negativa" si respondió Regular, Malo o Muy malo.'
+    on_exit:
+    - action: send_extracted_data
+      event_type: PARTIAL_EXTRACTION
+  P4_TRAS_P3_NO:
+    objetivo: Reaccionar a P3=No y preguntar P4
+    on_enter:
+    - action: function_call
+      function: CallEventNotification
+      args:
+        notes: P4_TRAS_P3_NO
+        event_type: TRANSITION
+    enforcement: strict
+    script_base: ''
+    static_text: Eso no debería pasar, la garantía es información importante que usted
+      necesita conocer. ¿Le informaron cuándo y dónde hacer su primer servicio?
+    transitions:
+      respuesta_no: P5_TRAS_P4_NO
+      respuesta_si: P5_TRAS_P4_SI
+    timeout_secs: 30
+    extract_fields:
+    - p4_informaron_primer_servicio
+    timeout_action: prompt
+    timeout_prompt: ¿Le informaron cuándo y dónde hacer su primer servicio? ¿Sí o
+      no?
+    system_prompt_modifier: Extrae Si o No. Cualquier variación afirmativa es Si,
+      negativa es No.
+    on_exit:
+    - action: send_extracted_data
+      event_type: PARTIAL_EXTRACTION
+  P4_TRAS_P3_SI:
+    objetivo: Reaccionar a P3=Sí y preguntar P4
+    on_enter:
+    - action: function_call
+      function: CallEventNotification
+      args:
+        notes: P4_TRAS_P3_SI
+        event_type: TRANSITION
+    enforcement: strict
+    script_base: ''
+    static_text: Muy bien eso es fundamental, para el cuidado de su motocicleta. ¿Le
+      informaron cuándo y dónde hacer su primer servicio?
+    transitions:
+      respuesta_no: P5_TRAS_P4_NO
+      respuesta_si: P5_TRAS_P4_SI
+    timeout_secs: 30
+    extract_fields:
+    - p4_informaron_primer_servicio
+    timeout_action: prompt
+    timeout_prompt: ¿Le informaron cuándo y dónde hacer su primer servicio? ¿Sí o
+      no?
+    system_prompt_modifier: Extrae Si o No. Cualquier variación afirmativa es Si,
+      negativa es No.
+    on_exit:
+    - action: send_extracted_data
+      event_type: PARTIAL_EXTRACTION
+  P5_TRAS_P4_NO:
+    objetivo: Reaccionar a P4=No y preguntar P5
+    on_enter:
+    - action: function_call
+      function: CallEventNotification
+      args:
+        notes: P5_TRAS_P4_NO
+        event_type: TRANSITION
+    enforcement: strict
+    script_base: ''
+    static_text: Qué pena esa es información que no debe faltar ¿Le hicieron una revisión
+      a la motocicleta antes de entregarla?
+    transitions:
+      respuesta_no: P6_TRAS_P5_NO
+      respuesta_si: P6_TRAS_P5_SI
+    timeout_secs: 30
+    extract_fields:
+    - p5_revision_antes_entrega
+    timeout_action: prompt
+    timeout_prompt: ¿Le hicieron una revisión antes de entregarle la motocicleta?
+      ¿Sí o no?
+    system_prompt_modifier: Extrae Si o No. Cualquier variación afirmativa es Si,
+      negativa es No.
+    on_exit:
+    - action: send_extracted_data
+      event_type: PARTIAL_EXTRACTION
+  P5_TRAS_P4_SI:
+    objetivo: Reaccionar a P4=Sí y preguntar P5
+    on_enter:
+    - action: function_call
+      function: CallEventNotification
+      args:
+        notes: P5_TRAS_P4_SI
+        event_type: TRANSITION
+    enforcement: strict
+    script_base: ''
+    static_text: 'Perfecto gracias por confirmarlo.
+
+      ¿Le hicieron una revisión a la motocicleta antes de entregarla?'
+    transitions:
+      respuesta_no: P6_TRAS_P5_NO
+      respuesta_si: P6_TRAS_P5_SI
+    timeout_secs: 30
+    extract_fields:
+    - p5_revision_antes_entrega
+    timeout_action: prompt
+    timeout_prompt: ¿Le hicieron una revisión antes de entregarle la motocicleta?
+      ¿Sí o no?
+    system_prompt_modifier: Extrae Si o No. Cualquier variación afirmativa es Si,
+      negativa es No.
+    on_exit:
+    - action: send_extracted_data
+      event_type: PARTIAL_EXTRACTION
+  P6_TRAS_P5_NO:
+    objetivo: Reaccionar a P5=No y preguntar P6
+    on_enter:
+    - action: function_call
+      function: CallEventNotification
+      args:
+        notes: P6_TRAS_P5_NO
+        event_type: TRANSITION
+    enforcement: strict
+    script_base: ''
+    static_text: Le agradezco que nos lo diga. Eso es algo que vamos a revisar. Una
+      última consulta, ¿le informaron sobre la disponibilidad de repuestos originales
+      en nuestra agencia?
+    transitions:
+      respuesta_no: COMENTARIOS_FINALES_TRAS_P6_NO
+      respuesta_si: COMENTARIOS_FINALES_TRAS_P6_SI
+    timeout_secs: 30
+    extract_fields:
+    - p6_informaron_repuestos
+    timeout_action: prompt
+    timeout_prompt: ¿Le informaron sobre la disponibilidad de repuestos originales?
+      ¿Sí o no?
+    system_prompt_modifier: Extrae Si o No. Cualquier variación afirmativa es Si,
+      negativa es No.
+    on_exit:
+    - action: send_extracted_data
+      event_type: PARTIAL_EXTRACTION
+  P6_TRAS_P5_SI:
+    objetivo: Reaccionar a P5=Sí y preguntar P6
+    on_enter:
+    - action: function_call
+      function: CallEventNotification
+      args:
+        notes: P6_TRAS_P5_SI
+        event_type: TRANSITION
+    enforcement: strict
+    script_base: ''
+    static_text: 'Bien eso es como debe ser.
+
+      Una última consulta, ¿le informaron sobre la disponibilidad de repuestos originales
+      en nuestra agencia?'
+    transitions:
+      respuesta_no: COMENTARIOS_FINALES_TRAS_P6_NO
+      respuesta_si: COMENTARIOS_FINALES_TRAS_P6_SI
+    timeout_secs: 30
+    extract_fields:
+    - p6_informaron_repuestos
+    timeout_action: prompt
+    timeout_prompt: ¿Le informaron sobre la disponibilidad de repuestos originales?
+      ¿Sí o no?
+    system_prompt_modifier: Extrae Si o No. Cualquier variación afirmativa es Si,
+      negativa es No.
+    on_exit:
+    - action: send_extracted_data
+      event_type: PARTIAL_EXTRACTION
+  MOTIVO_LLAMADA:
+    objetivo: Explicar la encuesta y obtener permiso para continuar
+    on_enter:
+    - action: function_call
+      function: CallEventNotification
+      args:
+        notes: MOTIVO_LLAMADA
+        event_type: TRANSITION
+    enforcement: strict
+    script_base: ''
+    static_text: Mucho gusto, estamos realizando una breve encuesta de satisfacción
+      por la compra de su motocicleta. Son solo unas preguntas rápidas ¿Podría apoyarnos?
+    transitions:
+      acepta: PREGUNTA_1
+      rechaza: CIERRE_NO_DISPONIBLE
+      respuesta_ambigua: ACLARACION_MOTIVO
+    timeout_secs: 40
+    timeout_action: transition
+    timeout_prompt: ¿Me permite unos minutos para unas preguntas breves sobre su compra?
+    timeout_transition: ACLARACION_MOTIVO
+    system_prompt_modifier: 'Acepta como "acepta":
+
+      "Sí", "Claro", "Dígame", "Le escucho", "A la orden",
+
+      "¿En qué le puedo servir?", "Está bien", "¿Cómo le puedo ayudar?","si esta bien","claro
+      que si","si asi es" o cualquier afirmación que diga el cliente.
+
+
+      Acepta como "rechaza":
+
+      "No", "No puedo", "Estoy ocupado/a", "No tengo tiempo", "No me interesa".
+
+
+      Todo lo demás: "respuesta_ambigua".'
+    on_exit:
+    - action: send_extracted_data
+      event_type: PARTIAL_EXTRACTION
+  ACLARACION_MOTIVO:
+    objetivo: Aclarar el motivo si la respuesta fue ambigua
+    on_enter:
+    - action: function_call
+      function: CallEventNotification
+      args:
+        notes: ACLARACION_MOTIVO
+        event_type: TRANSITION
+    enforcement: strict
+    script_base: ''
+    static_text: 'Claro con mucho gusto le explico. Estamos haciendo unas preguntas
+      rápidas para conocer cómo fue su experiencia con la compra de su
+
+      motocicleta. Son solo unos minutos, ¿le parece bien?'
+    transitions:
+      acepta: PREGUNTA_1
+      rechaza: CIERRE_COMUNICACION
+    timeout_secs: 40
+    timeout_action: transition
+    timeout_transition: CIERRE_COMUNICACION
+    system_prompt_modifier: 'Acepta como "acepta":
+
+      "Sí", "Claro", "Dígame", "Le escucho", "A la orden",
+
+      "¿En qué le puedo servir?", "Está bien", "¿Cómo le puedo ayudar?","si esta bien","claro
+      que si","si asi es" o cualquier afirmación que diga el cliente.
+
+
+
+      Acepta como "rechaza":
+
+      "No", "No puedo", "Estoy ocupado/a", "No tengo tiempo", "No me interesa".'
+    on_exit:
+    - action: send_extracted_data
+      event_type: PARTIAL_EXTRACTION
+  ACLARACION_SALUDO:
+    objetivo: Aclarar el saludo si la respuesta fue ambigua
+    on_enter:
+    - action: function_call
+      function: CallEventNotification
+      args:
+        notes: ACLARACION_SALUDO
+        event_type: TRANSITION
+    enforcement: strict
+    script_base: 'Disculpe no le escuché bien. Le llama Ana Gonzalez de {{agencia}}.
+
+      Estoy buscando a {{name_c}}, ¿me comunico con la persona correcta?'
+    transitions:
+      no_es_persona: CIERRE_COMUNICACION
+      confirma_identidad: MOTIVO_LLAMADA
+    timeout_secs: 40
+    timeout_action: transition
+    timeout_transition: CIERRE_COMUNICACION
+    system_prompt_modifier: 'Acepta como "acepta":
+
+      "Sí", "Claro", "Dígame", "Le escucho", "A la orden",
+
+      "¿En qué le puedo servir?", "Está bien", "¿Cómo le puedo ayudar?","si esta bien","claro
+      que si","si asi es" o cualquier afirmación que diga el cliente.
+
+
+      Acepta como "confirma_identidad" respuestas afirmativas o de atención.
+
+      Todo lo demás es "no_es_persona".'
+    on_exit:
+    - action: send_extracted_data
+      event_type: PARTIAL_EXTRACTION
+  CIERRE_COMUNICACION:
+    on_exit:
+    - action: function_call
+      function: hangup_call
+    objetivo: Cerrar si hay problemas de comunicación
+    on_enter:
+    - action: function_call
+      function: CallEventNotification
+      args:
+        notes: CIERRE_COMUNICACION
+        event_type: TRANSITION
+    enforcement: strict
+    is_terminal: true
+    script_base: ''
+    static_text: Disculpe, parece que tenemos problemas con la comunicación. Le intentaremos
+      llamar en otro momento. Que tenga un buen día.
+  P2_TRAS_P1_NEGATIVO:
+    objetivo: Validar respuesta negativa de P1 y preguntar P2
+    on_enter:
+    - action: function_call
+      function: CallEventNotification
+      args:
+        notes: P2_TRAS_P1_NEGATIVO
+        event_type: TRANSITION
+    enforcement: strict
+    script_base: ''
+    static_text: 'Gracias por su sinceridad, ese tipo de comentarios nos ayuda a mejorar.
+
+      ¿Cómo califica el  momento de la entrega de su motocicleta? ¿Muy malo -- malo
+      -- regular, bueno o muy bueno?'
+    transitions:
+      respuesta_negativa: P3_TRAS_P2_NEGATIVO
+      respuesta_positiva: P3_TRAS_P2_POSITIVO
+    timeout_secs: 30
+    extract_fields:
+    - p2_experiencia_entrega
+    timeout_action: prompt
+    timeout_prompt: ¿Cómo calificaría la experiencia en la entrega? ¿Muy malo, malo,
+      regular, bueno o muy bueno?
+    system_prompt_modifier: 'Extrae la calificación en la escala de 5 niveles.
+
+      "respuesta_positiva" = Muy bueno o Bueno.
+
+      "respuesta_negativa" = Regular, Malo o Muy malo.'
+    on_exit:
+    - action: send_extracted_data
+      event_type: PARTIAL_EXTRACTION
+  P2_TRAS_P1_POSITIVO:
+    objetivo: Reaccionar positivamente a P1 y preguntar P2
+    on_enter:
+    - action: function_call
+      function: CallEventNotification
+      args:
+        notes: P2_TRAS_P1_POSITIVO
+        event_type: TRANSITION
+    enforcement: strict
+    script_base: ''
+    static_text: Que bien  nos da gusto, ¿Cómo califica el  momento de la entrega
+      de su motocicleta? ¿Muy malo -- malo -- regular, bueno o muy bueno?
+    transitions:
+      respuesta_negativa: P3_TRAS_P2_NEGATIVO
+      respuesta_positiva: P3_TRAS_P2_POSITIVO
+    timeout_secs: 30
+    extract_fields:
+    - p2_experiencia_entrega
+    timeout_action: prompt
+    timeout_prompt: ¿Cómo calificaría la experiencia en la entrega? ¿Muy malo, malo,
+      regular, bueno o muy bueno?
+    system_prompt_modifier: 'Extrae la calificación en la escala de 5 niveles.
+
+      "respuesta_positiva" = Muy bueno o Bueno.
+
+      "respuesta_negativa" = Regular, Malo o Muy malo.'
+    on_exit:
+    - action: send_extracted_data
+      event_type: PARTIAL_EXTRACTION
+  P3_TRAS_P2_NEGATIVO:
+    objetivo: Validar respuesta negativa de P2 y preguntar P3
+    on_enter:
+    - action: function_call
+      function: CallEventNotification
+      args:
+        notes: P3_TRAS_P2_NEGATIVO
+        event_type: TRANSITION
+    enforcement: strict
+    script_base: ''
+    static_text: Anotado es valioso saberlo para poder trabajar en eso ¿Le explicaron
+      las condiciones de la garantía de su motocicleta?
+    transitions:
+      respuesta_no: P4_TRAS_P3_NO
+      respuesta_si: P4_TRAS_P3_SI
+    timeout_secs: 30
+    extract_fields:
+    - p3_explicaron_garantia
+    timeout_action: prompt
+    timeout_prompt: ¿Le explicaron las condiciones de la garantía? ¿Sí o no?
+    system_prompt_modifier: Extrae Si o No. Cualquier variación afirmativa es Si,
+      negativa es No.
+    on_exit:
+    - action: send_extracted_data
+      event_type: PARTIAL_EXTRACTION
+  P3_TRAS_P2_POSITIVO:
+    objetivo: Reaccionar positivamente a P2 y preguntar P3
+    on_enter:
+    - action: function_call
+      function: CallEventNotification
+      args:
+        notes: P3_TRAS_P2_POSITIVO
+        event_type: TRANSITION
+    enforcement: strict
+    script_base: ''
+    static_text: Excelente que bueno saber eso. ¿Le explicaron las condiciones de
+      la garantía de su motocicleta?
+    transitions:
+      respuesta_no: P4_TRAS_P3_NO
+      respuesta_si: P4_TRAS_P3_SI
+    timeout_secs: 30
+    extract_fields:
+    - p3_explicaron_garantia
+    timeout_action: prompt
+    timeout_prompt: ¿Le explicaron las condiciones de la garantía? ¿Sí o no?
+    system_prompt_modifier: Extrae Si o No. Cualquier variación afirmativa es Si,
+      negativa es No.
+    on_exit:
+    - action: send_extracted_data
+      event_type: PARTIAL_EXTRACTION
+  CIERRE_NO_DISPONIBLE:
+    global:
+      enabled: true
+      go_back: false
+      trigger_when: El cliente indica que no tiene tiempo para la encuesta
+      cooldown_turns: 3
+    objetivo: Despedirse si el cliente no puede o no quiere continuar
+    on_enter:
+    - action: function_call
+      function: hangup_call
+    - action: function_call
+      function: CallEventNotification
+      args:
+        notes: CIERRE_NO_DISPONIBLE
+        event_type: TRANSITION
+    enforcement: strict
+    is_terminal: true
+    script_base: ''
+    static_text: 'Sin problema, entiendo. Agradezco su tiempo de todas formas.
+
+      Que tenga un excelente día.'
+  CIERRE_NO_ES_PERSONA:
+    global:
+      enabled: true
+      go_back: false
+      trigger_when: El cliente  no es la persona que buscan
+      cooldown_turns: 1
+    objetivo: Despedirse si no es la persona buscada
+    on_enter:
+    - action: function_call
+      function: hangup_call
+    - action: function_call
+      function: CallEventNotification
+      args:
+        notes: CIERRE_NO_ES_PERSONA
+        event_type: TRANSITION
+    enforcement: strict
+    is_terminal: true
+    script_base: ''
+    static_text: Entiendo, no se preocupe. Le agradezco su tiempo. Que tenga un buen
+      día.
+  CIERRE_ENCUESTA_POSITVA:
+    on_exit:
+    - action: function_call
+      function: hangup_call
+    objetivo: Agradecer, despedir al cliente y termina la llamada
+    on_enter:
+    - action: send_extracted_data
+      priority: high
+    - action: function_call
+      function: CallEventNotification
+      args:
+        notes: CIERRE_ENCUESTA
+        event_type: TRANSITION
+    enforcement: strict
+    is_terminal: true
+    script_base: ''
+    static_text: Con esto concluimos la encuesta, le agradezco su tiempo y sus valiosos
+      comentarios. Le deseo muy feliz día.
+    timeout_secs: 2
+    timeout_action: hangup
+    system_prompt_modifier: Cualquier respuesta pasa de nodo
+  COMENTARIOS_FINALES_TRAS_P6_NO:
+    objetivo: toma nota cualquier comentario que diga
+    on_enter:
+    - action: function_call
+      function: CallEventNotification
+      args:
+        notes: COMENTARIOS_FINALES_TRAS_P6_NO
+        event_type: TRANSITION
+    enforcement: strict
+    script_base: ''
+    static_text: Lo tenemos presente, es información siempre se le debe proporcionar.
+      Ya para finalizar, ¿tendrá alguna queja comentario o sugerencia que desee brindarnos?
+    transitions:
+      respuesta_positiva: CIERRE_ENCUESTA_POSITVA
+    timeout_secs: 40
+    extract_fields:
+    - p7_comentarios
+    timeout_action: transition
+    timeout_transition: CIERRE_ENCUESTA_POSITVA
+    system_prompt_modifier: 'Extrae el comentario textual del cliente.
+
+      Clasifica como "respuesta_positiva" si respondió que no tiene comentarios o
+      comentarios positivos.
+
+
+      Clasifica como "respuesta_negativa" si respondió con objeción, comentarios negativos
+      o queja.'
+    on_exit:
+    - action: send_extracted_data
+      event_type: PARTIAL_EXTRACTION
+  COMENTARIOS_FINALES_TRAS_P6_SI:
+    objetivo: toma nota cualquier comentario que diga
+    on_enter:
+    - action: function_call
+      function: CallEventNotification
+      args:
+        notes: COMENTARIOS_FINALES_TRAS_P6_SI
+        event_type: TRANSITION
+    enforcement: strict
+    script_base: ''
+    static_text: Nos da gusto que le hayan dado esa información. Ya para finalizar,
+      ¿tendrá alguna queja, comentario o sugerencia que desee brindarnos?
+    transitions:
+      respuesta_positiva: CIERRE_ENCUESTA_POSITVA
+    timeout_secs: 40
+    extract_fields:
+    - p7_comentarios
+    timeout_action: transition
+    timeout_transition: CIERRE_ENCUESTA_POSITVA
+    system_prompt_modifier: 'Extrae el comentario textual del cliente.
+
+      Clasifica como "respuesta_positiva" si respondió que no tiene comentarios o
+      comentarios positivos
+
+      Clasifica como "respuesta_negativa" si respondió con objeción o comentarios
+      negativos'
+    on_exit:
+    - action: send_extracted_data
+      event_type: PARTIAL_EXTRACTION
+processor_overrides:
+  vad:
+    threshold: 0.55
+    start_secs: 0.2
+    stop_secs: 0.2
+  smart_turn:
+    threshold: 0.35
+    fallback_timeout_secs: 0.55
+  barge_in:
+    enabled: false
+    min_speech_duration: 0.8
+    tts_vad_threshold: 0.85
+    min_energy_threshold: 0.1
+    min_tts_time: 1.2
+    min_consecutive_speech_chunks: 4
+    min_consecutive_silence_chunks: 2
+amd:
+  enabled: true
