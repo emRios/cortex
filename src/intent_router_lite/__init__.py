@@ -11,12 +11,20 @@ from intent_router_lite.classifier import (
     infer_archetype,
     normalize,
 )
+from intent_router_lite.extraction import (
+    build_extracted,
+    map_enum_value,
+    match_choice,
+)
 
 __all__ = [
     "Archetype",
     "LiteClassifier",
     "LiteResult",
+    "build_extracted",
     "build_state_archetypes",
     "infer_archetype",
+    "map_enum_value",
+    "match_choice",
     "normalize",
 ]

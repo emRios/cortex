@@ -1282,32 +1282,67 @@ async def test_rag_not_invoked_in_classify_intent(
         f"FR-017 violado: RAG fue invocado: {rag_mock.method_calls}"
     )
 
-
 # ---------------------------------------------------------------------------
-# Enganche lite (Fase 1) — estrategia opt-in por estado
+# Backend lite (v1.5.0) — backend global por proceso, con extracción
 # ---------------------------------------------------------------------------
 
 @pytest.fixture
-def lite_adapter(patched_classifier, valid_bundle_dir, patched_embed_batch):
-    """Adapter con estrategia lite inyectada para SALUDO y MOTIVO_LLAMADA."""
+def lite_adapter(monkeypatch):
+    """Adapter en modo lite: sin bundle ONNX, sin env vars, sin mocks."""
     from intent_classifier_adapter import IntentClassifierAdapter
-    from intent_router_lite import Archetype, LiteClassifier
 
-    return IntentClassifierAdapter(
-        bundle_dir=str(valid_bundle_dir),
-        onnx_dir="/fake/onnx",
-        lite_classifier=LiteClassifier(),
-        lite_state_archetypes={
-            "SALUDO": Archetype.IDENTIDAD,
-            "MOTIVO_LLAMADA": Archetype.ACEPTACION,
-        },
-    )
+    # Prueba que lite NO requiere CORTEX_BUNDLE_DIR ni artefactos de modelo.
+    monkeypatch.delenv("CORTEX_BUNDLE_DIR", raising=False)
+    return IntentClassifierAdapter(intent_backend="lite")
 
 
-async def test_lite_state_resolves_via_lite_and_skips_heavy(lite_adapter):
-    """En un estado del mapa lite, resuelve el lite y el classifier pesado NO se invoca."""
-    from intent_classifier_adapter import RouterResult
+# Schemas reales de taller_v3 (lo que GB pasa en extract_fields, ws:2694)
+ESCALA_FIELD = [{
+    "name": "t1_calificacion_tiempo_espera_recepcion",
+    "description": "Calificación del tiempo de espera",
+    "type": "enum",
+    "choices": ["Muy bueno", "Bueno", "Regular", "Malo", "Muy malo"],
+}]
+SINO_FIELD = [{
+    "name": "t5_informacion_trabajos_realizados",
+    "description": "¿Le informaron los trabajos?",
+    "type": "enum",
+    "choices": ["Si", "No"],
+}]
+CONFORMIDAD_FIELD = [{
+    "name": "t9_conformidad_costo_servicio_factura",
+    "description": "Conformidad con el costo",
+    "type": "enum",
+    "choices": ["Si", "No"],
+}]
+P10_FIELD = [{
+    "name": "t10_inconformidad_precio_repuesto_mano_obra",
+    "description": "Motivo de inconformidad",
+    "type": "enum",
+    "choices": ["Precio del repuesto", "Mano de obra", "Ambos"],
+}]
+COMENTARIO_FIELD = [{
+    "name": "queja_comentario_sugerencia",
+    "description": "Comentario final",
+    "type": "string",
+}]
 
+
+def test_lite_init_sin_bundle_ni_env(lite_adapter):
+    """Modo lite arranca sin CORTEX_BUNDLE_DIR ni modelo en disco."""
+    assert lite_adapter.classifier is None
+    assert lite_adapter.bundle_dir is None
+    assert bool(lite_adapter) is True  # FR-010: sigue truthy
+
+
+def test_backend_desconocido_falla_en_bootstrap():
+    from intent_classifier_adapter import IntentClassifierAdapter
+    with pytest.raises(ValueError):
+        IntentClassifierAdapter(intent_backend="gotenks")
+
+
+async def test_lite_identidad_sin_extraccion(lite_adapter):
+    """Estado sin extract_fields (SALUDO): transición directa, extracted=None."""
     result = await lite_adapter.classify_intent(
         transcript="sí así es",
         current_state="SALUDO",
@@ -1317,88 +1352,142 @@ async def test_lite_state_resolves_via_lite_and_skips_heavy(lite_adapter):
             "respuesta_ambigua": "ACLARACION_SALUDO",
         },
     )
-
-    assert isinstance(result, RouterResult)
-    assert result.intent == "confirma_identidad"
-    # transition = ESTADO DESTINO (resuelto vía transitions.get(router_intent))
     assert result.transition == "MOTIVO_LLAMADA"
-    assert result.confidence >= 0.7  # sobre intent_threshold de GB
-    assert result.extracted is None  # Fase 1: extracción es del LLM
-    assert result.latency_ms >= 0.0
-    # El classifier pesado no participó.
-    lite_adapter.classifier.predict.assert_not_called()
+    assert result.confidence >= 0.7
+    assert result.extracted is None
 
 
-async def test_lite_ambigua_returns_no_transition(lite_adapter):
-    """Ambigua → confidence 0.0 bajo threshold → transition=None (GB cae a LLM)."""
+async def test_lite_escala_extrae_choice_exacto(lite_adapter):
+    """Escala: transición + extracted con el choice EXACTO del YAML."""
     result = await lite_adapter.classify_intent(
-        transcript="eh este pues",
-        current_state="SALUDO",
-        transitions={"confirma_identidad": "MOTIVO_LLAMADA"},
+        transcript="eh muy bueno",
+        current_state="PREGUNTA_1",
+        transitions={
+            "respuesta_positiva": "P2_TRAS_P1_POSITIVO",
+            "respuesta_negativa": "P2_TRAS_P1_NEGATIVO",
+        },
+        extract_fields=ESCALA_FIELD,
     )
+    assert result.transition == "P2_TRAS_P1_POSITIVO"
+    assert result.extracted == {"t1_calificacion_tiempo_espera_recepcion": "Muy bueno"}
+    assert result.confidence >= 0.7
 
+
+async def test_lite_sino_mapea_polaridad(lite_adapter):
+    """Sí/No: 'sí me informaron' → 'Si' con el casing del YAML."""
+    result = await lite_adapter.classify_intent(
+        transcript="sí me informaron",
+        current_state="P5_TRAS_P4_SI",
+        transitions={"respuesta_si": "P6_SI", "respuesta_no": "P6_NO"},
+        extract_fields=SINO_FIELD,
+    )
+    assert result.transition == "P6_SI"
+    assert result.extracted == {"t5_informacion_trabajos_realizados": "Si"}
+
+
+async def test_lite_conformidad_extrae_no(lite_adapter):
+    """Conformidad: queja de precio → no_conforme → 'No'."""
+    result = await lite_adapter.classify_intent(
+        transcript="me pareció algo elevado",
+        current_state="P9_TRAS_P8_POSITIVO",
+        transitions={"conforme": "COMENTARIOS", "no_conforme": "PREGUNTA_10"},
+        extract_fields=CONFORMIDAD_FIELD,
+    )
+    assert result.transition == "PREGUNTA_10"
+    assert result.extracted == {"t9_conformidad_costo_servicio_factura": "No"}
+
+
+async def test_lite_p10_rescate_por_choices(lite_adapter):
+    """P10: sin léxico propio, matchea transcript contra choices (salida única)."""
+    result = await lite_adapter.classify_intent(
+        transcript="por ambos",
+        current_state="PREGUNTA_10",
+        transitions={"respuesta_obtenida": "COMENTARIOS_FINALES_TRAS_P10"},
+        extract_fields=P10_FIELD,
+    )
+    assert result.transition == "COMENTARIOS_FINALES_TRAS_P10"
+    assert result.extracted == {
+        "t10_inconformidad_precio_repuesto_mano_obra": "Ambos"
+    }
+
+
+async def test_lite_comentario_preserva_transcript_original(lite_adapter):
+    """Comentario: extracted = transcript ORIGINAL (acentos y puntuación)."""
+    texto = "Me atendieron muy mal en recepción, ¡una hora esperando!"
+    result = await lite_adapter.classify_intent(
+        transcript=texto,
+        current_state="COMENTARIOS_FINALES",
+        transitions={"respuesta_obtenida": "CIERRE", "no_tiene_comentarios": "CIERRE"},
+        extract_fields=COMENTARIO_FIELD,
+    )
+    assert result.transition == "CIERRE"
+    assert result.extracted == {"queja_comentario_sugerencia": texto}
+
+
+async def test_lite_sin_comentarios_transiciona_sin_dato(lite_adapter):
+    """'no ninguna' → transición sin extracted (campo legítimamente vacío)."""
+    result = await lite_adapter.classify_intent(
+        transcript="no ninguna",
+        current_state="COMENTARIOS_FINALES",
+        transitions={"respuesta_obtenida": "CIERRE", "no_tiene_comentarios": "CIERRE"},
+        extract_fields=COMENTARIO_FIELD,
+    )
+    assert result.transition == "CIERRE"
+    assert result.extracted is None
+
+
+async def test_lite_colapso_escala_se_abstiene(lite_adapter):
+    """'sí' en pregunta de escala (colapso) → abstención → GB cae a LLM."""
+    result = await lite_adapter.classify_intent(
+        transcript="sí",
+        current_state="PREGUNTA_1",
+        transitions={
+            "respuesta_positiva": "P2_POS",
+            "respuesta_negativa": "P2_NEG",
+        },
+        extract_fields=ESCALA_FIELD,
+    )
     assert result.transition is None
-    assert result.confidence == 0.0
-    lite_adapter.classifier.predict.assert_not_called()
+    assert result.confidence < 0.7
+    assert result.extracted is None
 
 
-async def test_state_not_in_lite_map_uses_heavy_path(lite_adapter, mock_classifier_result):
-    """Estado fuera del mapa lite → camino heavy intacto (byte-idéntico)."""
+async def test_lite_estado_no_reconocible_se_abstiene(lite_adapter):
+    """Estado con transiciones sin firma conocida → abstención (LLM)."""
     result = await lite_adapter.classify_intent(
         transcript="quiero pagar mi deuda",
-        current_state="PREGUNTA_1",
-        transitions={"promesa_pago": "CONFIRMAR"},
+        current_state="ESTADO_VENTAS",
+        transitions={"promesa_pago": "CONFIRMAR", "objecion": "MANEJO"},
     )
-
-    lite_adapter.classifier.predict.assert_called_once_with("quiero pagar mi deuda")
-    assert result.intent == mock_classifier_result.intent
-
-
-async def test_lite_does_not_mutate_transitions(lite_adapter):
-    """FR-021 aplica también al camino lite: transitions no se muta."""
-    transitions = {"acepta": "PREGUNTA_1", "rechaza": "CIERRE_NO_DISPONIBLE"}
-    snapshot = dict(transitions)
-
-    await lite_adapter.classify_intent(
-        transcript="sí claro",
-        current_state="MOTIVO_LLAMADA",
-        transitions=transitions,
-    )
-
-    assert transitions == snapshot
+    assert result.transition is None
+    assert result.confidence == 0.0
 
 
-async def test_lite_empty_transcript_returns_empty_result(lite_adapter):
-    """FR-009 precede al camino lite: transcript vacío → RouterResult()."""
+async def test_lite_transcript_vacio(lite_adapter):
+    """FR-009 precede al camino lite."""
     result = await lite_adapter.classify_intent(
         transcript="",
         current_state="SALUDO",
-        transitions={"confirma_identidad": "MOTIVO_LLAMADA"},
+        transitions={"confirma_identidad": "MOTIVO"},
     )
     assert result.intent is None
     assert result.confidence == 0.0
 
 
-def test_lite_half_injection_raises_value_error(patched_classifier, valid_bundle_dir, patched_embed_batch):
-    """Mapa sin classifier (o viceversa) = misconfiguración → ValueError en bootstrap."""
-    from intent_classifier_adapter import IntentClassifierAdapter
-    from intent_router_lite import Archetype, LiteClassifier
-
-    with pytest.raises(ValueError):
-        IntentClassifierAdapter(
-            bundle_dir=str(valid_bundle_dir),
-            onnx_dir="/fake/onnx",
-            lite_state_archetypes={"SALUDO": Archetype.IDENTIDAD},
-        )
-    with pytest.raises(ValueError):
-        IntentClassifierAdapter(
-            bundle_dir=str(valid_bundle_dir),
-            onnx_dir="/fake/onnx",
-            lite_classifier=LiteClassifier(),
-        )
+async def test_lite_no_muta_transitions(lite_adapter):
+    """FR-021 aplica también al camino lite."""
+    transitions = {"acepta": "PREGUNTA_1", "rechaza": "CIERRE_NO_DISPONIBLE"}
+    snapshot = dict(transitions)
+    await lite_adapter.classify_intent(
+        transcript="sí claro",
+        current_state="MOTIVO_LLAMADA",
+        transitions=transitions,
+    )
+    assert transitions == snapshot
 
 
-def test_default_construction_has_no_lite(adapter):
-    """Sin kwargs lite, el adapter queda sin estrategia lite (default intacto)."""
+def test_default_es_heavy(adapter):
+    """Sin intent_backend, el adapter queda en heavy (byte-idéntico)."""
+    assert adapter._intent_backend == "heavy"
     assert adapter._lite is None
-    assert adapter._lite_states == {}
+    assert adapter.classifier is not None

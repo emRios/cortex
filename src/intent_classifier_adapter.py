@@ -32,18 +32,15 @@ from intent_router.classifier import IntentClassifier
 from intent_router.config import DEFAULT_MARGIN, DEFAULT_THRESHOLD, MODEL_DIR
 from intent_router.embedder import embed_batch
 
+from intent_router_lite.classifier import LiteClassifier, infer_archetype
+from intent_router_lite.extraction import build_extracted, match_choice
+
 if TYPE_CHECKING:
     # Spec 005: imports de tipos para orquestación opt-in.
     # `RAGRetriever` aún no existe (Acuerdos §12 — "Stub vacío"); usamos
     # forward reference por string en la firma del constructor hasta que la
     # clase esté implementada en una iteración futura.
     from decision_engine.adapter import DecisionEngineAdapter  # noqa: F401
-
-    # Enganche lite (Fase 1): imports solo de tipos — el módulo lite no se
-    # importa en runtime salvo que el bootstrap lo inyecte (sin ONNX, puro
-    # stdlib, pero mantenemos el adapter desacoplado por simetría con el
-    # resto de dependencias opt-in).
-    from intent_router_lite.classifier import Archetype, LiteClassifier  # noqa: F401
 
 log = structlog.get_logger(__name__)
 
@@ -133,9 +130,12 @@ class IntentClassifierAdapter:
       (opcional) consulta al engine inyectado. Cero validación de modelo
       (asumido cargado), cero queries DB.
 
-    Invariante de contrato: si `__init__` retorna exitosamente, `self.classifier`,
-    `self._decision_engine`, `self._rag` y `self._threshold` están todos
-    asignados. Estado `classifier=None` es imposible por construcción.
+    Invariante de contrato: si `__init__` retorna exitosamente,
+    `self._decision_engine`, `self._rag`, `self._threshold`, `self._lite` y
+    `self._intent_backend` están todos asignados. En modo heavy (default)
+    `self.classifier` está cargado y validado — `classifier=None` es imposible.
+    En modo lite (v1.5.0) `classifier` es `None` por diseño: no se carga
+    bundle ONNX y el camino heavy nunca se ejecuta.
     """
 
     def __init__(
@@ -146,8 +146,7 @@ class IntentClassifierAdapter:
         margin: float = DEFAULT_MARGIN,
         decision_engine: "DecisionEngineAdapter | None" = None,
         rag: "RAGRetriever | None" = None,  # type: ignore[name-defined]
-        lite_classifier: "LiteClassifier | None" = None,
-        lite_state_archetypes: "Dict[str, Archetype] | None" = None,
+        intent_backend: str = "heavy",
     ) -> None:
         """Construye y valida el adapter en bootstrap (Plano 2).
 
@@ -175,24 +174,23 @@ class IntentClassifierAdapter:
             rag: ``RAGRetriever`` opcional (Spec 005). Reservado para iteración
                 futura — la firma lo acepta pero ``classify_intent`` no lo
                 invoca en v1.4.0. Default ``None``.
-            lite_classifier: ``LiteClassifier`` opcional (enganche lite,
-                Fase 1). Estrategia determinista sin modelo para estados de
-                opción cerrada. Requiere ``lite_state_archetypes``. Default
-                ``None`` → comportamiento byte-idéntico a v1.4.0.
-            lite_state_archetypes: Mapa ``{estado: Archetype}`` materializado
-                en bootstrap (ver ``intent_router_lite.build_state_archetypes``
-                — Plano 2, nunca inferido por turno). Solo los estados
-                presentes en el mapa usan la estrategia lite; el resto sigue
-                el camino heavy sin cambios. Los estados con
-                ``extract_fields`` NO deben incluirse (acuerdo de consumo GB:
-                extracción → LLM obligatorio).
+            intent_backend: Backend de clasificación del proceso (v1.5.0).
+                ``"heavy"`` (default) → carga bundle ONNX; comportamiento
+                byte-idéntico a v1.4.0. ``"lite"`` → clasificador determinista
+                de opción cerrada (``intent_router_lite``), NO carga bundle
+                ONNX ni requiere ``CORTEX_BUNDLE_DIR``; el arquetipo se
+                infiere por turno desde ``transitions`` y la extracción se
+                mapea a los ``choices`` exactos del YAML. El valor viene de
+                la config global del proceso GB (``router.backend`` en
+                active.yaml) — decisión de Plano 2, fija por proceso.
 
         Raises:
-            ValueError: si se pasa ``lite_state_archetypes`` sin
-                ``lite_classifier`` o viceversa (misconfiguración de
-                bootstrap — falla en Plano 2, nunca en turno).
-            MissingBundleConfigurationError: si ``bundle_dir`` no se pasa y
-                tampoco está definida ``CORTEX_BUNDLE_DIR``.
+            ValueError: si ``intent_backend`` no es ``"heavy"`` ni ``"lite"``
+                (misconfiguración de bootstrap — falla en Plano 2, nunca en
+                turno).
+            MissingBundleConfigurationError: sólo en modo heavy: si
+                ``bundle_dir`` no se pasa y tampoco está definida
+                ``CORTEX_BUNDLE_DIR``.
             UnsupportedBundleVersionError: si ``metadata.json`` declara una
                 versión fuera de ``SUPPORTED_BUNDLE_VERSIONS``.
             BundleIntegrityError: si ``metadata.classes`` no coincide con
@@ -202,6 +200,27 @@ class IntentClassifierAdapter:
             (Cualquier otra excepción del classifier o del filesystem propaga
             tal cual — Constitution Principio X.)
         """
+        if intent_backend not in ("heavy", "lite"):
+            raise ValueError(
+                f"intent_backend desconocido: {intent_backend!r}. "
+                "Valores válidos: 'heavy', 'lite'."
+            )
+        self._intent_backend = intent_backend
+        self._lite = LiteClassifier() if intent_backend == "lite" else None
+
+        if intent_backend == "lite":
+            # Modo lite (v1.5.0): clasificador determinista sin modelo.
+            # NO se carga bundle ONNX ni se requiere CORTEX_BUNDLE_DIR —
+            # el proceso puede arrancar sin artefactos de modelo en disco.
+            self.bundle_dir = None
+            self.onnx_dir = None
+            self.classifier = None
+            log.info("lite_backend_enabled")
+            self._decision_engine = decision_engine
+            self._rag = rag
+            self._threshold = threshold
+            return
+
         # Resolución de bundle_dir: param > CORTEX_BUNDLE_DIR > error (FR-001, FR-004, FR-005)
         if bundle_dir is None:
             env_bundle = os.environ.get("CORTEX_BUNDLE_DIR") or ""
@@ -291,19 +310,6 @@ class IntentClassifierAdapter:
         self._decision_engine = decision_engine
         self._rag = rag
         self._threshold = threshold
-
-        # Enganche lite (Fase 1): estrategia opt-in. Ambos params van juntos;
-        # una mitad sola es misconfiguración de bootstrap → fallar acá (Plano
-        # 2), nunca en turno (Constitution Principio X: sin silent fallback).
-        if (lite_classifier is None) != (lite_state_archetypes is None):
-            raise ValueError(
-                "lite_classifier y lite_state_archetypes deben inyectarse "
-                "juntos (o ninguno). Ver intent_router_lite.build_state_archetypes."
-            )
-        self._lite = lite_classifier
-        # Copia defensiva: el mapa queda congelado en bootstrap; un reload
-        # construye un adapter/mapa nuevo (no se muta in-place — Invariante 1).
-        self._lite_states: Dict[str, "Archetype"] = dict(lite_state_archetypes or {})
 
     def __bool__(self) -> bool:
         """Adapter siempre truthy tras `__init__` exitoso (FR-010).
@@ -406,16 +412,13 @@ class IntentClassifierAdapter:
         # La latencia cubre todo el pipeline: classifier + engine opcional + empaquetado.
         start = time.monotonic()
 
-        # Enganche lite (Fase 1): si el estado está en el mapa materializado
-        # en bootstrap, resuelve la estrategia lite (dict lookup + regex, µs)
-        # y no se invoca ni el classifier pesado ni el engine. Estados fuera
-        # del mapa siguen el camino heavy sin cambios.
-        if self._lite is not None:
-            lite_archetype = self._lite_states.get(current_state)
-            if lite_archetype is not None:
-                return self._classify_lite(
-                    transcript, lite_archetype, transitions, start
-                )
+        # Backend lite (v1.5.0): fijo por proceso desde bootstrap. Resuelve
+        # con reglas deterministas (µs) y extrae contra el schema que GB pasa
+        # por llamada; cuando no está seguro se abstiene (confidence 0.0) y
+        # GB cae a su flujo LLM normal (auditoría GB P1). El classifier
+        # pesado y el engine nunca corren en este modo.
+        if self._intent_backend == "lite":
+            return self._classify_lite(transcript, transitions, extract_fields, start)
 
         cls_result = self.classifier.predict(transcript)
 
@@ -490,43 +493,79 @@ class IntentClassifierAdapter:
     def _classify_lite(
         self,
         transcript: str,
-        archetype: "Archetype",
         transitions: Dict[str, str],
+        extract_fields: Optional[List[Dict[str, Any]]],
         start: float,
     ) -> RouterResult:
-        """Camino lite (Fase 1): clasificación determinista de opción cerrada.
+        """Camino lite (v1.5.0): clasificación determinista + extracción.
 
-        Empaqueta el `LiteResult` interno en el `RouterResult` público:
-        - `transition` ← `transitions.get(lite.router_intent)` (el lite emite
-          la CLAVE de transición del FSM, no el estado destino).
-        - Bajo `self._threshold` (incluye "ambigua", confidence 0.0) → mismo
-          shape que el threshold check heavy (FR-012): `transition=None`,
-          GB descarta y sigue su flujo LLM normal.
-        - `extracted=None` siempre — Fase 1: la extracción es del LLM
-          (acuerdo de consumo GB; los estados con `extract_fields` ni
-          siquiera entran a este camino).
-        - El engine NO se invoca: los estados lite resuelven su transición
-          directamente del YAML, sin reglas de decisión.
+        Flujo:
+        1. Arquetipo inferido por turno desde las claves de `transitions`
+           (+ nombres de field para desambiguar comentario). Sin arquetipo
+           reconocible → abstención.
+        2. Clasificación por reglas. Sobre `self._threshold` → se construye
+           `extracted` contra el schema que GB pasa (`build_extracted`):
+           enum → choice EXACTO del YAML; string → transcript original.
+           Regla dura: en estado con extracción, sin valor mapeado NO se
+           transiciona (auditoría GB P3: transicionar saltaría la extracción
+           LLM y el dato se perdería).
+        3. Rescate por choices: si el arquetipo no resolvió pero el estado
+           tiene un único enum y una única salida (p.ej. PREGUNTA_10),
+           matchea el transcript directo contra los choices.
+        4. Abstención (confidence < threshold del YAML) → GB descarta y cae
+           a su flujo LLM (auditoría GB P1). El engine nunca corre en lite.
         """
-        lite = self._lite.predict(transcript, archetype)
-        latency_ms = (time.monotonic() - start) * 1000.0
-        if lite.confidence < self._threshold:
-            return RouterResult(
-                intent=lite.intent,
-                transition=None,
-                confidence=lite.confidence,
-                extracted=None,
-                latency_ms=latency_ms,
-            )
-        transition = (
-            transitions.get(lite.router_intent) if lite.router_intent else None
-        )
+        fields = extract_fields or []
+        field_names = [f.get("name", "") for f in fields if isinstance(f, dict)]
+        archetype = infer_archetype(transitions.keys(), field_names)
+
+        lite = None
+        if archetype is not None:
+            lite = self._lite.predict(transcript, archetype)
+            if lite.confidence >= self._threshold:
+                extracted, allow_transition = build_extracted(
+                    lite, fields, transcript
+                )
+                if allow_transition:
+                    transition = (
+                        transitions.get(lite.router_intent)
+                        if lite.router_intent
+                        else None
+                    )
+                    return RouterResult(
+                        intent=lite.intent,
+                        transition=transition,
+                        confidence=lite.confidence,
+                        extracted=extracted,
+                        latency_ms=(time.monotonic() - start) * 1000.0,
+                    )
+
+        # Rescate por choices: enum único + salida única (PREGUNTA_10,
+        # colapsos parciales). Match inequívoco o nada.
+        if (
+            len(fields) == 1
+            and isinstance(fields[0], dict)
+            and fields[0].get("type") == "enum"
+            and fields[0].get("choices")
+            and len(transitions) == 1
+        ):
+            value = match_choice(transcript, fields[0]["choices"])
+            if value is not None:
+                return RouterResult(
+                    intent=value,
+                    transition=next(iter(transitions.values())),
+                    confidence=0.80,
+                    extracted={fields[0]["name"]: value},
+                    latency_ms=(time.monotonic() - start) * 1000.0,
+                )
+
+        # Abstención: mismo shape que el threshold check heavy (FR-012).
         return RouterResult(
-            intent=lite.intent,
-            transition=transition,
-            confidence=lite.confidence,
+            intent=lite.intent if lite is not None else None,
+            transition=None,
+            confidence=lite.confidence if lite is not None else 0.0,
             extracted=None,
-            latency_ms=latency_ms,
+            latency_ms=(time.monotonic() - start) * 1000.0,
         )
 
     def _pack_with_decision(
