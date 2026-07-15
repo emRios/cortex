@@ -179,10 +179,11 @@ async def test_encuesta_con_quejas_ruta_p10(driver):
 
 
 async def test_encuesta_con_ruido_cae_a_llm_y_se_recupera(driver):
-    """Buzón de voz y colapso de escala: el lite se abstiene (transition=None,
-    confidence bajo threshold) y el stub LLM resuelve — la llamada continúa."""
-    # Turno 1: buzón de voz transcrito → abstención → "LLM" manda a aclaración.
-    r = await driver.turn("gracias por favor deje su mensaje después del tono")
+    """Fragmento ininteligible y colapso de escala: el lite se abstiene
+    (transition=None, confidence bajo threshold) y el stub LLM resuelve —
+    la llamada continúa."""
+    # Turno 1: fragmento STT ininteligible → abstención → "LLM" manda a aclaración.
+    r = await driver.turn("¿E qué?")
     assert r.transition is None and r.confidence < driver.threshold
     assert driver.state == "SALUDO"  # el lite NO movió el FSM
     driver.llm_resolve("respuesta_ambigua")

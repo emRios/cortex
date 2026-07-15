@@ -88,6 +88,12 @@ def _clasificar_identidad(t: str):
     confirma = _has(t, lex.IDENT_CONFIRMA)
     if _has(t, lex.IDENT_NIEGA):
         return "no_es_persona", "no_es_persona", None, _CONF_FUERTE
+    # Contra-pregunta de origen ("¿de dónde llama?"): pide contexto antes de
+    # confirmar. El YAML ya maneja este turno (respuesta_ambigua →
+    # ACLARACION_SALUDO re-explica de dónde llaman), así que se resuelve
+    # determinista, con confianza sobre el threshold.
+    if _has(t, lex.IDENT_CONTRAPREGUNTA):
+        return "contrapregunta", "respuesta_ambigua", None, _CONF_GENERICA
     # Fix 2b: un "no" inicial sin señal de confirmación = no es la persona
     # (responde "no" a "¿es usted X?").
     if (t == "no" or t.startswith("no ")) and not confirma:
@@ -123,6 +129,11 @@ def _clasificar_sino(t: str):
 
 
 def _clasificar_escala(t: str):
+    # Guard de canal: "la comunicación está muy mala" habla del TELÉFONO, no
+    # de la encuesta — grabarlo como calificación contaminaría el dato. Se
+    # abstiene y el re-prompt/LLM maneja el turno.
+    if _has(t, lex.CANAL_LLAMADA):
+        return "ambigua", None, None, _CONF_AMBIGUA
     for nivel, terminos in lex.ESCALA:
         if _has(t, terminos):
             transicion = (

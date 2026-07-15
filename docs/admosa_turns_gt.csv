@@ -14,7 +14,7 @@
 5b1b13d3-33c1-4d4e-a336-483e682c92d9,P7_TRAS_P6_NO,escala,,respuesta_positiva,,
 5b1b13d3-33c1-4d4e-a336-483e682c92d9,P8_TRAS_P7_POSITIVO,escala,,respuesta_negativa,Regular,
 5b1b13d3-33c1-4d4e-a336-483e682c92d9,P9_TRAS_P8_NEGATIVO,sino,"sí, sí todo bien",conforme,Si,
-5b1b13d3-33c1-4d4e-a336-483e682c92d9,COMENTARIOS_FINALES,comentario,del trabajo realizado.,no_tiene_comentarios,,
+5b1b13d3-33c1-4d4e-a336-483e682c92d9,COMENTARIOS_FINALES,comentario,del trabajo realizado.,no_tiene_comentarios,,rechaza
 5b1b13d3-33c1-4d4e-a336-483e682c92d9,CIERRE_ENCUESTA,,"qué trabajo realizamos, qué trabajo",,,
 720dc160-6719-4736-a281-c2aec81ed73d,SALUDO,identidad,"aló, alo",,,
 720dc160-6719-4736-a281-c2aec81ed73d,SALUDO,identidad,"ajá, ajá ajá kitty",confirma_identidad,,
@@ -34,10 +34,10 @@
 720dc160-6719-4736-a281-c2aec81ed73d,P9_TRAS_P8_POSITIVO,sino,"Es, eh sí, está bien.",conforme,Si,
 720dc160-6719-4736-a281-c2aec81ed73d,COMENTARIOS_FINALES,comentario,el taller casi tres veces por un problema de la moto desde,respuesta_obtenida,el taller casi tres veces por un problema de la moto desde,
 7aecc218-acba-4942-a4d2-42d2db196caa,SALUDO,identidad,,,,
-7aecc218-acba-4942-a4d2-42d2db196caa,SALUDO,identidad,"buenas tardes, sigue la orden, muy buenas tardes",confirma_identidad,,
+7aecc218-acba-4942-a4d2-42d2db196caa,SALUDO,identidad,"buenas tardes, sigue la orden, muy buenas tardes",confirma_identidad,,confirma_identidad
 7aecc218-acba-4942-a4d2-42d2db196caa,MOTIVO_LLAMADA,aceptacion,claro que sí,acepta,,
 7aecc218-acba-4942-a4d2-42d2db196caa,PREGUNTA_1,escala,Y está bien.,respuesta_positiva,,
-7aecc218-acba-4942-a4d2-42d2db196caa,P2_TRAS_P1_POSITIVO,escala,Bu eh mm muy,respuesta_positiva,Muy bueno,
+7aecc218-acba-4942-a4d2-42d2db196caa,P2_TRAS_P1_POSITIVO,escala,Bu eh mm muy,respuesta_positiva,Muy bueno,Muy bueno
 7aecc218-acba-4942-a4d2-42d2db196caa,P3_TRAS_P2_POSITIVO,escala,,,,
 7aecc218-acba-4942-a4d2-42d2db196caa,P3_TRAS_P2_POSITIVO,escala,"sí fue, ajá, sí",,,
 7aecc218-acba-4942-a4d2-42d2db196caa,P3_TRAS_P2_POSITIVO,escala,"eh, eh muy bueno porque está muy bueno porque se está muy sí está bien está se va bonita",respuesta_positiva,Muy bueno,
@@ -49,7 +49,7 @@
 7aecc218-acba-4942-a4d2-42d2db196caa,P7_TRAS_P6_SI,escala,"que sí, sí, sí me lo entregaron",,,
 7aecc218-acba-4942-a4d2-42d2db196caa,P7_TRAS_P6_SI,escala,todo fue muy bueno.,respuesta_positiva,Muy bueno,
 7aecc218-acba-4942-a4d2-42d2db196caa,P8_TRAS_P7_POSITIVO,escala,"Eh, todo fue muy bueno.",respuesta_positiva,Muy bueno,
-7aecc218-acba-4942-a4d2-42d2db196caa,P9_TRAS_P8_POSITIVO,sino,"eh, eh sí, fíjese que la ah en algo que sí no estoy, no estoy de acuerdo es que",no_conforme,No,
+7aecc218-acba-4942-a4d2-42d2db196caa,P9_TRAS_P8_POSITIVO,sino,"eh, eh sí, fíjese que la ah en algo que sí no estoy, no estoy de acuerdo es que",no_conforme,No,no_conforme
 7aecc218-acba-4942-a4d2-42d2db196caa,PREGUNTA_10,,repuesto en la agencia,respuesta_obtenida,Precio del repuesto,
 7aecc218-acba-4942-a4d2-42d2db196caa,COMENTARIOS_FINALES_TRAS_P10,comentario,o sea switch,,,
 7aecc218-acba-4942-a4d2-42d2db196caa,COMENTARIOS_FINALES_TRAS_P10,comentario,Entonces yo ahí pienso que lo más lógico era de que se pusiera,,,
@@ -94,14 +94,14 @@ b7fd62b3-e672-46a6-918c-7e88f387e611,P3_TRAS_P2_POSITIVO,escala,mm bueno,respues
 b7fd62b3-e672-46a6-918c-7e88f387e611,P4_TRAS_P3_POSITIVO,escala,sí sí,respuesta_si,Si,
 b7fd62b3-e672-46a6-918c-7e88f387e611,P5_TRAS_P4_SI,escala,"sí, correcto",respuesta_si,Si,
 b7fd62b3-e672-46a6-918c-7e88f387e611,P6_TRAS_P5_SI,sino,"Y, y creo que solo fue a veinte, sí.",respuesta_si,Si,
-b7fd62b3-e672-46a6-918c-7e88f387e611,P7_TRAS_P6_SI,escala,"es el buen, que solo fue a veinte, sí",respuesta_positiva,Bueno,
+b7fd62b3-e672-46a6-918c-7e88f387e611,P7_TRAS_P6_SI,escala,"es el buen, que solo fue a veinte, sí",respuesta_positiva,Bueno,Bueno
 b7fd62b3-e672-46a6-918c-7e88f387e611,P8_TRAS_P7_POSITIVO,escala,muy bueno,respuesta_positiva,Muy bueno,
 b7fd62b3-e672-46a6-918c-7e88f387e611,P9_TRAS_P8_POSITIVO,sino,"y solo, y solo tengo eh bueno quizás sea por",,,
 b7fd62b3-e672-46a6-918c-7e88f387e611,P9_TRAS_P8_POSITIVO,sino,de religión,,,
 b7fd62b3-e672-46a6-918c-7e88f387e611,P9_TRAS_P8_POSITIVO,sino,Volti es la pregunta.,,,
 b7fd62b3-e672-46a6-918c-7e88f387e611,P9_TRAS_P8_POSITIVO,sino,,conforme,Si,
 b7fd62b3-e672-46a6-918c-7e88f387e611,COMENTARIOS_FINALES,comentario,"tal hija, tal hija alguna sugerencia",,,
-b7fd62b3-e672-46a6-918c-7e88f387e611,COMENTARIOS_FINALES,comentario,"una alguna sugerencia, ninguna sugerencia nada más",no_tiene_comentarios,ninguna sugerencia,
+b7fd62b3-e672-46a6-918c-7e88f387e611,COMENTARIOS_FINALES,comentario,"una alguna sugerencia, ninguna sugerencia nada más",no_tiene_comentarios,ninguna sugerencia,ninguna sugerencia
 b7fd62b3-e672-46a6-918c-7e88f387e611,CIERRE_ENCUESTA,,sugerencia nada más.,,,
 e1fc79b2-b299-4641-80a2-7a1d7b352a55,SALUDO,identidad,,,,
 e1fc79b2-b299-4641-80a2-7a1d7b352a55,SALUDO,identidad,"sí, sí corre, sí correcto",confirma_identidad,,
@@ -109,7 +109,7 @@ e1fc79b2-b299-4641-80a2-7a1d7b352a55,MOTIVO_LLAMADA,aceptacion,vale de acuerdo,a
 e1fc79b2-b299-4641-80a2-7a1d7b352a55,PREGUNTA_1,escala,ah muy bueno,respuesta_positiva,Muy bueno,
 e1fc79b2-b299-4641-80a2-7a1d7b352a55,P2_TRAS_P1_POSITIVO,escala,,,,
 e1fc79b2-b299-4641-80a2-7a1d7b352a55,P2_TRAS_P1_POSITIVO,escala,"sí muy bueno, muy bueno señor",respuesta_positiva,Muy bueno,
-e1fc79b2-b299-4641-80a2-7a1d7b352a55,P3_TRAS_P2_POSITIVO,escala,"servicio usted, muy bien servicio usted, muy bien, todo muy bien",respuesta_positiva,Bueno,
+e1fc79b2-b299-4641-80a2-7a1d7b352a55,P3_TRAS_P2_POSITIVO,escala,"servicio usted, muy bien servicio usted, muy bien, todo muy bien",respuesta_positiva,Bueno,Muy bueno
 e1fc79b2-b299-4641-80a2-7a1d7b352a55,P4_TRAS_P3_POSITIVO,escala,"sí, sí sí, exacto, tienen un servicio extra de car wash",respuesta_si,Si,
 e1fc79b2-b299-4641-80a2-7a1d7b352a55,P5_TRAS_P4_SI,escala,"dan un, sí eh, dan, sí eh aparte hago un checklist de",respuesta_si,Si,
 e1fc79b2-b299-4641-80a2-7a1d7b352a55,P6_TRAS_P5_SI,sino,"ah, ah sí, exacto",respuesta_si,Si,
@@ -185,7 +185,7 @@ e1fc79b2-b299-4641-80a2-7a1d7b352a55,CIERRE_ENCUESTA,,"hace uno lo pin, sí",,,
 55c7c8ff-b954-4372-922f-0ceef935696d,CIERRE_ENCUESTA,,"Va, gracias.",,,
 6480a070-0415-45a4-87f3-91d99e41b8e4,SALUDO,identidad,,,,
 6480a070-0415-45a4-87f3-91d99e41b8e4,SALUDO,identidad,halo sí,confirma_identidad,,
-6480a070-0415-45a4-87f3-91d99e41b8e4,MOTIVO_LLAMADA,aceptacion,"eh, sí, no le escucho bien enseño que voy, no le escucho bien elseño que voy manejando, pero cuénteme",acepta,,
+6480a070-0415-45a4-87f3-91d99e41b8e4,MOTIVO_LLAMADA,aceptacion,"eh, sí, no le escucho bien enseño que voy, no le escucho bien elseño que voy manejando, pero cuénteme",acepta,,acepta
 6480a070-0415-45a4-87f3-91d99e41b8e4,PREGUNTA_1,escala,"ah, eh bueno",respuesta_positiva,Bueno,
 6480a070-0415-45a4-87f3-91d99e41b8e4,P2_TRAS_P1_POSITIVO,escala,,respuesta_positiva,Bueno,
 6480a070-0415-45a4-87f3-91d99e41b8e4,P3_TRAS_P2_POSITIVO,escala,Bueno sí,respuesta_positiva,Bueno,
@@ -194,7 +194,7 @@ e1fc79b2-b299-4641-80a2-7a1d7b352a55,CIERRE_ENCUESTA,,"hace uno lo pin, sí",,,
 6480a070-0415-45a4-87f3-91d99e41b8e4,P5_TRAS_P4_SI,escala,¿Son maldita?,,,
 6480a070-0415-45a4-87f3-91d99e41b8e4,P5_TRAS_P4_SI,escala,"no, visa un mar",respuesta_no,No,
 6480a070-0415-45a4-87f3-91d99e41b8e4,P6_TRAS_P5_NO,sino,"un familiar que, una transición",,,
-6480a070-0415-45a4-87f3-91d99e41b8e4,P6_TRAS_P5_NO,sino,Ese canto lo tiene,respuesta_si,Si,
+6480a070-0415-45a4-87f3-91d99e41b8e4,P6_TRAS_P5_NO,sino,Ese canto lo tiene,respuesta_si,Si,ambigua
 6480a070-0415-45a4-87f3-91d99e41b8e4,P7_TRAS_P6_SI,escala,No más,,,
 6480a070-0415-45a4-87f3-91d99e41b8e4,P7_TRAS_P6_SI,escala,"Oh okay, like",,,
 6480a070-0415-45a4-87f3-91d99e41b8e4,P7_TRAS_P6_SI,escala,sí sí me estaba viendo mucho más yo,,,
@@ -203,15 +203,15 @@ e1fc79b2-b299-4641-80a2-7a1d7b352a55,CIERRE_ENCUESTA,,"hace uno lo pin, sí",,,
 6480a070-0415-45a4-87f3-91d99e41b8e4,P9_TRAS_P8_POSITIVO,sino,"eh cómo se mate, pero no",no_conforme,No,
 6480a070-0415-45a4-87f3-91d99e41b8e4,PREGUNTA_10,,"pues pasar, eso es un buen carro, uno está raro.",,,
 6480a070-0415-45a4-87f3-91d99e41b8e4,PREGUNTA_10,,"Pero para eso no pasa por eso, eso",,,
-6480a070-0415-45a4-87f3-91d99e41b8e4,COMENTARIOS_FINALES_TRAS_P10,comentario,"Oh, cierto es",no_tiene_comentarios,no_tiene_comentarios,
+6480a070-0415-45a4-87f3-91d99e41b8e4,COMENTARIOS_FINALES_TRAS_P10,comentario,"Oh, cierto es",no_tiene_comentarios,no_tiene_comentarios,no_tiene_comentarios
 abe6707d-495a-4da1-9cb3-37c3055e797a,SALUDO,identidad,Buenas tardes.,,,
-abe6707d-495a-4da1-9cb3-37c3055e797a,SALUDO,identidad,¿De dónde perdón?¿De dónde perdón?,respuesta_ambigua,,
+abe6707d-495a-4da1-9cb3-37c3055e797a,SALUDO,identidad,¿De dónde perdón?¿De dónde perdón?,respuesta_ambigua,,respuesta_ambigua
 abe6707d-495a-4da1-9cb3-37c3055e797a,ACLARACION_SALUDO,identidad,"sí aquí, sí aquí es porque no lo escuchaba",confirma_identidad,,
 abe6707d-495a-4da1-9cb3-37c3055e797a,MOTIVO_LLAMADA,aceptacion,"dígame, vas de acuerdo",acepta,,
 abe6707d-495a-4da1-9cb3-37c3055e797a,PREGUNTA_1,escala,Eh regular.,respuesta_negativa,Regular,
 abe6707d-495a-4da1-9cb3-37c3055e797a,P2_TRAS_P1_NEGATIVO,escala,"bueno eh, bueno eh en ese sentido le voy a dar mi punto de de opinión porque yo he visitado otros talleres cuando se le hace servicio menor eh siempre le le",respuesta_positiva,Bueno,
 abe6707d-495a-4da1-9cb3-37c3055e797a,P3_TRAS_P2_POSITIVO,escala,ponen aceite,,,
-abe6707d-495a-4da1-9cb3-37c3055e797a,P3_TRAS_P2_POSITIVO,escala,"porque ni se, no le lavan la moto a uno",respuesta_negativa,Malo,
+abe6707d-495a-4da1-9cb3-37c3055e797a,P3_TRAS_P2_POSITIVO,escala,"porque ni se, no le lavan la moto a uno",respuesta_negativa,Malo,Malo
 abe6707d-495a-4da1-9cb3-37c3055e797a,P4_TRAS_P3_NEGATIVO,escala,"se lo voy a hablar lo de otro taller, ahí no porque ni se, no le lavan la moto a uno",respuesta_no,No,
 abe6707d-495a-4da1-9cb3-37c3055e797a,P5_TRAS_P4_NO,escala,,,,
 abe6707d-495a-4da1-9cb3-37c3055e797a,P5_TRAS_P4_NO,escala,"eh solo, eh, solo le hicieron nada más el cambio de aceite",respuesta_si,Si,
@@ -221,9 +221,9 @@ abe6707d-495a-4da1-9cb3-37c3055e797a,P7_TRAS_P6_NO,escala,¿soy regular?,respues
 abe6707d-495a-4da1-9cb3-37c3055e797a,P8_TRAS_P7_NEGATIVO,escala,,,,
 abe6707d-495a-4da1-9cb3-37c3055e797a,P8_TRAS_P7_NEGATIVO,escala,"Yo no lo escuché, se lo dice.",,,
 abe6707d-495a-4da1-9cb3-37c3055e797a,P8_TRAS_P7_NEGATIVO,escala,Ya ya no la escuché que la dice.,,,
-abe6707d-495a-4da1-9cb3-37c3055e797a,P8_TRAS_P7_NEGATIVO,escala,"Ah, trae un gran.",respuesta_positiva,Muy bueno,
-abe6707d-495a-4da1-9cb3-37c3055e797a,P9_TRAS_P8_POSITIVO,sino,la sabemos,conforme,Si,
-abe6707d-495a-4da1-9cb3-37c3055e797a,COMENTARIOS_FINALES,comentario,ajá ajá,no_tiene_comentarios,,
+abe6707d-495a-4da1-9cb3-37c3055e797a,P8_TRAS_P7_NEGATIVO,escala,"Ah, trae un gran.",respuesta_positiva,Muy bueno,ambigua
+abe6707d-495a-4da1-9cb3-37c3055e797a,P9_TRAS_P8_POSITIVO,sino,la sabemos,conforme,Si,ambigua
+abe6707d-495a-4da1-9cb3-37c3055e797a,COMENTARIOS_FINALES,comentario,ajá ajá,no_tiene_comentarios,,no_tiene_comentarios
 abe6707d-495a-4da1-9cb3-37c3055e797a,CIERRE_ENCUESTA,,"eh no, no",,,
 b77add7d-04e5-4e9c-b2e0-392970ab3593,SALUDO,identidad,a no,,,
 b77add7d-04e5-4e9c-b2e0-392970ab3593,SALUDO,identidad,,respuesta_ambigua,,
@@ -249,7 +249,7 @@ b77add7d-04e5-4e9c-b2e0-392970ab3593,CIERRE_ENCUESTA,,"Ah, pues, sí está bien.
 b77add7d-04e5-4e9c-b2e0-392970ab3593,CIERRE_ENCUESTA,,"Ah, pues, sí está bien.",,,
 b77add7d-04e5-4e9c-b2e0-392970ab3593,CIERRE_ENCUESTA,,"perdón,¿qué es?",,,
 f646df91-167a-445e-a2c1-dd660080775d,SALUDO,identidad,,,,
-f646df91-167a-445e-a2c1-dd660080775d,SALUDO,identidad,"mi volvió,",respuesta_ambigua,,
+f646df91-167a-445e-a2c1-dd660080775d,SALUDO,identidad,"mi volvió,",respuesta_ambigua,,respuesta_ambigua
 f646df91-167a-445e-a2c1-dd660080775d,ACLARACION_SALUDO,identidad,así es,confirma_identidad,,
 f646df91-167a-445e-a2c1-dd660080775d,MOTIVO_LLAMADA,aceptacion,,acepta,,
 f646df91-167a-445e-a2c1-dd660080775d,PREGUNTA_1,escala,"mm, bueno",respuesta_positiva,Bueno,
@@ -299,18 +299,18 @@ f646df91-167a-445e-a2c1-dd660080775d,CIERRE_ENCUESTA,,"igual no, igualmente ello
 187a5c39-2ad1-4b6b-9129-02c1f5c1cbff,P6_TRAS_P5_NO,sino,,respuesta_no,No,
 187a5c39-2ad1-4b6b-9129-02c1f5c1cbff,P7_TRAS_P6_NO,escala,No me entregaron nada.,,,
 187a5c39-2ad1-4b6b-9129-02c1f5c1cbff,P7_TRAS_P6_NO,escala,"¿Quién es, quién, quién es el, quién es el encargado de la agencia?",,,
-187a5c39-2ad1-4b6b-9129-02c1f5c1cbff,P7_TRAS_P6_NO,escala,Las las eso sí ah más o menos me atendió bien.,respuesta_positiva,Bueno,
+187a5c39-2ad1-4b6b-9129-02c1f5c1cbff,P7_TRAS_P6_NO,escala,Las las eso sí ah más o menos me atendió bien.,respuesta_positiva,Bueno,Muy bueno
 187a5c39-2ad1-4b6b-9129-02c1f5c1cbff,P8_TRAS_P7_POSITIVO,escala,,respuesta_negativa,Malo,
-187a5c39-2ad1-4b6b-9129-02c1f5c1cbff,P9_TRAS_P8_NEGATIVO,sino,"malo, está bien",no_conforme,No,
+187a5c39-2ad1-4b6b-9129-02c1f5c1cbff,P9_TRAS_P8_NEGATIVO,sino,"malo, está bien",no_conforme,No,no_conforme
 187a5c39-2ad1-4b6b-9129-02c1f5c1cbff,PREGUNTA_10,,Solo el servicio no me pareció.,respuesta_obtenida,Mano de obra,
 187a5c39-2ad1-4b6b-9129-02c1f5c1cbff,COMENTARIOS_FINALES_TRAS_P10,comentario,,no_tiene_comentarios,no,
 187a5c39-2ad1-4b6b-9129-02c1f5c1cbff,CIERRE_ENCUESTA,,Estoy disgustado.,,,
 74d71ef9-99fc-4f3d-980a-7796c3159f03,SALUDO,identidad,,,,
-74d71ef9-99fc-4f3d-980a-7796c3159f03,SALUDO,identidad,"Hola, cuenta, cuéntame, voy en moto.",respuesta_ambigua,,
+74d71ef9-99fc-4f3d-980a-7796c3159f03,SALUDO,identidad,"Hola, cuenta, cuéntame, voy en moto.",respuesta_ambigua,,acepta
 74d71ef9-99fc-4f3d-980a-7796c3159f03,ACLARACION_SALUDO,identidad,Pero dígame,confirma_identidad,,
 74d71ef9-99fc-4f3d-980a-7796c3159f03,MOTIVO_LLAMADA,aceptacion,"y díganme, dígame,¿cómo le puedo ayudar?",acepta,,
 74d71ef9-99fc-4f3d-980a-7796c3159f03,PREGUNTA_1,escala,"sí, sí dígame,¿cómo le puedo ayudar?",,,
-74d71ef9-99fc-4f3d-980a-7796c3159f03,PREGUNTA_1,escala,La comunicación está muy mala.,respuesta_negativa,Malo,
+74d71ef9-99fc-4f3d-980a-7796c3159f03,PREGUNTA_1,escala,La comunicación está muy mala.,respuesta_negativa,Malo,ambigua
 74d71ef9-99fc-4f3d-980a-7796c3159f03,P2_TRAS_P1_NEGATIVO,escala,Te vayas con,,,
 74d71ef9-99fc-4f3d-980a-7796c3159f03,P2_TRAS_P1_NEGATIVO,escala,,,,
 74d71ef9-99fc-4f3d-980a-7796c3159f03,P2_TRAS_P1_NEGATIVO,escala,¿Qué tal?,,,
@@ -321,12 +321,12 @@ f646df91-167a-445e-a2c1-dd660080775d,CIERRE_ENCUESTA,,"igual no, igualmente ello
 74d71ef9-99fc-4f3d-980a-7796c3159f03,P6_TRAS_P5_SI,sino,"correcto, mativo",respuesta_si,Si,
 74d71ef9-99fc-4f3d-980a-7796c3159f03,P7_TRAS_P6_SI,escala,muy bueno,respuesta_positiva,Muy bueno,
 74d71ef9-99fc-4f3d-980a-7796c3159f03,P8_TRAS_P7_POSITIVO,escala,"ya, bueno",respuesta_positiva,Bueno,
-74d71ef9-99fc-4f3d-980a-7796c3159f03,P9_TRAS_P8_POSITIVO,sino,me pareció un poquito alto,no_conforme,No,
+74d71ef9-99fc-4f3d-980a-7796c3159f03,P9_TRAS_P8_POSITIVO,sino,me pareció un poquito alto,no_conforme,No,no_conforme
 74d71ef9-99fc-4f3d-980a-7796c3159f03,PREGUNTA_10,,eh lo que pasa es que sí por los repuestos,respuesta_obtenida,Precio del repuesto,
 74d71ef9-99fc-4f3d-980a-7796c3159f03,COMENTARIOS_FINALES_TRAS_P10,comentario,"Porque en el, o sea que",,,
 74d71ef9-99fc-4f3d-980a-7796c3159f03,COMENTARIOS_FINALES_TRAS_P10,comentario,ningún ninguno,no_tiene_comentarios,ningún ninguno,
 a111d45c-dcf6-41ce-a05a-e84ade5a12c4,SALUDO,identidad,a lo,,,
-a111d45c-dcf6-41ce-a05a-e84ade5a12c4,SALUDO,identidad,"aló, buenas tardes",respuesta_ambigua,,
+a111d45c-dcf6-41ce-a05a-e84ade5a12c4,SALUDO,identidad,"aló, buenas tardes",respuesta_ambigua,,confirma_identidad
 a111d45c-dcf6-41ce-a05a-e84ade5a12c4,ACLARACION_SALUDO,identidad,,confirma_identidad,,
 a111d45c-dcf6-41ce-a05a-e84ade5a12c4,MOTIVO_LLAMADA,aceptacion,"sí por, sí por lo, está bien",acepta,,
 a111d45c-dcf6-41ce-a05a-e84ade5a12c4,PREGUNTA_1,escala,"eh, regular.",respuesta_negativa,Regular,
@@ -337,7 +337,7 @@ a111d45c-dcf6-41ce-a05a-e84ade5a12c4,P5_TRAS_P4_SI,escala,,respuesta_si,Si,
 a111d45c-dcf6-41ce-a05a-e84ade5a12c4,P6_TRAS_P5_SI,sino,,respuesta_no,No,
 a111d45c-dcf6-41ce-a05a-e84ade5a12c4,P7_TRAS_P6_NO,escala,,respuesta_negativa,Malo,
 a111d45c-dcf6-41ce-a05a-e84ade5a12c4,P8_TRAS_P7_NEGATIVO,escala,muy bueno,respuesta_positiva,Muy bueno,
-a111d45c-dcf6-41ce-a05a-e84ade5a12c4,P9_TRAS_P8_POSITIVO,sino,"tengo un tengo un inconveniente, no sé si alguien me puede atender",no_conforme,No,
+a111d45c-dcf6-41ce-a05a-e84ade5a12c4,P9_TRAS_P8_POSITIVO,sino,"tengo un tengo un inconveniente, no sé si alguien me puede atender",no_conforme,No,no_conforme
 a111d45c-dcf6-41ce-a05a-e84ade5a12c4,PREGUNTA_10,,para explicarlo.,,,
 a111d45c-dcf6-41ce-a05a-e84ade5a12c4,PREGUNTA_10,,,,,
 a111d45c-dcf6-41ce-a05a-e84ade5a12c4,PREGUNTA_10,,se garantía,,,
@@ -346,11 +346,11 @@ a111d45c-dcf6-41ce-a05a-e84ade5a12c4,PREGUNTA_10,,Oh pero ambos.,respuesta_obten
 a111d45c-dcf6-41ce-a05a-e84ade5a12c4,COMENTARIOS_FINALES_TRAS_P10,comentario,"sí tengo una, sí tengo una queja",respuesta_obtenida,sí tengo una queja,
 a111d45c-dcf6-41ce-a05a-e84ade5a12c4,CIERRE_ENCUESTA,,"Está bien, okay.",,,
 b2fba892-8e4d-4aae-8297-cce7f148a319,SALUDO,identidad,,,,
-b2fba892-8e4d-4aae-8297-cce7f148a319,SALUDO,identidad,En granula,respuesta_ambigua,,
+b2fba892-8e4d-4aae-8297-cce7f148a319,SALUDO,identidad,En granula,respuesta_ambigua,,buzon de voz
 b2fba892-8e4d-4aae-8297-cce7f148a319,ACLARACION_SALUDO,identidad,,confirma_identidad,,
 b2fba892-8e4d-4aae-8297-cce7f148a319,MOTIVO_LLAMADA,aceptacion,,acepta,,
 b2fba892-8e4d-4aae-8297-cce7f148a319,PREGUNTA_1,escala,Diablo Diablo,,,
-b2fba892-8e4d-4aae-8297-cce7f148a319,PREGUNTA_1,escala,"No bueno,",respuesta_negativa,Regular,
+b2fba892-8e4d-4aae-8297-cce7f148a319,PREGUNTA_1,escala,"No bueno,",respuesta_negativa,Regular,Bueno
 b2fba892-8e4d-4aae-8297-cce7f148a319,P2_TRAS_P1_NEGATIVO,escala,"de bugarle, derribarlo",,,
 b2fba892-8e4d-4aae-8297-cce7f148a319,P2_TRAS_P1_NEGATIVO,escala,regular regular,respuesta_negativa,Regular,
 b2fba892-8e4d-4aae-8297-cce7f148a319,P3_TRAS_P2_NEGATIVO,escala,,,,
@@ -361,13 +361,13 @@ b2fba892-8e4d-4aae-8297-cce7f148a319,P6_TRAS_P5_NO,sino,"Eso es chile, eso es Ch
 b2fba892-8e4d-4aae-8297-cce7f148a319,P6_TRAS_P5_NO,sino,sí bueno,respuesta_si,Si,
 b2fba892-8e4d-4aae-8297-cce7f148a319,P7_TRAS_P6_SI,escala,No me avisó nada,,,
 b2fba892-8e4d-4aae-8297-cce7f148a319,P7_TRAS_P6_SI,escala,"Bural, de burlar me digo.",,,
-b2fba892-8e4d-4aae-8297-cce7f148a319,P7_TRAS_P6_SI,escala,qué igual,respuesta_negativa,Regular,
+b2fba892-8e4d-4aae-8297-cce7f148a319,P7_TRAS_P6_SI,escala,qué igual,respuesta_negativa,Regular,ambigua
 b2fba892-8e4d-4aae-8297-cce7f148a319,P8_TRAS_P7_NEGATIVO,escala,la atención no fue tan habitual,,,
 b2fba892-8e4d-4aae-8297-cce7f148a319,P8_TRAS_P7_NEGATIVO,escala,sí igual porque,,,
 b2fba892-8e4d-4aae-8297-cce7f148a319,P8_TRAS_P7_NEGATIVO,escala,Regular lectura.,respuesta_negativa,Regular,
-b2fba892-8e4d-4aae-8297-cce7f148a319,P9_TRAS_P8_NEGATIVO,sino,"así saben, así saben algo elevado que",no_conforme,No,
+b2fba892-8e4d-4aae-8297-cce7f148a319,P9_TRAS_P8_NEGATIVO,sino,"así saben, así saben algo elevado que",no_conforme,No,no_conforme
 b2fba892-8e4d-4aae-8297-cce7f148a319,PREGUNTA_10,,el servicio,respuesta_obtenida,Mano de obra,
-b2fba892-8e4d-4aae-8297-cce7f148a319,COMENTARIOS_FINALES_TRAS_P10,comentario,"no lo que va a ser bien, no lo que va a servir con el cliente porque",no_tiene_comentarios,no,
+b2fba892-8e4d-4aae-8297-cce7f148a319,COMENTARIOS_FINALES_TRAS_P10,comentario,"no lo que va a ser bien, no lo que va a servir con el cliente porque",no_tiene_comentarios,no,no_tiene_comentarios
 b2fba892-8e4d-4aae-8297-cce7f148a319,CIERRE_ENCUESTA,,uno quiere saber de su moto y se le coge a la música,,,
 c1fc409b-57cd-4229-a966-6021b0368b01,SALUDO,identidad,,,,
 c1fc409b-57cd-4229-a966-6021b0368b01,SALUDO,identidad,sí ahora volvió,confirma_identidad,,
@@ -380,7 +380,7 @@ c1fc409b-57cd-4229-a966-6021b0368b01,P4_TRAS_P3_POSITIVO,escala,,respuesta_si,Si
 c1fc409b-57cd-4229-a966-6021b0368b01,P5_TRAS_P4_SI,escala,eh sí lo sí lo que fue cambio de le costaron unas cositas que llaman flojas,respuesta_si,Si,
 c1fc409b-57cd-4229-a966-6021b0368b01,P6_TRAS_P5_SI,sino,"eh no, eh no solo fue cambio de aceite y el filtro pues el filtro no me iba a servir",respuesta_no,No,
 c1fc409b-57cd-4229-a966-6021b0368b01,P7_TRAS_P6_NO,escala,"me preguntaron, yo le dije que no.",,,
-c1fc409b-57cd-4229-a966-6021b0368b01,P7_TRAS_P6_NO,escala,bueno tanto de hacer eso están haciendo pues sí sí no le va a decir muy bueno,respuesta_positiva,Bueno,
+c1fc409b-57cd-4229-a966-6021b0368b01,P7_TRAS_P6_NO,escala,bueno tanto de hacer eso están haciendo pues sí sí no le va a decir muy bueno,respuesta_positiva,Bueno,Muy bueno
 c1fc409b-57cd-4229-a966-6021b0368b01,P8_TRAS_P7_POSITIVO,escala,,respuesta_positiva,Bueno,
 c1fc409b-57cd-4229-a966-6021b0368b01,P9_TRAS_P8_POSITIVO,sino,"tu sabes, venimos a que te lo hacemos tú.",,,
 c1fc409b-57cd-4229-a966-6021b0368b01,P9_TRAS_P8_POSITIVO,sino,Y tu siempre sí,,,
@@ -438,11 +438,11 @@ e2971670-af95-47fd-939f-462f6a41ed19,CIERRE_ENCUESTA,,cuando son,,,
 2ed9a206-4d76-4040-98a7-f50432fb7036,ACLARACION_MOTIVO,aceptacion,Claro que sí.,,,
 2ed9a206-4d76-4040-98a7-f50432fb7036,ACLARACION_MOTIVO,aceptacion,"Mm. Claro que sí, mhm, claro que sí.",,,
 2ed9a206-4d76-4040-98a7-f50432fb7036,ACLARACION_MOTIVO,aceptacion,Claro que sí.,,,
-2ed9a206-4d76-4040-98a7-f50432fb7036,ACLARACION_MOTIVO,aceptacion,ya puta,rechaza,,
+2ed9a206-4d76-4040-98a7-f50432fb7036,ACLARACION_MOTIVO,aceptacion,ya puta,rechaza,,rechaza
 410e70aa-f23d-4cfb-9db7-073cc0a77689,SALUDO,identidad,"aló, alo",,,
 410e70aa-f23d-4cfb-9db7-073cc0a77689,SALUDO,identidad,,respuesta_ambigua,,
 410e70aa-f23d-4cfb-9db7-073cc0a77689,ACLARACION_SALUDO,identidad,"sí así, sí",confirma_identidad,,
-410e70aa-f23d-4cfb-9db7-073cc0a77689,MOTIVO_LLAMADA,aceptacion,"con el lado espan, con el al",respuesta_ambigua,,
+410e70aa-f23d-4cfb-9db7-073cc0a77689,MOTIVO_LLAMADA,aceptacion,"con el lado espan, con el al",respuesta_ambigua,,ambigua
 410e70aa-f23d-4cfb-9db7-073cc0a77689,ACLARACION_MOTIVO,aceptacion,¿Qué te gustó de qué te gustó bien?,,,
 410e70aa-f23d-4cfb-9db7-073cc0a77689,ACLARACION_MOTIVO,aceptacion,,,,
 410e70aa-f23d-4cfb-9db7-073cc0a77689,ACLARACION_MOTIVO,aceptacion,"Eh, muy bueno.",,,
@@ -464,7 +464,7 @@ e2971670-af95-47fd-939f-462f6a41ed19,CIERRE_ENCUESTA,,cuando son,,,
 410e70aa-f23d-4cfb-9db7-073cc0a77689,ACLARACION_MOTIVO,aceptacion,"sí lo recomend, sí lo recomendaría",acepta,,
 33ec2b0e-ff7b-421b-ac2d-47bdaf3c5077,SALUDO,identidad,,,,
 33ec2b0e-ff7b-421b-ac2d-47bdaf3c5077,SALUDO,identidad,,confirma_identidad,,
-33ec2b0e-ff7b-421b-ac2d-47bdaf3c5077,MOTIVO_LLAMADA,aceptacion,Ya se llama,respuesta_ambigua,,
+33ec2b0e-ff7b-421b-ac2d-47bdaf3c5077,MOTIVO_LLAMADA,aceptacion,Ya se llama,respuesta_ambigua,,ambigua
 33ec2b0e-ff7b-421b-ac2d-47bdaf3c5077,ACLARACION_MOTIVO,aceptacion,sí está bien,,,
 33ec2b0e-ff7b-421b-ac2d-47bdaf3c5077,ACLARACION_MOTIVO,aceptacion,es el diez,,,
 33ec2b0e-ff7b-421b-ac2d-47bdaf3c5077,ACLARACION_MOTIVO,aceptacion,"sí, sí bien",,,
@@ -483,7 +483,7 @@ e2971670-af95-47fd-939f-462f6a41ed19,CIERRE_ENCUESTA,,cuando son,,,
 33ec2b0e-ff7b-421b-ac2d-47bdaf3c5077,ACLARACION_MOTIVO,aceptacion,"Depende se corta el sueño, que no, no hay muchas señal.",rechaza,,
 788b8e06-f57e-4a7f-8178-e794ccba60f9,SALUDO,identidad,,,,
 788b8e06-f57e-4a7f-8178-e794ccba60f9,SALUDO,identidad,sí ojalá,confirma_identidad,,
-788b8e06-f57e-4a7f-8178-e794ccba60f9,MOTIVO_LLAMADA,aceptacion,¿E qué?,respuesta_ambigua,,
+788b8e06-f57e-4a7f-8178-e794ccba60f9,MOTIVO_LLAMADA,aceptacion,¿E qué?,respuesta_ambigua,,ambigua
 788b8e06-f57e-4a7f-8178-e794ccba60f9,ACLARACION_MOTIVO,aceptacion,"sí, sí todavía",,,
 788b8e06-f57e-4a7f-8178-e794ccba60f9,ACLARACION_MOTIVO,aceptacion,"¿cómo? claro,¿cómo? no",,,
 788b8e06-f57e-4a7f-8178-e794ccba60f9,ACLARACION_MOTIVO,aceptacion,,,,
@@ -513,16 +513,16 @@ cbb1cc05-b51b-4b87-aa92-7accbaf6af27,ACLARACION_MOTIVO,aceptacion,"así es, sí"
 2d6dafa0-f5bd-4108-8d05-5f70564f909c,SALUDO,identidad,,,,
 2d6dafa0-f5bd-4108-8d05-5f70564f909c,SALUDO,identidad,,respuesta_ambigua,,
 2d6dafa0-f5bd-4108-8d05-5f70564f909c,ACLARACION_SALUDO,identidad,aquí es,confirma_identidad,,
-2d6dafa0-f5bd-4108-8d05-5f70564f909c,MOTIVO_LLAMADA,aceptacion,un trabajo,respuesta_ambigua,,
+2d6dafa0-f5bd-4108-8d05-5f70564f909c,MOTIVO_LLAMADA,aceptacion,un trabajo,respuesta_ambigua,,ambigua
 2d6dafa0-f5bd-4108-8d05-5f70564f909c,ACLARACION_MOTIVO,aceptacion,,,,
 2d6dafa0-f5bd-4108-8d05-5f70564f909c,ACLARACION_MOTIVO,aceptacion,"adiós, en fechan ayer",,,
 2d6dafa0-f5bd-4108-8d05-5f70564f909c,ACLARACION_MOTIVO,aceptacion,"este llevo, este llevo que estaba un poco tardado porque no había dejado sentir por",,,
 2d6dafa0-f5bd-4108-8d05-5f70564f909c,ACLARACION_MOTIVO,aceptacion,uh bien más puro no,,,
-2d6dafa0-f5bd-4108-8d05-5f70564f909c,ACLARACION_MOTIVO,aceptacion,"Mira lengo, muy alento eh.",rechaza,,
+2d6dafa0-f5bd-4108-8d05-5f70564f909c,ACLARACION_MOTIVO,aceptacion,"Mira lengo, muy alento eh.",rechaza,,ambigua
 3018c023-2c89-442c-ae58-1bd9300a3236,SALUDO,identidad,,,,
 3018c023-2c89-442c-ae58-1bd9300a3236,SALUDO,identidad,sí señor,confirma_identidad,,
 3018c023-2c89-442c-ae58-1bd9300a3236,MOTIVO_LLAMADA,aceptacion,,,,
-3018c023-2c89-442c-ae58-1bd9300a3236,MOTIVO_LLAMADA,aceptacion,dos a dos años,respuesta_ambigua,,
+3018c023-2c89-442c-ae58-1bd9300a3236,MOTIVO_LLAMADA,aceptacion,dos a dos años,respuesta_ambigua,,ambigua
 3018c023-2c89-442c-ae58-1bd9300a3236,ACLARACION_MOTIVO,aceptacion,"se dice ya, se dice allá",,,
 3018c023-2c89-442c-ae58-1bd9300a3236,ACLARACION_MOTIVO,aceptacion,"ay, ay es que dice que mi esposo es la que hace todo eso sí",,,
 3018c023-2c89-442c-ae58-1bd9300a3236,ACLARACION_MOTIVO,aceptacion,sí no,,,
@@ -531,10 +531,10 @@ cbb1cc05-b51b-4b87-aa92-7accbaf6af27,ACLARACION_MOTIVO,aceptacion,"así es, sí"
 3018c023-2c89-442c-ae58-1bd9300a3236,ACLARACION_MOTIVO,aceptacion,Thank you.,,,
 3018c023-2c89-442c-ae58-1bd9300a3236,ACLARACION_MOTIVO,aceptacion,,rechaza,,
 4c11018c-b4f7-4b6c-9cb9-08a57d4c1815,SALUDO,identidad,halo alo,,,
-4c11018c-b4f7-4b6c-9cb9-08a57d4c1815,SALUDO,identidad,que once algunos que se once,respuesta_ambigua,,
+4c11018c-b4f7-4b6c-9cb9-08a57d4c1815,SALUDO,identidad,que once algunos que se once,respuesta_ambigua,,buzon de voz
 4c11018c-b4f7-4b6c-9cb9-08a57d4c1815,ACLARACION_SALUDO,identidad,,confirma_identidad,,
 4c11018c-b4f7-4b6c-9cb9-08a57d4c1815,MOTIVO_LLAMADA,aceptacion,,,,
-4c11018c-b4f7-4b6c-9cb9-08a57d4c1815,MOTIVO_LLAMADA,aceptacion,"El, el qué?",respuesta_ambigua,,
+4c11018c-b4f7-4b6c-9cb9-08a57d4c1815,MOTIVO_LLAMADA,aceptacion,"El, el qué?",respuesta_ambigua,,ambigua
 4c11018c-b4f7-4b6c-9cb9-08a57d4c1815,ACLARACION_MOTIVO,aceptacion,el servicio que hice me dijo,,,
 4c11018c-b4f7-4b6c-9cb9-08a57d4c1815,ACLARACION_MOTIVO,aceptacion,,,,
 4c11018c-b4f7-4b6c-9cb9-08a57d4c1815,ACLARACION_MOTIVO,aceptacion,Es que iba manejando.,,,
@@ -542,26 +542,26 @@ cbb1cc05-b51b-4b87-aa92-7accbaf6af27,ACLARACION_MOTIVO,aceptacion,"así es, sí"
 4c11018c-b4f7-4b6c-9cb9-08a57d4c1815,ACLARACION_MOTIVO,aceptacion,"alo, aló",,,
 4c11018c-b4f7-4b6c-9cb9-08a57d4c1815,ACLARACION_MOTIVO,aceptacion,No me cruzó,rechaza,,
 a1a5be95-d74a-4ed4-95cf-a0369d0985eb,SALUDO,identidad,eh con gusto le devuelvo la llamada en lo más pronto posible,,,
-a1a5be95-d74a-4ed4-95cf-a0369d0985eb,SALUDO,identidad,"Gracias, por favor, deje su mensaje después del tono.",no_es_persona,,
+a1a5be95-d74a-4ed4-95cf-a0369d0985eb,SALUDO,identidad,"Gracias, por favor, deje su mensaje después del tono.",no_es_persona,,buzon de voz
 a1a5be95-d74a-4ed4-95cf-a0369d0985eb,CIERRE_NO_ES_PERSONA,,sí necesita instrucciones.,,,
 a1a5be95-d74a-4ed4-95cf-a0369d0985eb,CIERRE_NO_ES_PERSONA,,"grabar esto de nuevo, presionar numeral y seguir las instrucciones.",,,
 a3c968b8-d551-4275-820f-673fac8f206f,SALUDO,identidad,,,,
 a3c968b8-d551-4275-820f-673fac8f206f,SALUDO,identidad,,no_es_persona,,
 0b11500e-9ba4-40b2-9149-dea366d91323,SALUDO,identidad,,,,
-0b11500e-9ba4-40b2-9149-dea366d91323,SALUDO,identidad,"no, desconocido",no_es_persona,,
+0b11500e-9ba4-40b2-9149-dea366d91323,SALUDO,identidad,"no, desconocido",no_es_persona,,rechaza
 0b11500e-9ba4-40b2-9149-dea366d91323,CIERRE_NO_ES_PERSONA,,,,,
 0e4da332-ea70-424c-820e-7f9a23fb96dd,SALUDO,identidad,,,,
 0e4da332-ea70-424c-820e-7f9a23fb96dd,SALUDO,identidad,"exápi, exacto",,,
-0e4da332-ea70-424c-820e-7f9a23fb96dd,SALUDO,identidad,no no me to,no_es_persona,,
+0e4da332-ea70-424c-820e-7f9a23fb96dd,SALUDO,identidad,no no me to,no_es_persona,,rechaza
 124d4462-2ec8-4b8e-bc61-5408e52c2a3f,SALUDO,identidad,"cinco, cero, dos ara, dos, uno, tres",,,
-124d4462-2ec8-4b8e-bc61-5408e52c2a3f,SALUDO,identidad,"cinco, tres, por favor, deje su mensaje después del tono",no_es_persona,,
+124d4462-2ec8-4b8e-bc61-5408e52c2a3f,SALUDO,identidad,"cinco, tres, por favor, deje su mensaje después del tono",no_es_persona,,buzon de voz
 124d4462-2ec8-4b8e-bc61-5408e52c2a3f,CIERRE_NO_ES_PERSONA,,"Si necesita grabar esto de nuevo, presionar numeral y seguir las instrucciones.",,,
 180b1fe5-1a43-443c-ad44-2b84ae48e14e,SALUDO,identidad,"Ponde vos, pan de vos para cinco.",,,
 180b1fe5-1a43-443c-ad44-2b84ae48e14e,SALUDO,identidad,"0, 2, 3, 6, 8, 9, 1, 3. por favor, deje su mensaje después del tono. si necesita grabar esto de nuevo, presionar numeral y seguir las instrucciones",,,
-180b1fe5-1a43-443c-ad44-2b84ae48e14e,SALUDO,identidad,presionar numeral y seguir las instrucciones,no_es_persona,,
+180b1fe5-1a43-443c-ad44-2b84ae48e14e,SALUDO,identidad,presionar numeral y seguir las instrucciones,no_es_persona,,buzon de voz
 264a75b2-8ff1-485b-97a1-2d29bb1f7e6f,SALUDO,identidad,,,,
 264a75b2-8ff1-485b-97a1-2d29bb1f7e6f,SALUDO,identidad,"aló, buen día, no se aló, pues ya, no señorita ese teléfono ya no le pertenece a él",,,
-264a75b2-8ff1-485b-97a1-2d29bb1f7e6f,SALUDO,identidad,"aló, éste en este teléfono ya no le pertenece a él, este número de teléfono ya no le pertenece a esa persona",no_es_persona,,
+264a75b2-8ff1-485b-97a1-2d29bb1f7e6f,SALUDO,identidad,"aló, éste en este teléfono ya no le pertenece a él, este número de teléfono ya no le pertenece a esa persona",no_es_persona,,buzon de voz
 267ee5e5-97fb-403e-8b7e-a4e97bb112f0,SALUDO,identidad,"Jo, Joe.",,,
 267ee5e5-97fb-403e-8b7e-a4e97bb112f0,SALUDO,identidad,"No me han equivocado, señor.",no_es_persona,,
 267ee5e5-97fb-403e-8b7e-a4e97bb112f0,CIERRE_NO_ES_PERSONA,,,,,
@@ -572,17 +572,17 @@ a3c968b8-d551-4275-820f-673fac8f206f,SALUDO,identidad,,no_es_persona,,
 5151fd14-6e0b-44e5-ae84-510afabcfc49,MOTIVO_LLAMADA,aceptacion,,,,
 5151fd14-6e0b-44e5-ae84-510afabcfc49,MOTIVO_LLAMADA,aceptacion,No si me puede volver a llamar.,rechaza,,
 5daa2902-0fc8-4233-8ea2-885439f4ad23,SALUDO,identidad,,,,
-5daa2902-0fc8-4233-8ea2-885439f4ad23,SALUDO,identidad,Soy un asistente de llamadas y estoy grabando esta llamada para la persona con la que estás tratando de ponerte en contacto. Di tu nombre y el motivo de la llamada.,respuesta_ambigua,,
+5daa2902-0fc8-4233-8ea2-885439f4ad23,SALUDO,identidad,Soy un asistente de llamadas y estoy grabando esta llamada para la persona con la que estás tratando de ponerte en contacto. Di tu nombre y el motivo de la llamada.,respuesta_ambigua,,buzon de voz
 5daa2902-0fc8-4233-8ea2-885439f4ad23,ACLARACION_SALUDO,identidad,Me podrías decir,,,
-5daa2902-0fc8-4233-8ea2-885439f4ad23,ACLARACION_SALUDO,identidad,Gracias. Tu nombre y el motivo de la llamada. Me podrías decir. Gracias.,confirma_identidad,,
+5daa2902-0fc8-4233-8ea2-885439f4ad23,ACLARACION_SALUDO,identidad,Gracias. Tu nombre y el motivo de la llamada. Me podrías decir. Gracias.,confirma_identidad,,buzon de voz
 5daa2902-0fc8-4233-8ea2-885439f4ad23,MOTIVO_LLAMADA,aceptacion,Zona a la que estás llamando se encuentra ocupada.,,,
-5daa2902-0fc8-4233-8ea2-885439f4ad23,MOTIVO_LLAMADA,aceptacion,La persona a la que estás llamando se encuentra ocupada.,respuesta_ambigua,,
+5daa2902-0fc8-4233-8ea2-885439f4ad23,MOTIVO_LLAMADA,aceptacion,La persona a la que estás llamando se encuentra ocupada.,respuesta_ambigua,,rechaza
 018256c6-ac7e-4f5f-9ae6-6376d01370b7,SALUDO,identidad,,,,
-018256c6-ac7e-4f5f-9ae6-6376d01370b7,SALUDO,identidad,a lo bueno que a lo bueno que va con el número,respuesta_ambigua,,
+018256c6-ac7e-4f5f-9ae6-6376d01370b7,SALUDO,identidad,a lo bueno que a lo bueno que va con el número,respuesta_ambigua,,respuesta_ambigua
 018256c6-ac7e-4f5f-9ae6-6376d01370b7,ACLARACION_SALUDO,identidad,"sí, dígame.",confirma_identidad,,
-018256c6-ac7e-4f5f-9ae6-6376d01370b7,MOTIVO_LLAMADA,aceptacion,"es, está equivocada en número.",rechaza,,
+018256c6-ac7e-4f5f-9ae6-6376d01370b7,MOTIVO_LLAMADA,aceptacion,"es, está equivocada en número.",rechaza,,rechaza
 37c9e880-00d3-462c-a1c5-e7a4f462052d,SALUDO,identidad,"aló, alo",,,
 37c9e880-00d3-462c-a1c5-e7a4f462052d,SALUDO,identidad,,,,
-37c9e880-00d3-462c-a1c5-e7a4f462052d,SALUDO,identidad,olvida olvida,respuesta_ambigua,,
+37c9e880-00d3-462c-a1c5-e7a4f462052d,SALUDO,identidad,olvida olvida,respuesta_ambigua,,buzon de voz
 37c9e880-00d3-462c-a1c5-e7a4f462052d,ACLARACION_SALUDO,identidad,"aquí es, aquí es señor",confirma_identidad,,
 37c9e880-00d3-462c-a1c5-e7a4f462052d,MOTIVO_LLAMADA,aceptacion,"teñito, mira que ahorita estoy ocupado y me atendería otro día",rechaza,,

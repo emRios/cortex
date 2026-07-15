@@ -109,6 +109,46 @@ def test_fix_2c_ninguna_en_frase_larga():
     assert r.intent == "no_tiene_comentarios"
 
 
+# --- Regresión: fixes derivados del replay de llamadas reales (gt humano) ---
+def test_fix_buzon_y_terceros_no_confirman_identidad():
+    # Fugas del detector de buzón que llegan con texto: son negación, no confirma.
+    assert clf.predict("Soy un asistente de llamadas y estoy grabando",
+                       Archetype.IDENTIDAD).intent == "no_es_persona"
+    assert clf.predict("aló, éste en este teléfono ya no le pertenece",
+                       Archetype.IDENTIDAD).intent == "no_es_persona"
+    assert clf.predict("gracias por favor deje su mensaje después del tono",
+                       Archetype.IDENTIDAD).intent == "no_es_persona"
+
+
+def test_fix_soy_suelto_ya_no_confirma_pero_soy_yo_si():
+    assert clf.predict("sí soy yo", Archetype.IDENTIDAD).intent == "confirma_identidad"
+    # "soy" dentro de frase de buzón ya no dispara confirmación.
+    r = clf.predict("soy un asistente virtual", Archetype.IDENTIDAD)
+    assert r.intent != "confirma_identidad"
+
+
+def test_fix_contrapregunta_origen_resuelve_ambigua_determinista():
+    # "¿De dónde perdón?" → respuesta_ambigua CON confianza (el YAML ya la
+    # maneja: ACLARACION_SALUDO re-explica de dónde llaman). Sin LLM.
+    r = clf.predict("¿De dónde perdón? ¿De dónde perdón?", Archetype.IDENTIDAD)
+    assert r.router_intent == "respuesta_ambigua"
+    assert r.confidence >= 0.7
+    # Pero "¿quién lo busca?" sigue siendo confirma (así lo define el YAML).
+    assert clf.predict("¿quién lo busca?", Archetype.IDENTIDAD).intent == "confirma_identidad"
+
+
+def test_fix_guard_canal_en_escala():
+    # Queja sobre el TELÉFONO, no sobre la encuesta → abstención (re-prompt).
+    r = clf.predict("La comunicación está muy mala.", Archetype.ESCALA)
+    assert r.intent == "ambigua"
+    assert r.confidence == 0.0
+    r = clf.predict("no le escucho bien", Archetype.ESCALA)
+    assert r.intent == "ambigua"
+    # Una calificación genuina que menciona comunicación con el ASESOR no se bloquea.
+    assert clf.predict("la comunicación con el asesor fue muy buena",
+                       Archetype.ESCALA).intent == "Muy bueno"
+
+
 # --- CONFORMIDAD (P9 taller: conforme/no_conforme) ---
 @pytest.mark.parametrize("text,esperado", [
     ("está bien el precio", "conforme"),

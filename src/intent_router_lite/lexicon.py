@@ -25,16 +25,45 @@ NIEGA = [
 # Fix 2b: un saludo CON enganche ("aló, buenas tardes", "hola, cuénteme") sí
 # cuenta como confirmación — el dato real ADMOSA lo confirma, aunque la tabla
 # resumen los marcara ambiguos. Por eso los saludos van aquí.
+# Fix replay: "soy" exige "soy yo" (el "soy" suelto matcheaba "soy un
+# asistente de llamadas" del buzón).
 IDENT_CONFIRMA = AFIRMA + [
-    "soy yo", "soy", "con el habla", "con ella habla", "el habla", "ella habla",
+    "soy yo", "si soy", "con el habla", "con ella habla", "el habla", "ella habla",
     "le escucho", "escucho", "digame", "cuenteme", "cuentame", "adelante",
     "a la orden", "yo le atiendo", "atiendo", "habla", "aca es", "aqui es",
     "alo", "hola", "buenas", "buenos dias", "buenas tardes", "buenas noches",
+    # El YAML los define como confirma (persona enganchada que deja continuar).
+    "quien lo busca", "con quien tengo el gusto", "en que le puedo servir",
+    "como le puedo ayudar",
 ]
 IDENT_NIEGA = [
     "equivocado", "no lo conozco", "no soy", "no vive", "no es esa",
     "no es el", "no esta", "nadie", "numero equivocado", "no corresponde",
     "no soy yo", "aqui no vive", "desconocido",
+    # Fix replay: fugas de buzón/tercero que llegan con texto (el detector
+    # upstream no las atrapó): mensajes de contestadora u operadora.
+    "no le pertenece", "soy un asistente", "estoy grabando", "deje su mensaje",
+    "despues del tono", "buzon de voz", "casilla de mensajes",
+]
+# Contra-preguntas de origen: el cliente pide contexto antes de confirmar
+# ("¿de dónde?", "¿quién llama?"). Mapean a respuesta_ambigua — el YAML ya
+# maneja ese turno (ACLARACION_SALUDO re-explica de dónde llaman).
+# Nota: "¿quién lo busca?" / "¿con quién tengo el gusto?" NO van aquí — el
+# YAML los define como confirma_identidad (persona enganchada).
+IDENT_CONTRAPREGUNTA = [
+    "de donde", "de parte de quien", "quien llama", "quien me llama",
+    "de que empresa", "de donde llama", "que numero es",
+]
+
+# --- Canal de la llamada (audio), NO contenido de la encuesta ---
+# Guard: si la valoración es sobre el teléfono ("se oye mal"), abstenerse —
+# grabarla como calificación contaminaría la encuesta. Términos normalizados.
+CANAL_LLAMADA = [
+    "no le escucho", "no lo escucho", "no la escucho", "no se escucha",
+    "se escucha mal", "se oye mal", "no se oye", "se corta", "esta cortando",
+    "mala senal", "la senal esta", "la comunicacion esta mala",
+    "la comunicacion esta muy mala", "la llamada esta mala",
+    "la llamada se escucha", "problemas con la llamada",
 ]
 
 # --- ACEPTACION (MOTIVO_LLAMADA / ACLARACION_MOTIVO) ---
