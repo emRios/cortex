@@ -278,6 +278,13 @@ def _compile_standard(generic_overrides: Mapping[str, Any]) -> CompiledStandardL
     )
 
 
+# Estándar base precompilado UNA sola vez. Se reutiliza cuando la campaña no trae
+# bloque `generic` (el caso común: solo agrega `intents`), evitando recompilar los
+# ~250 regex del léxico estándar por cada versión de contenido —y el thrash de la
+# caché global de `re`. Solo se recompila el estándar cuando hay overrides `generic`.
+_BASE_STANDARD: CompiledStandardLexicon = _compile_standard({})
+
+
 def compile_lexicon(
     config: dict | str | None, *, schema_version: int = 1
 ) -> CompiledCampaignLexicon:
@@ -303,10 +310,12 @@ def compile_lexicon(
         intent: _compile_phrases(spec.get("phrases") or ())
         for intent, spec in (parsed.get("intents") or {}).items()
     })
+    generic = parsed.get("generic") or {}
     return CompiledCampaignLexicon(
         schema_version=schema_version,
         content_sha256=content_sha256,
-        standard=_compile_standard(parsed.get("generic") or {}),
+        # Sin overrides `generic` → reusa el estándar precompilado (caso común).
+        standard=_compile_standard(generic) if generic else _BASE_STANDARD,
         generic=CompiledGenericLexicon(intents=intents),
         state_intents=MappingProxyType({}),   # by_state no existe en L1 (§3)
     )
