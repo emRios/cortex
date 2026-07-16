@@ -288,7 +288,7 @@ cortex:
 flow:
   S1:
     transitions:
-      promesa_pago: S2
+      promesa_pago: "@decision_engine"
   S2:
     is_terminal: true
 """

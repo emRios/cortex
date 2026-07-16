@@ -53,6 +53,7 @@ class RuntimeService:
         descriptor = request.descriptor or _descriptor_from_yaml(request.yaml_blob)
         states = _extract_states(descriptor)
         transitions = _extract_transitions(descriptor)
+        dynamic_transitions = _extract_dynamic_transitions(descriptor)
         policies = _extract_policies(descriptor, states)
         mappings, incomplete_mappings = _extract_mappings(descriptor)
         router_intents = {m["router_intent"] for m in mappings}
@@ -62,6 +63,7 @@ class RuntimeService:
             descriptor=descriptor,
             states=states,
             transitions=transitions,
+            dynamic_transitions=dynamic_transitions,
             policies=policies,
             mappings=mappings,
             incomplete_mappings=incomplete_mappings,
@@ -179,6 +181,7 @@ class RuntimeService:
         descriptor: dict[str, Any],
         states: list[dict[str, Any]],
         transitions: list[dict[str, Any]],
+        dynamic_transitions: list[dict[str, Any]],
         policies: list[dict[str, Any]],
         mappings: list[dict[str, Any]],
         incomplete_mappings: list[dict[str, Any]],
@@ -236,8 +239,17 @@ class RuntimeService:
                 errors.append({"code": "transition_unknown_target", "state": target})
             transitions_by_state.setdefault(source, set()).add(router_intent)
 
+        # Estados con transición @decision_engine: el engine decide next_state en
+        # runtime, así que cuentan como transición saliente pero su sucesor es
+        # dinámico (no hay arista estática que seguir).
+        dynamic_states = {dt["from"] for dt in dynamic_transitions}
+
         initial = initial_states[0] if len(initial_states) == 1 else None
-        if initial and not transitions_by_state.get(initial):
+        if (
+            initial
+            and not transitions_by_state.get(initial)
+            and initial not in dynamic_states
+        ):
             errors.append({
                 "code": "initial_state_has_no_transitions",
                 "state": initial,
@@ -248,6 +260,12 @@ class RuntimeService:
             queue = [initial]
             while queue:
                 current = queue.pop()
+                # Un estado con sucesor dinámico puede enrutar a cualquier
+                # estado según las reglas del engine; la alcanzabilidad estática
+                # es indecidible, así que se consideran todos alcanzables.
+                if current in dynamic_states:
+                    reachable.update(state_names)
+                    break
                 for t in transitions:
                     if t["from"] == current and t["to"] not in reachable:
                         reachable.add(t["to"])
@@ -288,6 +306,8 @@ class RuntimeService:
             (state, router_intent)
             for state, intents in transitions_by_state.items()
             for router_intent in intents
+        } | {
+            (dt["from"], dt["router_intent"]) for dt in dynamic_transitions
         }
         provided_router_intents = {
             (mapping["state"], mapping["router_intent"]) for mapping in mappings
@@ -420,6 +440,7 @@ def _descriptor_from_yaml(yaml_blob: str) -> dict[str, Any]:
 
     states: list[dict[str, Any]] = []
     transitions: list[dict[str, str]] = []
+    dynamic_transitions: list[dict[str, str]] = []
     policies: list[dict[str, Any]] = []
     mappings: list[dict[str, str]] = []
     seen_mappings: set[tuple[str, str]] = set()
@@ -453,7 +474,18 @@ def _descriptor_from_yaml(yaml_blob: str) -> dict[str, Any]:
         )
 
         for router_intent, target in state_transitions.items():
-            if target != "@decision_engine":
+            if target == "@decision_engine":
+                # Sucesor dinámico: el engine decide next_state en runtime
+                # (Acuerdos §"El recorrido de @decision_engine"). No es una
+                # arista estática, pero sí cuenta como transición saliente del
+                # estado para la validación de grafo.
+                dynamic_transitions.append(
+                    {
+                        "from": state_name,
+                        "router_intent": str(router_intent),
+                    }
+                )
+            else:
                 transitions.append(
                     {
                         "from": state_name,
@@ -490,6 +522,7 @@ def _descriptor_from_yaml(yaml_blob: str) -> dict[str, Any]:
     return {
         "states": states,
         "transitions": transitions,
+        "dynamic_transitions": dynamic_transitions,
         "policies_proposal": policies,
         "mappings_proposal": mappings,
         "mapping_source": "explicit",
@@ -711,6 +744,18 @@ def _extract_transitions(descriptor: dict[str, Any]) -> list[dict[str, str]]:
                 }
             )
     return transitions
+
+
+def _extract_dynamic_transitions(descriptor: dict[str, Any]) -> list[dict[str, str]]:
+    dynamic = []
+    for transition in descriptor.get("dynamic_transitions", []) or []:
+        source = transition.get("from")
+        router_intent = transition.get("router_intent")
+        if source and router_intent:
+            dynamic.append(
+                {"from": str(source), "router_intent": str(router_intent)}
+            )
+    return dynamic
 
 
 def _is_terminal(states: list[dict[str, Any]], state_name: str) -> bool:
