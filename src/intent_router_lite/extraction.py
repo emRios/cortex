@@ -14,7 +14,8 @@ from __future__ import annotations
 import re
 from typing import Any, Optional, Sequence
 
-from intent_router_lite.classifier import LiteResult, normalize
+from intent_router_lite.classifier import LiteResult
+from intent_router_lite.lexicon import normalize
 
 # Polaridad canónica para campos binarios (Si/No, Conforme/No conforme).
 # Las claves están normalizadas (sin acentos, underscores → espacio).

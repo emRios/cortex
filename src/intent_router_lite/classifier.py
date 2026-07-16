@@ -18,12 +18,12 @@ from __future__ import annotations
 
 import re
 import time
-import unicodedata
 from dataclasses import dataclass
 from enum import Enum
 from typing import Any, Optional
 
 from intent_router_lite import lexicon as lex
+from intent_router_lite.lexicon import normalize
 
 
 class Archetype(str, Enum):
@@ -56,17 +56,6 @@ class LiteResult:
 _CONF_FUERTE = 0.95   # término específico del arquetipo
 _CONF_GENERICA = 0.80  # afirmación/negación genérica
 _CONF_AMBIGUA = 0.0
-
-
-def normalize(text: str) -> str:
-    """Minúsculas, sin acentos, sin puntuación, espacios colapsados."""
-    t = text.lower().strip()
-    t = "".join(
-        c for c in unicodedata.normalize("NFD", t)
-        if unicodedata.category(c) != "Mn"
-    )
-    t = re.sub(r"[^a-z0-9\s]", " ", t)
-    return re.sub(r"\s+", " ", t).strip()
 
 
 def _has(text: str, patterns) -> bool:

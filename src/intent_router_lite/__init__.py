@@ -9,20 +9,30 @@ from intent_router_lite.classifier import (
     LiteClassifier,
     LiteResult,
     infer_archetype,
-    normalize,
 )
 from intent_router_lite.extraction import (
     build_extracted,
     map_enum_value,
     match_choice,
 )
+from intent_router_lite.lexicon import (
+    BASE_LEXICON,
+    CompiledCampaignLexicon,
+    CompiledPhrase,
+    compile_lexicon,
+    normalize,
+)
 
 __all__ = [
     "Archetype",
+    "BASE_LEXICON",
+    "CompiledCampaignLexicon",
+    "CompiledPhrase",
     "LiteClassifier",
     "LiteResult",
     "build_extracted",
     "build_state_archetypes",
+    "compile_lexicon",
     "infer_archetype",
     "map_enum_value",
     "match_choice",
