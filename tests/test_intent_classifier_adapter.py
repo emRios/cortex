@@ -96,11 +96,14 @@ def adapter(patched_classifier: MagicMock, valid_bundle_dir: Path, patched_embed
 
 # T009 — Contract test for method signature (Spec 005 + compat GB: 13 params)
 def test_us1_classify_intent_signature_matches_contract():
-    """classify_intent debe tener exactamente 13 parámetros, async, → RouterResult.
+    """classify_intent debe tener exactamente 16 parámetros, async, → RouterResult.
 
     Spec 005 (v1.4.0) extiende la firma con 3 params opt-in al final
     (session_id, session_variables, campaign_id). El bridge de GB añade además
     `globals`, que el adapter debe absorber sin romper el contrato async.
+    L1 paso 3 añade 3 kwargs opt-in del léxico dinámico (lexicon,
+    lexicon_schema_version, lexicon_sha256) — default None/1/"" → camino
+    idéntico al previo.
     """
     import inspect
     import typing
@@ -110,8 +113,10 @@ def test_us1_classify_intent_signature_matches_contract():
     sig = inspect.signature(IntentClassifierAdapter.classify_intent)
     params = list(sig.parameters.values())
 
-    # 13 parámetros: self + 12 nombrados.
-    assert len(params) == 13, f"Expected 13 params, got {len(params)}"
+    # 16 parámetros: self + 12 nombrados (Spec 005) + 3 opt-in del léxico
+    # dinámico por campaña (L1 paso 3, diseño DISENO_LEXICO §7: kwargs
+    # opcionales al final; los routers que no los usan los ignoran).
+    assert len(params) == 16, f"Expected 16 params, got {len(params)}"
 
     expected_names = [
         "self",
@@ -127,6 +132,9 @@ def test_us1_classify_intent_signature_matches_contract():
         "session_variables",
         "campaign_id",
         "globals",
+        "lexicon",
+        "lexicon_schema_version",
+        "lexicon_sha256",
     ]
     actual_names = [p.name for p in params]
     assert actual_names == expected_names, f"Param names mismatch: {actual_names}"
@@ -372,14 +380,14 @@ def test_us4_classify_intent_method_exists(adapter):
 
 # T041 — Exact parameter count (Spec 005 + compat GB: 13 = self + 12 named)
 def test_us4_parameter_count_is_exactly_thirteen():
-    """FR-001 + FR-007: classify_intent tiene exactamente 13 parámetros
-    (self + 12) tras absorber `globals`."""
+    """FR-001 + FR-007: classify_intent tiene exactamente 16 parámetros
+    (self + 12 de Spec 005 + 3 opt-in del léxico dinámico, L1 paso 3)."""
     import inspect
 
     from intent_classifier_adapter import IntentClassifierAdapter
 
     sig = inspect.signature(IntentClassifierAdapter.classify_intent)
-    assert len(sig.parameters) == 13
+    assert len(sig.parameters) == 16
 
 
 # T042 — Parameter names match contract exactly (Spec 005 + compat GB)
@@ -387,7 +395,8 @@ def test_us4_parameter_names_match_contract():
     """FR-001 + FR-007: nombres de parámetros idénticos al contrato v1.4.0.
 
     Los 9 originales (Specs 001-004) se preservan en el mismo orden; los 3
-    opt-in de Spec 005 y el kwarg `globals` de GB van al final.
+    opt-in de Spec 005, el kwarg `globals` de GB y los 3 del léxico dinámico
+    (L1 paso 3) van al final.
     """
     import inspect
 
@@ -409,6 +418,9 @@ def test_us4_parameter_names_match_contract():
         "session_variables",
         "campaign_id",
         "globals",
+        "lexicon",
+        "lexicon_schema_version",
+        "lexicon_sha256",
     ]
 
 
@@ -442,6 +454,12 @@ def test_us4_parameter_defaults_match_contract():
     assert sig.parameters["session_variables"].default is None
     assert sig.parameters["campaign_id"].default == ""
     assert sig.parameters["globals"].default is None
+
+    # L1 paso 3: léxico dinámico opt-in — defaults que preservan el camino
+    # actual exacto (None → BASE_LEXICON; sha vacío → se computa si aplica).
+    assert sig.parameters["lexicon"].default is None
+    assert sig.parameters["lexicon_schema_version"].default == 1
+    assert sig.parameters["lexicon_sha256"].default == ""
 
 
 # T044 — Method is async (coroutine function)
@@ -1491,3 +1509,24 @@ def test_default_es_heavy(adapter):
     assert adapter._intent_backend == "heavy"
     assert adapter._lite is None
     assert adapter.classifier is not None
+
+
+# ---------------------------------------------------------------------------
+# Léxico dinámico por campaña (L1 paso 3) — kwargs opt-in
+# ---------------------------------------------------------------------------
+
+async def test_heavy_ignora_kwargs_de_lexicon(adapter, mock_classifier_result):
+    """Modo heavy absorbe los kwargs del léxico sin TypeError ni cambio de
+    comportamiento (diseño §7: cada router ignora lo que no usa)."""
+    result = await adapter.classify_intent(
+        transcript="cliente paga todo mañana",
+        current_state="ESCUCHA_CLIENTE",
+        transitions={"promesa_pago": "CONFIRMAR"},
+        lexicon={"intents": {"objecion": {"phrases": ["muy caro"]}}},
+        lexicon_schema_version=1,
+        lexicon_sha256="sha-cualquiera",
+    )
+    assert result.intent == mock_classifier_result.intent
+    assert result.transition == "CONFIRMAR"
+    # Heavy nunca instancia el registry (solo el modo lite lo usa).
+    assert adapter._lexicon_registry is None

@@ -19,12 +19,13 @@ Diseño:
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import time
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Dict, List, Optional
+from typing import TYPE_CHECKING, Any, Dict, List, Optional, Union
 
 import structlog
 
@@ -37,8 +38,9 @@ from intent_router_lite.classifier import (
     LiteClassifier,
     infer_archetype,
 )
-from intent_router_lite.lexicon import BASE_LEXICON
+from intent_router_lite.lexicon import BASE_LEXICON, canonical_json
 from intent_router_lite.extraction import build_extracted, match_choice
+from intent_router_lite.registry import LexiconRegistry
 
 if TYPE_CHECKING:
     # Spec 005: imports de tipos para orquestación opt-in.
@@ -111,6 +113,13 @@ class RouterResult:
     confidence: float = 0.0
     extracted: Optional[Dict[str, Any]] = None
     latency_ms: float = 0.0
+
+
+def _lexicon_content_sha256(lexicon: Union[Dict[str, Any], str]) -> str:
+    """sha256 del JSON canónico del bloque `lexicon` (misma identidad que
+    computa `compile_lexicon`). Se usa cuando el caller no pineó el sha."""
+    parsed = json.loads(lexicon) if isinstance(lexicon, str) else lexicon
+    return hashlib.sha256(canonical_json(parsed).encode("utf-8")).hexdigest()
 
 
 # ---------------------------------------------------------------------------
@@ -212,6 +221,9 @@ class IntentClassifierAdapter:
             )
         self._intent_backend = intent_backend
         self._lite = LiteClassifier() if intent_backend == "lite" else None
+        # Registry de léxicos compilados por campaña (paso 3, diseño §7):
+        # caché a nivel proceso keyed por contenido; solo el camino lite lo usa.
+        self._lexicon_registry = LexiconRegistry() if intent_backend == "lite" else None
 
         if intent_backend == "lite":
             # Modo lite (v1.5.0): clasificador determinista sin modelo.
@@ -342,6 +354,9 @@ class IntentClassifierAdapter:
         session_variables: Optional[Dict[str, Any]] = None,
         campaign_id: str = "",
         globals: Optional[List[tuple]] = None,
+        lexicon: Optional[Union[Dict[str, Any], str]] = None,
+        lexicon_schema_version: int = 1,
+        lexicon_sha256: str = "",
     ) -> RouterResult:
         """Clasifica el intent del cliente y retorna `RouterResult`.
 
@@ -382,6 +397,16 @@ class IntentClassifierAdapter:
             globals: Keyword argument adicional que GoldenBridge puede pasar
                 en L3. El adapter lo absorbe por compatibilidad de interfaz y
                 hoy no lo usa ni lo propaga al engine.
+            lexicon: (L1 paso 3) Bloque `cortex_runtime.lexicon` del YAML de
+                campaña — dict o su JSON canónico pineado (str). Solo lo
+                consume el modo lite (léxico dinámico por campaña, diseño §7);
+                en modo heavy se ignora. ``None`` → ``BASE_LEXICON``
+                (comportamiento actual exacto).
+            lexicon_schema_version: Versión del FORMATO del bloque lexicon.
+                Parte de la key de caché; NO invalida contenido (hallazgo 1).
+            lexicon_sha256: sha256 del JSON canónico del bloque (identidad de
+                contenido, pineada por GB en session-open). Si viene vacío y
+                hay ``lexicon``, el adapter lo computa (barato, determinista).
 
         Returns:
             ``RouterResult`` inmutable con 5 campos (FR-022):
@@ -424,7 +449,11 @@ class IntentClassifierAdapter:
         # pesado y el engine nunca corren en este modo.
         if self._intent_backend == "lite":
             return self._classify_lite(
-                transcript, current_state, transitions, extract_fields, start
+                transcript, current_state, transitions, extract_fields, start,
+                campaign_id=campaign_id,
+                lexicon=lexicon,
+                lexicon_schema_version=lexicon_schema_version,
+                lexicon_sha256=lexicon_sha256,
             )
 
         cls_result = self.classifier.predict(transcript)
@@ -504,16 +533,23 @@ class IntentClassifierAdapter:
         transitions: Dict[str, str],
         extract_fields: Optional[List[Dict[str, Any]]],
         start: float,
+        *,
+        campaign_id: str = "",
+        lexicon: Optional[Union[Dict[str, Any], str]] = None,
+        lexicon_schema_version: int = 1,
+        lexicon_sha256: str = "",
     ) -> RouterResult:
         """Camino lite (v1.5.0): clasificación determinista + extracción.
 
         Flujo:
         1. Arquetipo inferido por turno desde las claves de `transitions`
            (+ nombres de field para desambiguar comentario). Se construye el
-           `LiteClassificationContext` (diseño §4) con BASE_LEXICON — el
-           léxico por campaña entra en el paso 3 (kwarg + registry). Sin
-           arquetipo, `predict` corre el matcher genérico; con BASE_LEXICON
-           (generic vacío) eso equivale a la abstención previa.
+           `LiteClassificationContext` (diseño §4) con el léxico de la
+           campaña: si viene el kwarg `lexicon`, se resuelve vía
+           `LexiconRegistry.get_or_compile` (hit → objeto cacheado; miss →
+           compila una vez por versión de contenido — lazy-compile, diseño
+           §7); sin kwarg → BASE_LEXICON (comportamiento actual exacto). Sin
+           arquetipo, `predict` corre el matcher genérico sobre ese léxico.
         2. Clasificación por reglas. Sobre `self._threshold` → se construye
            `extracted` contra el schema que GB pasa (`build_extracted`):
            enum → choice EXACTO del YAML; string → transcript original.
@@ -530,12 +566,25 @@ class IntentClassifierAdapter:
         field_names = [f.get("name", "") for f in fields if isinstance(f, dict)]
         archetype = infer_archetype(transitions.keys(), field_names)
 
+        if lexicon is not None:
+            # Identidad por contenido: si GB no pineó el sha, se computa aquí
+            # (canonical_json es determinista; decisión ronda 2).
+            sha = lexicon_sha256 or _lexicon_content_sha256(lexicon)
+            compiled_lexicon = self._lexicon_registry.get_or_compile(
+                campaign_id=campaign_id,
+                schema_version=lexicon_schema_version,
+                content_sha256=sha,
+                raw_lexicon=lexicon,
+            )
+        else:
+            compiled_lexicon = BASE_LEXICON
+
         context = LiteClassificationContext(
             text=transcript,
             current_state=current_state,
             transition_keys=tuple(transitions.keys()),
             archetype=archetype,
-            lexicon=BASE_LEXICON,
+            lexicon=compiled_lexicon,
             extract_fields=tuple(fields),
         )
         lite = self._lite.predict(context)

@@ -23,12 +23,15 @@ from intent_router_lite.lexicon import (
     compile_lexicon,
     normalize,
 )
+from intent_router_lite.registry import LexiconCacheKey, LexiconRegistry
 
 __all__ = [
     "Archetype",
     "BASE_LEXICON",
     "CompiledCampaignLexicon",
     "CompiledPhrase",
+    "LexiconCacheKey",
+    "LexiconRegistry",
     "LiteClassificationContext",
     "LiteClassifier",
     "LiteResult",
