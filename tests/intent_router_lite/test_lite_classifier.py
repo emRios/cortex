@@ -16,11 +16,25 @@ from pathlib import Path
 
 import pytest
 
-from intent_router_lite import Archetype, LiteClassifier, infer_archetype
+from intent_router_lite import (
+    BASE_LEXICON,
+    Archetype,
+    LiteClassificationContext,
+    LiteClassifier,
+    infer_archetype,
+)
 
 CSV = Path(__file__).resolve().parents[2] / "data" / "dataset_intents_contact_center_gt_v3.csv"
 
 clf = LiteClassifier()
+
+
+def _predict(text, archetype):
+    """Equivalente al `predict(text, archetype)` previo al paso 2: context con
+    BASE_LEXICON (generic vacío) — solo corre el camino de arquetipo."""
+    return clf.predict(LiteClassificationContext(
+        text=text, current_state="", transition_keys=(),
+        archetype=archetype, lexicon=BASE_LEXICON))
 
 
 # --------------------------------------------------------------------------
@@ -35,7 +49,7 @@ clf = LiteClassifier()
     ("no lo conozco", "no_es_persona"),
 ])
 def test_identidad_frases_cortas(text, esperado):
-    assert clf.predict(text, Archetype.IDENTIDAD).intent == esperado
+    assert _predict(text, Archetype.IDENTIDAD).intent == esperado
 
 
 @pytest.mark.parametrize("text,esperado", [
@@ -47,7 +61,7 @@ def test_identidad_frases_cortas(text, esperado):
     ("no me interesa", "rechaza"),
 ])
 def test_aceptacion_frases_cortas(text, esperado):
-    assert clf.predict(text, Archetype.ACEPTACION).intent == esperado
+    assert _predict(text, Archetype.ACEPTACION).intent == esperado
 
 
 @pytest.mark.parametrize("text,esperado", [
@@ -59,14 +73,14 @@ def test_aceptacion_frases_cortas(text, esperado):
     ("muy malo", "Muy malo"),
 ])
 def test_escala_frases_cortas(text, esperado):
-    r = clf.predict(text, Archetype.ESCALA)
+    r = _predict(text, Archetype.ESCALA)
     assert r.intent == esperado
     assert r.extracted == {"nivel": esperado}
 
 
 def test_escala_solo_si_es_ambiguo_para_reprompt():
     # Caso "colapsó a Sí/No": responde "sí" sin dar nivel -> ambiguo.
-    assert clf.predict("sí", Archetype.ESCALA).intent == "ambigua"
+    assert _predict("sí", Archetype.ESCALA).intent == "ambigua"
 
 
 @pytest.mark.parametrize("text,esperado", [
@@ -76,12 +90,12 @@ def test_escala_solo_si_es_ambiguo_para_reprompt():
     ("aún no ha sido entregada", "no"),
 ])
 def test_sino_frases_cortas(text, esperado):
-    assert clf.predict(text, Archetype.SINO).intent == esperado
+    assert _predict(text, Archetype.SINO).intent == esperado
 
 
 def test_comentario():
-    assert clf.predict("no ninguna", Archetype.COMENTARIO).intent == "no_tiene_comentarios"
-    r = clf.predict("me atendieron muy mal en caja", Archetype.COMENTARIO)
+    assert _predict("no ninguna", Archetype.COMENTARIO).intent == "no_tiene_comentarios"
+    r = _predict("me atendieron muy mal en caja", Archetype.COMENTARIO)
     assert r.intent == "respuesta_obtenida"
     assert "comentario" in r.extracted
 
@@ -89,22 +103,22 @@ def test_comentario():
 # --- Regresión: fixes 2a/2b/2c derivados de gt_label ADMOSA ---
 def test_fix_2a_no_le_escucho_no_es_negacion():
     # "no le escucho" es queja de audio, no rechazo; gana el "sí".
-    r = clf.predict("eh sí no le escucho bien que voy manejando pero cuénteme",
+    r = _predict("eh sí no le escucho bien que voy manejando pero cuénteme",
                     Archetype.ACEPTACION)
     assert r.intent == "acepta"
 
 
 def test_fix_2b_saludo_con_enganche_confirma():
-    assert clf.predict("aló buenas tardes", Archetype.IDENTIDAD).intent == "confirma_identidad"
-    assert clf.predict("hola cuénteme voy en moto", Archetype.IDENTIDAD).intent == "confirma_identidad"
+    assert _predict("aló buenas tardes", Archetype.IDENTIDAD).intent == "confirma_identidad"
+    assert _predict("hola cuénteme voy en moto", Archetype.IDENTIDAD).intent == "confirma_identidad"
 
 
 def test_fix_2b_no_inicial_no_es_persona():
-    assert clf.predict("no desconocido", Archetype.IDENTIDAD).intent == "no_es_persona"
+    assert _predict("no desconocido", Archetype.IDENTIDAD).intent == "no_es_persona"
 
 
 def test_fix_2c_ninguna_en_frase_larga():
-    r = clf.predict("una alguna sugerencia ninguna sugerencia nada más",
+    r = _predict("una alguna sugerencia ninguna sugerencia nada más",
                     Archetype.COMENTARIO)
     assert r.intent == "no_tiene_comentarios"
 
@@ -112,40 +126,40 @@ def test_fix_2c_ninguna_en_frase_larga():
 # --- Regresión: fixes derivados del replay de llamadas reales (gt humano) ---
 def test_fix_buzon_y_terceros_no_confirman_identidad():
     # Fugas del detector de buzón que llegan con texto: son negación, no confirma.
-    assert clf.predict("Soy un asistente de llamadas y estoy grabando",
+    assert _predict("Soy un asistente de llamadas y estoy grabando",
                        Archetype.IDENTIDAD).intent == "no_es_persona"
-    assert clf.predict("aló, éste en este teléfono ya no le pertenece",
+    assert _predict("aló, éste en este teléfono ya no le pertenece",
                        Archetype.IDENTIDAD).intent == "no_es_persona"
-    assert clf.predict("gracias por favor deje su mensaje después del tono",
+    assert _predict("gracias por favor deje su mensaje después del tono",
                        Archetype.IDENTIDAD).intent == "no_es_persona"
 
 
 def test_fix_soy_suelto_ya_no_confirma_pero_soy_yo_si():
-    assert clf.predict("sí soy yo", Archetype.IDENTIDAD).intent == "confirma_identidad"
+    assert _predict("sí soy yo", Archetype.IDENTIDAD).intent == "confirma_identidad"
     # "soy" dentro de frase de buzón ya no dispara confirmación.
-    r = clf.predict("soy un asistente virtual", Archetype.IDENTIDAD)
+    r = _predict("soy un asistente virtual", Archetype.IDENTIDAD)
     assert r.intent != "confirma_identidad"
 
 
 def test_fix_contrapregunta_origen_resuelve_ambigua_determinista():
     # "¿De dónde perdón?" → respuesta_ambigua CON confianza (el YAML ya la
     # maneja: ACLARACION_SALUDO re-explica de dónde llaman). Sin LLM.
-    r = clf.predict("¿De dónde perdón? ¿De dónde perdón?", Archetype.IDENTIDAD)
+    r = _predict("¿De dónde perdón? ¿De dónde perdón?", Archetype.IDENTIDAD)
     assert r.router_intent == "respuesta_ambigua"
     assert r.confidence >= 0.7
     # Pero "¿quién lo busca?" sigue siendo confirma (así lo define el YAML).
-    assert clf.predict("¿quién lo busca?", Archetype.IDENTIDAD).intent == "confirma_identidad"
+    assert _predict("¿quién lo busca?", Archetype.IDENTIDAD).intent == "confirma_identidad"
 
 
 def test_fix_guard_canal_en_escala():
     # Queja sobre el TELÉFONO, no sobre la encuesta → abstención (re-prompt).
-    r = clf.predict("La comunicación está muy mala.", Archetype.ESCALA)
+    r = _predict("La comunicación está muy mala.", Archetype.ESCALA)
     assert r.intent == "ambigua"
     assert r.confidence == 0.0
-    r = clf.predict("no le escucho bien", Archetype.ESCALA)
+    r = _predict("no le escucho bien", Archetype.ESCALA)
     assert r.intent == "ambigua"
     # Una calificación genuina que menciona comunicación con el ASESOR no se bloquea.
-    assert clf.predict("la comunicación con el asesor fue muy buena",
+    assert _predict("la comunicación con el asesor fue muy buena",
                        Archetype.ESCALA).intent == "Muy bueno"
 
 
@@ -161,7 +175,7 @@ def test_fix_guard_canal_en_escala():
     ("malo, está bien", "no_conforme"),  # disconformidad domina
 ])
 def test_conformidad(text, esperado):
-    assert clf.predict(text, Archetype.CONFORMIDAD).intent == esperado
+    assert _predict(text, Archetype.CONFORMIDAD).intent == esperado
 
 
 def test_build_state_archetypes_respeta_gate_de_extraccion():
@@ -228,7 +242,7 @@ def _accuracy_decididos(archetype, labels, mapa):
                 rows.append((r["text"], r["intent"]))
     correct = decided = 0
     for text, y in rows:
-        pred = clf.predict(text, archetype).intent
+        pred = _predict(text, archetype).intent
         if pred == "ambigua":
             continue
         decided += 1

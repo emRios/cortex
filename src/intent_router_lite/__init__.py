@@ -6,6 +6,7 @@ Alternativa determinista a `intent_router` para campañas de respuesta cerrada
 from intent_router_lite.bootstrap import build_state_archetypes
 from intent_router_lite.classifier import (
     Archetype,
+    LiteClassificationContext,
     LiteClassifier,
     LiteResult,
     infer_archetype,
@@ -28,6 +29,7 @@ __all__ = [
     "BASE_LEXICON",
     "CompiledCampaignLexicon",
     "CompiledPhrase",
+    "LiteClassificationContext",
     "LiteClassifier",
     "LiteResult",
     "build_extracted",

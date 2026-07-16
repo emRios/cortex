@@ -9,9 +9,11 @@ objetivo es detectar cambios *accidentales*, no juzgar aciertos (para eso está
 
 Dos goldens, dos niveles:
 
-1. `golden_classifier.json` — `LiteClassifier.predict(text, archetype)` sobre una
+1. `golden_classifier.json` — `LiteClassifier.predict(context)` sobre una
    rejilla arquetipo × frases (incluye todos los guards documentados). Fija
    `classifier.py` + `lexicon.py` de forma directa, sin ruido de extracción.
+   El context se construye con BASE_LEXICON (mismos valores que el
+   `predict(text, archetype)` original — paso 2 del refactor).
 2. `golden_adapter.json` — `IntentClassifierAdapter.classify_intent(...)` en modo
    lite (camino completo: clasificador + extracción + rescate por choices) sobre
    la rejilla sintética por estado + los ~587 turnos reales de ADMOSA. Fija lo que
@@ -38,7 +40,12 @@ import pytest
 yaml = pytest.importorskip("yaml")
 
 from intent_classifier_adapter import IntentClassifierAdapter
-from intent_router_lite import Archetype, LiteClassifier
+from intent_router_lite import (
+    BASE_LEXICON,
+    Archetype,
+    LiteClassificationContext,
+    LiteClassifier,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 CSV_TURNS = ROOT / "docs" / "admosa_turns_gt.csv"
@@ -187,7 +194,11 @@ def _capture_classifier() -> dict:
     for arch, phrases in CURATED_PHRASES.items():
         archetype = Archetype(arch)
         for phrase in phrases:
-            r = clf.predict(phrase, archetype)
+            # Camino de arquetipo puro: estado/candidatos irrelevantes con
+            # BASE_LEXICON (generic vacío) — mismos valores que el golden.
+            r = clf.predict(LiteClassificationContext(
+                text=phrase, current_state="", transition_keys=(),
+                archetype=archetype, lexicon=BASE_LEXICON))
             out[f"{arch}::{phrase}"] = {
                 "intent": r.intent,
                 "router_intent": r.router_intent,

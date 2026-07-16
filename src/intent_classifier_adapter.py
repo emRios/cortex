@@ -32,7 +32,12 @@ from intent_router.classifier import IntentClassifier
 from intent_router.config import DEFAULT_MARGIN, DEFAULT_THRESHOLD, MODEL_DIR
 from intent_router.embedder import embed_batch
 
-from intent_router_lite.classifier import LiteClassifier, infer_archetype
+from intent_router_lite.classifier import (
+    LiteClassificationContext,
+    LiteClassifier,
+    infer_archetype,
+)
+from intent_router_lite.lexicon import BASE_LEXICON
 from intent_router_lite.extraction import build_extracted, match_choice
 
 if TYPE_CHECKING:
@@ -418,7 +423,9 @@ class IntentClassifierAdapter:
         # GB cae a su flujo LLM normal (auditoría GB P1). El classifier
         # pesado y el engine nunca corren en este modo.
         if self._intent_backend == "lite":
-            return self._classify_lite(transcript, transitions, extract_fields, start)
+            return self._classify_lite(
+                transcript, current_state, transitions, extract_fields, start
+            )
 
         cls_result = self.classifier.predict(transcript)
 
@@ -493,6 +500,7 @@ class IntentClassifierAdapter:
     def _classify_lite(
         self,
         transcript: str,
+        current_state: str,
         transitions: Dict[str, str],
         extract_fields: Optional[List[Dict[str, Any]]],
         start: float,
@@ -501,8 +509,11 @@ class IntentClassifierAdapter:
 
         Flujo:
         1. Arquetipo inferido por turno desde las claves de `transitions`
-           (+ nombres de field para desambiguar comentario). Sin arquetipo
-           reconocible → abstención.
+           (+ nombres de field para desambiguar comentario). Se construye el
+           `LiteClassificationContext` (diseño §4) con BASE_LEXICON — el
+           léxico por campaña entra en el paso 3 (kwarg + registry). Sin
+           arquetipo, `predict` corre el matcher genérico; con BASE_LEXICON
+           (generic vacío) eso equivale a la abstención previa.
         2. Clasificación por reglas. Sobre `self._threshold` → se construye
            `extracted` contra el schema que GB pasa (`build_extracted`):
            enum → choice EXACTO del YAML; string → transcript original.
@@ -519,26 +530,32 @@ class IntentClassifierAdapter:
         field_names = [f.get("name", "") for f in fields if isinstance(f, dict)]
         archetype = infer_archetype(transitions.keys(), field_names)
 
-        lite = None
-        if archetype is not None:
-            lite = self._lite.predict(transcript, archetype)
-            if lite.confidence >= self._threshold:
-                extracted, allow_transition = build_extracted(
-                    lite, fields, transcript
+        context = LiteClassificationContext(
+            text=transcript,
+            current_state=current_state,
+            transition_keys=tuple(transitions.keys()),
+            archetype=archetype,
+            lexicon=BASE_LEXICON,
+            extract_fields=tuple(fields),
+        )
+        lite = self._lite.predict(context)
+        if lite.confidence >= self._threshold:
+            extracted, allow_transition = build_extracted(
+                lite, fields, transcript
+            )
+            if allow_transition:
+                transition = (
+                    transitions.get(lite.router_intent)
+                    if lite.router_intent
+                    else None
                 )
-                if allow_transition:
-                    transition = (
-                        transitions.get(lite.router_intent)
-                        if lite.router_intent
-                        else None
-                    )
-                    return RouterResult(
-                        intent=lite.intent,
-                        transition=transition,
-                        confidence=lite.confidence,
-                        extracted=extracted,
-                        latency_ms=(time.monotonic() - start) * 1000.0,
-                    )
+                return RouterResult(
+                    intent=lite.intent,
+                    transition=transition,
+                    confidence=lite.confidence,
+                    extracted=extracted,
+                    latency_ms=(time.monotonic() - start) * 1000.0,
+                )
 
         # Rescate por choices: enum único + salida única (PREGUNTA_10,
         # colapsos parciales). Match inequívoco o nada.
@@ -561,9 +578,9 @@ class IntentClassifierAdapter:
 
         # Abstención: mismo shape que el threshold check heavy (FR-012).
         return RouterResult(
-            intent=lite.intent if lite is not None else None,
+            intent=lite.intent,
             transition=None,
-            confidence=lite.confidence if lite is not None else 0.0,
+            confidence=lite.confidence,
             extracted=None,
             latency_ms=(time.monotonic() - start) * 1000.0,
         )
