@@ -1,0 +1,3336 @@
+{
+  "admosa::018256c6::01::SALUDO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "confirma_identidad",
+    "transition": "MOTIVO_LLAMADA"
+  },
+  "admosa::018256c6::02::ACLARACION_SALUDO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "confirma_identidad",
+    "transition": "MOTIVO_LLAMADA"
+  },
+  "admosa::018256c6::03::MOTIVO_LLAMADA": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::0b11500e::01::SALUDO": {
+    "confidence": 0.95,
+    "extracted": null,
+    "intent": "no_es_persona",
+    "transition": "CIERRE_NO_ES_PERSONA"
+  },
+  "admosa::0e4da332::01::SALUDO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "confirma_identidad",
+    "transition": "MOTIVO_LLAMADA"
+  },
+  "admosa::0e4da332::02::SALUDO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "no_es_persona",
+    "transition": "CIERRE_NO_ES_PERSONA"
+  },
+  "admosa::1038f1f9::01::SALUDO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "confirma_identidad",
+    "transition": "MOTIVO_LLAMADA"
+  },
+  "admosa::1038f1f9::02::MOTIVO_LLAMADA": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": "PREGUNTA_1"
+  },
+  "admosa::1038f1f9::03::PREGUNTA_1": {
+    "confidence": 0.95,
+    "extracted": {
+      "t1_calificacion_tiempo_espera_recepcion": "Bueno"
+    },
+    "intent": "Bueno",
+    "transition": "P2_TRAS_P1_POSITIVO"
+  },
+  "admosa::1038f1f9::04::P2_TRAS_P1_POSITIVO": {
+    "confidence": 0.95,
+    "extracted": {
+      "t2_calificacion_tiempo_devolucion": "Bueno"
+    },
+    "intent": "Bueno",
+    "transition": "P3_TRAS_P2_POSITIVO"
+  },
+  "admosa::1038f1f9::06::P4_TRAS_P3_POSITIVO": {
+    "confidence": 0.8,
+    "extracted": {
+      "t4_devolucion_limpia": "Si"
+    },
+    "intent": "si",
+    "transition": "P5_TRAS_P4_SI"
+  },
+  "admosa::1038f1f9::07::P5_TRAS_P4_SI": {
+    "confidence": 0.8,
+    "extracted": {
+      "t5_informacion_trabajos_realizados": "Si"
+    },
+    "intent": "si",
+    "transition": "P6_TRAS_P5_SI"
+  },
+  "admosa::1038f1f9::08::P6_TRAS_P5_SI": {
+    "confidence": 0.8,
+    "extracted": {
+      "t6_entrega_repuestos_reemplazados": "Si"
+    },
+    "intent": "si",
+    "transition": "P7_TRAS_P6_SI"
+  },
+  "admosa::1038f1f9::10::P7_TRAS_P6_SI": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::1038f1f9::11::P7_TRAS_P6_SI": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::1038f1f9::13::P8_TRAS_P7_POSITIVO": {
+    "confidence": 0.95,
+    "extracted": {
+      "t8_calificacion_orden_limpieza_instalaciones": "Muy bueno"
+    },
+    "intent": "Muy bueno",
+    "transition": "P9_TRAS_P8_POSITIVO"
+  },
+  "admosa::1038f1f9::14::P9_TRAS_P8_POSITIVO": {
+    "confidence": 0.8,
+    "extracted": {
+      "t9_conformidad_costo_servicio_factura": "Si"
+    },
+    "intent": "conforme",
+    "transition": "COMENTARIOS_FINALES"
+  },
+  "admosa::1038f1f9::15::COMENTARIOS_FINALES": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "no_tiene_comentarios",
+    "transition": "CIERRE_ENCUESTA"
+  },
+  "admosa::124d4462::00::SALUDO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::124d4462::01::SALUDO": {
+    "confidence": 0.95,
+    "extracted": null,
+    "intent": "no_es_persona",
+    "transition": "CIERRE_NO_ES_PERSONA"
+  },
+  "admosa::180b1fe5::00::SALUDO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::180b1fe5::01::SALUDO": {
+    "confidence": 0.95,
+    "extracted": null,
+    "intent": "no_es_persona",
+    "transition": "CIERRE_NO_ES_PERSONA"
+  },
+  "admosa::180b1fe5::02::SALUDO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::187a5c39::01::SALUDO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "confirma_identidad",
+    "transition": "MOTIVO_LLAMADA"
+  },
+  "admosa::187a5c39::02::MOTIVO_LLAMADA": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": "PREGUNTA_1"
+  },
+  "admosa::187a5c39::03::PREGUNTA_1": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::187a5c39::04::PREGUNTA_1": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::187a5c39::05::PREGUNTA_1": {
+    "confidence": 0.95,
+    "extracted": {
+      "t1_calificacion_tiempo_espera_recepcion": "Bueno"
+    },
+    "intent": "Bueno",
+    "transition": "P2_TRAS_P1_POSITIVO"
+  },
+  "admosa::187a5c39::06::P2_TRAS_P1_POSITIVO": {
+    "confidence": 0.95,
+    "extracted": {
+      "t2_calificacion_tiempo_devolucion": "Malo"
+    },
+    "intent": "Malo",
+    "transition": "P3_TRAS_P2_NEGATIVO"
+  },
+  "admosa::187a5c39::08::P3_TRAS_P2_NEGATIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::187a5c39::11::P5_TRAS_P4_NO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::187a5c39::13::P7_TRAS_P6_NO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::187a5c39::14::P7_TRAS_P6_NO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::187a5c39::15::P7_TRAS_P6_NO": {
+    "confidence": 0.95,
+    "extracted": {
+      "t7_calificacion_atencion_asesor": "Regular"
+    },
+    "intent": "Regular",
+    "transition": "P8_TRAS_P7_NEGATIVO"
+  },
+  "admosa::187a5c39::17::P9_TRAS_P8_NEGATIVO": {
+    "confidence": 0.95,
+    "extracted": {
+      "t9_conformidad_costo_servicio_factura": "No"
+    },
+    "intent": "no_conforme",
+    "transition": "PREGUNTA_10"
+  },
+  "admosa::187a5c39::18::PREGUNTA_10": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "respuesta_obtenida",
+    "transition": null
+  },
+  "admosa::206b4202::00::SALUDO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "confirma_identidad",
+    "transition": "MOTIVO_LLAMADA"
+  },
+  "admosa::206b4202::01::SALUDO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "confirma_identidad",
+    "transition": "MOTIVO_LLAMADA"
+  },
+  "admosa::206b4202::03::MOTIVO_LLAMADA": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": "PREGUNTA_1"
+  },
+  "admosa::206b4202::04::PREGUNTA_1": {
+    "confidence": 0.95,
+    "extracted": {
+      "t1_calificacion_tiempo_espera_recepcion": "Muy bueno"
+    },
+    "intent": "Muy bueno",
+    "transition": "P2_TRAS_P1_POSITIVO"
+  },
+  "admosa::206b4202::05::P2_TRAS_P1_POSITIVO": {
+    "confidence": 0.95,
+    "extracted": {
+      "t2_calificacion_tiempo_devolucion": "Muy bueno"
+    },
+    "intent": "Muy bueno",
+    "transition": "P3_TRAS_P2_POSITIVO"
+  },
+  "admosa::206b4202::07::P3_TRAS_P2_POSITIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::206b4202::08::P3_TRAS_P2_POSITIVO": {
+    "confidence": 0.95,
+    "extracted": {
+      "t3_calificacion_trabajo_reparacion": "Muy bueno"
+    },
+    "intent": "Muy bueno",
+    "transition": "P4_TRAS_P3_POSITIVO"
+  },
+  "admosa::206b4202::09::P4_TRAS_P3_POSITIVO": {
+    "confidence": 0.8,
+    "extracted": {
+      "t4_devolucion_limpia": "Si"
+    },
+    "intent": "si",
+    "transition": "P5_TRAS_P4_SI"
+  },
+  "admosa::206b4202::10::P5_TRAS_P4_SI": {
+    "confidence": 0.8,
+    "extracted": {
+      "t5_informacion_trabajos_realizados": "No"
+    },
+    "intent": "no",
+    "transition": "P6_TRAS_P5_NO"
+  },
+  "admosa::206b4202::13::P8_TRAS_P7_POSITIVO": {
+    "confidence": 0.95,
+    "extracted": {
+      "t8_calificacion_orden_limpieza_instalaciones": "Muy bueno"
+    },
+    "intent": "Muy bueno",
+    "transition": "P9_TRAS_P8_POSITIVO"
+  },
+  "admosa::206b4202::14::P9_TRAS_P8_POSITIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::206b4202::15::P9_TRAS_P8_POSITIVO": {
+    "confidence": 0.95,
+    "extracted": {
+      "t9_conformidad_costo_servicio_factura": "No"
+    },
+    "intent": "no_conforme",
+    "transition": "PREGUNTA_10"
+  },
+  "admosa::206b4202::16::PREGUNTA_10": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "respuesta_obtenida",
+    "transition": null
+  },
+  "admosa::206b4202::17::COMENTARIOS_FINALES_TRAS_P10": {
+    "confidence": 0.8,
+    "extracted": {
+      "queja_comentario_sugerencia": "Me sale como el cambio de un carro."
+    },
+    "intent": "respuesta_obtenida",
+    "transition": "CIERRE_ENCUESTA"
+  },
+  "admosa::264a75b2::01::SALUDO": {
+    "confidence": 0.95,
+    "extracted": null,
+    "intent": "no_es_persona",
+    "transition": "CIERRE_NO_ES_PERSONA"
+  },
+  "admosa::264a75b2::02::SALUDO": {
+    "confidence": 0.95,
+    "extracted": null,
+    "intent": "no_es_persona",
+    "transition": "CIERRE_NO_ES_PERSONA"
+  },
+  "admosa::267ee5e5::00::SALUDO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::267ee5e5::01::SALUDO": {
+    "confidence": 0.95,
+    "extracted": null,
+    "intent": "no_es_persona",
+    "transition": "CIERRE_NO_ES_PERSONA"
+  },
+  "admosa::2d6dafa0::02::ACLARACION_SALUDO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "confirma_identidad",
+    "transition": "MOTIVO_LLAMADA"
+  },
+  "admosa::2d6dafa0::03::MOTIVO_LLAMADA": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::2d6dafa0::05::ACLARACION_MOTIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::2d6dafa0::06::ACLARACION_MOTIVO": {
+    "confidence": 0.95,
+    "extracted": null,
+    "intent": "rechaza",
+    "transition": "CIERRE_COMUNICACION"
+  },
+  "admosa::2d6dafa0::07::ACLARACION_MOTIVO": {
+    "confidence": 0.95,
+    "extracted": null,
+    "intent": "rechaza",
+    "transition": "CIERRE_COMUNICACION"
+  },
+  "admosa::2d6dafa0::08::ACLARACION_MOTIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::2ed9a206::01::SALUDO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "confirma_identidad",
+    "transition": "MOTIVO_LLAMADA"
+  },
+  "admosa::2ed9a206::03::ACLARACION_MOTIVO": {
+    "confidence": 0.95,
+    "extracted": null,
+    "intent": "rechaza",
+    "transition": "CIERRE_COMUNICACION"
+  },
+  "admosa::2ed9a206::04::ACLARACION_MOTIVO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": null
+  },
+  "admosa::2ed9a206::05::ACLARACION_MOTIVO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": null
+  },
+  "admosa::2ed9a206::06::ACLARACION_MOTIVO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": null
+  },
+  "admosa::2ed9a206::07::ACLARACION_MOTIVO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": null
+  },
+  "admosa::2ed9a206::08::ACLARACION_MOTIVO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": null
+  },
+  "admosa::2ed9a206::09::ACLARACION_MOTIVO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": null
+  },
+  "admosa::2ed9a206::11::ACLARACION_MOTIVO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": null
+  },
+  "admosa::2ed9a206::12::ACLARACION_MOTIVO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": null
+  },
+  "admosa::2ed9a206::13::ACLARACION_MOTIVO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": null
+  },
+  "admosa::2ed9a206::14::ACLARACION_MOTIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::2ed9a206::15::ACLARACION_MOTIVO": {
+    "confidence": 0.95,
+    "extracted": null,
+    "intent": "rechaza",
+    "transition": "CIERRE_COMUNICACION"
+  },
+  "admosa::2ed9a206::16::ACLARACION_MOTIVO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": null
+  },
+  "admosa::2ed9a206::17::ACLARACION_MOTIVO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": null
+  },
+  "admosa::2ed9a206::18::ACLARACION_MOTIVO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": null
+  },
+  "admosa::2ed9a206::19::ACLARACION_MOTIVO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": null
+  },
+  "admosa::2ed9a206::20::ACLARACION_MOTIVO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": null
+  },
+  "admosa::2ed9a206::21::ACLARACION_MOTIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::2ed9a206::22::ACLARACION_MOTIVO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": null
+  },
+  "admosa::2ed9a206::23::ACLARACION_MOTIVO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": null
+  },
+  "admosa::2ed9a206::24::ACLARACION_MOTIVO": {
+    "confidence": 0.95,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": null
+  },
+  "admosa::2ed9a206::25::ACLARACION_MOTIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::2ed9a206::26::ACLARACION_MOTIVO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": null
+  },
+  "admosa::2ed9a206::27::ACLARACION_MOTIVO": {
+    "confidence": 0.95,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": null
+  },
+  "admosa::2ed9a206::28::ACLARACION_MOTIVO": {
+    "confidence": 0.95,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": null
+  },
+  "admosa::2ed9a206::29::ACLARACION_MOTIVO": {
+    "confidence": 0.95,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": null
+  },
+  "admosa::2ed9a206::30::ACLARACION_MOTIVO": {
+    "confidence": 0.95,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": null
+  },
+  "admosa::2ed9a206::31::ACLARACION_MOTIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::3018c023::01::SALUDO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "confirma_identidad",
+    "transition": "MOTIVO_LLAMADA"
+  },
+  "admosa::3018c023::03::MOTIVO_LLAMADA": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::3018c023::04::ACLARACION_MOTIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::3018c023::05::ACLARACION_MOTIVO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": null
+  },
+  "admosa::3018c023::06::ACLARACION_MOTIVO": {
+    "confidence": 0.95,
+    "extracted": null,
+    "intent": "rechaza",
+    "transition": "CIERRE_COMUNICACION"
+  },
+  "admosa::3018c023::07::ACLARACION_MOTIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::3018c023::08::ACLARACION_MOTIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::3018c023::09::ACLARACION_MOTIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::33ec2b0e::02::MOTIVO_LLAMADA": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::33ec2b0e::03::ACLARACION_MOTIVO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": null
+  },
+  "admosa::33ec2b0e::04::ACLARACION_MOTIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::33ec2b0e::05::ACLARACION_MOTIVO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": null
+  },
+  "admosa::33ec2b0e::07::ACLARACION_MOTIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::33ec2b0e::08::ACLARACION_MOTIVO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": null
+  },
+  "admosa::33ec2b0e::09::ACLARACION_MOTIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::33ec2b0e::10::ACLARACION_MOTIVO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": null
+  },
+  "admosa::33ec2b0e::11::ACLARACION_MOTIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::33ec2b0e::12::ACLARACION_MOTIVO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": null
+  },
+  "admosa::33ec2b0e::13::ACLARACION_MOTIVO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": null
+  },
+  "admosa::33ec2b0e::14::ACLARACION_MOTIVO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": null
+  },
+  "admosa::33ec2b0e::15::ACLARACION_MOTIVO": {
+    "confidence": 0.95,
+    "extracted": null,
+    "intent": "rechaza",
+    "transition": "CIERRE_COMUNICACION"
+  },
+  "admosa::33ec2b0e::16::ACLARACION_MOTIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::33ec2b0e::17::ACLARACION_MOTIVO": {
+    "confidence": 0.95,
+    "extracted": null,
+    "intent": "rechaza",
+    "transition": "CIERRE_COMUNICACION"
+  },
+  "admosa::33ec2b0e::18::ACLARACION_MOTIVO": {
+    "confidence": 0.95,
+    "extracted": null,
+    "intent": "rechaza",
+    "transition": "CIERRE_COMUNICACION"
+  },
+  "admosa::37c9e880::00::SALUDO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "confirma_identidad",
+    "transition": "MOTIVO_LLAMADA"
+  },
+  "admosa::37c9e880::02::SALUDO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::37c9e880::03::ACLARACION_SALUDO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "confirma_identidad",
+    "transition": "MOTIVO_LLAMADA"
+  },
+  "admosa::37c9e880::04::MOTIVO_LLAMADA": {
+    "confidence": 0.95,
+    "extracted": null,
+    "intent": "rechaza",
+    "transition": "CIERRE_NO_DISPONIBLE"
+  },
+  "admosa::410e70aa::00::SALUDO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "confirma_identidad",
+    "transition": "MOTIVO_LLAMADA"
+  },
+  "admosa::410e70aa::02::ACLARACION_SALUDO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "confirma_identidad",
+    "transition": "MOTIVO_LLAMADA"
+  },
+  "admosa::410e70aa::03::MOTIVO_LLAMADA": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::410e70aa::04::ACLARACION_MOTIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::410e70aa::06::ACLARACION_MOTIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::410e70aa::07::ACLARACION_MOTIVO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": null
+  },
+  "admosa::410e70aa::08::ACLARACION_MOTIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::410e70aa::09::ACLARACION_MOTIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::410e70aa::10::ACLARACION_MOTIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::410e70aa::11::ACLARACION_MOTIVO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": null
+  },
+  "admosa::410e70aa::12::ACLARACION_MOTIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::410e70aa::13::ACLARACION_MOTIVO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": null
+  },
+  "admosa::410e70aa::14::ACLARACION_MOTIVO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": null
+  },
+  "admosa::410e70aa::15::ACLARACION_MOTIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::410e70aa::16::ACLARACION_MOTIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::410e70aa::17::ACLARACION_MOTIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::410e70aa::18::ACLARACION_MOTIVO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": null
+  },
+  "admosa::410e70aa::20::ACLARACION_MOTIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::410e70aa::21::ACLARACION_MOTIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::410e70aa::22::ACLARACION_MOTIVO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": null
+  },
+  "admosa::4c11018c::00::SALUDO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "confirma_identidad",
+    "transition": "MOTIVO_LLAMADA"
+  },
+  "admosa::4c11018c::01::SALUDO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::4c11018c::04::MOTIVO_LLAMADA": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::4c11018c::05::ACLARACION_MOTIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::4c11018c::07::ACLARACION_MOTIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::4c11018c::08::ACLARACION_MOTIVO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": null
+  },
+  "admosa::4c11018c::09::ACLARACION_MOTIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::4c11018c::10::ACLARACION_MOTIVO": {
+    "confidence": 0.95,
+    "extracted": null,
+    "intent": "rechaza",
+    "transition": "CIERRE_COMUNICACION"
+  },
+  "admosa::5151fd14::02::ACLARACION_SALUDO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "contrapregunta",
+    "transition": null
+  },
+  "admosa::5151fd14::03::ACLARACION_SALUDO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "confirma_identidad",
+    "transition": "MOTIVO_LLAMADA"
+  },
+  "admosa::5151fd14::05::MOTIVO_LLAMADA": {
+    "confidence": 0.95,
+    "extracted": null,
+    "intent": "rechaza",
+    "transition": "CIERRE_NO_DISPONIBLE"
+  },
+  "admosa::55c7c8ff::01::SALUDO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "confirma_identidad",
+    "transition": "MOTIVO_LLAMADA"
+  },
+  "admosa::55c7c8ff::03::PREGUNTA_1": {
+    "confidence": 0.95,
+    "extracted": {
+      "t1_calificacion_tiempo_espera_recepcion": "Bueno"
+    },
+    "intent": "Bueno",
+    "transition": "P2_TRAS_P1_POSITIVO"
+  },
+  "admosa::55c7c8ff::04::P2_TRAS_P1_POSITIVO": {
+    "confidence": 0.95,
+    "extracted": {
+      "t2_calificacion_tiempo_devolucion": "Muy bueno"
+    },
+    "intent": "Muy bueno",
+    "transition": "P3_TRAS_P2_POSITIVO"
+  },
+  "admosa::55c7c8ff::05::P3_TRAS_P2_POSITIVO": {
+    "confidence": 0.95,
+    "extracted": {
+      "t3_calificacion_trabajo_reparacion": "Bueno"
+    },
+    "intent": "Bueno",
+    "transition": "P4_TRAS_P3_POSITIVO"
+  },
+  "admosa::55c7c8ff::07::P5_TRAS_P4_SI": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::55c7c8ff::10::P6_TRAS_P5_SI": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::55c7c8ff::11::P6_TRAS_P5_SI": {
+    "confidence": 0.8,
+    "extracted": {
+      "t6_entrega_repuestos_reemplazados": "Si"
+    },
+    "intent": "si",
+    "transition": "P7_TRAS_P6_SI"
+  },
+  "admosa::55c7c8ff::12::P7_TRAS_P6_SI": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::55c7c8ff::13::P7_TRAS_P6_SI": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::55c7c8ff::14::P7_TRAS_P6_SI": {
+    "confidence": 0.95,
+    "extracted": {
+      "t7_calificacion_atencion_asesor": "Regular"
+    },
+    "intent": "Regular",
+    "transition": "P8_TRAS_P7_NEGATIVO"
+  },
+  "admosa::55c7c8ff::15::P8_TRAS_P7_POSITIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::5b1b13d3::02::MOTIVO_LLAMADA": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": "PREGUNTA_1"
+  },
+  "admosa::5b1b13d3::05::P2_TRAS_P1_POSITIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::5b1b13d3::06::P2_TRAS_P1_POSITIVO": {
+    "confidence": 0.95,
+    "extracted": {
+      "t2_calificacion_tiempo_devolucion": "Muy bueno"
+    },
+    "intent": "Muy bueno",
+    "transition": "P3_TRAS_P2_POSITIVO"
+  },
+  "admosa::5b1b13d3::07::P3_TRAS_P2_POSITIVO": {
+    "confidence": 0.95,
+    "extracted": {
+      "t3_calificacion_trabajo_reparacion": "Bueno"
+    },
+    "intent": "Bueno",
+    "transition": "P4_TRAS_P3_POSITIVO"
+  },
+  "admosa::5b1b13d3::08::P4_TRAS_P3_POSITIVO": {
+    "confidence": 0.8,
+    "extracted": {
+      "t4_devolucion_limpia": "No"
+    },
+    "intent": "no",
+    "transition": "P5_TRAS_P4_NO"
+  },
+  "admosa::5b1b13d3::10::P6_TRAS_P5_NO": {
+    "confidence": 0.8,
+    "extracted": {
+      "t6_entrega_repuestos_reemplazados": "No"
+    },
+    "intent": "no",
+    "transition": "P7_TRAS_P6_NO"
+  },
+  "admosa::5b1b13d3::11::P7_TRAS_P6_NO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::5b1b13d3::14::P9_TRAS_P8_NEGATIVO": {
+    "confidence": 0.8,
+    "extracted": {
+      "t9_conformidad_costo_servicio_factura": "Si"
+    },
+    "intent": "conforme",
+    "transition": "COMENTARIOS_FINALES"
+  },
+  "admosa::5b1b13d3::15::COMENTARIOS_FINALES": {
+    "confidence": 0.8,
+    "extracted": {
+      "queja_comentario_sugerencia": "del trabajo realizado."
+    },
+    "intent": "respuesta_obtenida",
+    "transition": "CIERRE_ENCUESTA"
+  },
+  "admosa::5daa2902::01::SALUDO": {
+    "confidence": 0.95,
+    "extracted": null,
+    "intent": "no_es_persona",
+    "transition": "CIERRE_NO_ES_PERSONA"
+  },
+  "admosa::5daa2902::02::ACLARACION_SALUDO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::5daa2902::03::ACLARACION_SALUDO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::5daa2902::04::MOTIVO_LLAMADA": {
+    "confidence": 0.95,
+    "extracted": null,
+    "intent": "rechaza",
+    "transition": "CIERRE_NO_DISPONIBLE"
+  },
+  "admosa::5daa2902::05::MOTIVO_LLAMADA": {
+    "confidence": 0.95,
+    "extracted": null,
+    "intent": "rechaza",
+    "transition": "CIERRE_NO_DISPONIBLE"
+  },
+  "admosa::6480a070::01::SALUDO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "confirma_identidad",
+    "transition": "MOTIVO_LLAMADA"
+  },
+  "admosa::6480a070::02::MOTIVO_LLAMADA": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": "PREGUNTA_1"
+  },
+  "admosa::6480a070::03::PREGUNTA_1": {
+    "confidence": 0.95,
+    "extracted": {
+      "t1_calificacion_tiempo_espera_recepcion": "Bueno"
+    },
+    "intent": "Bueno",
+    "transition": "P2_TRAS_P1_POSITIVO"
+  },
+  "admosa::6480a070::05::P3_TRAS_P2_POSITIVO": {
+    "confidence": 0.95,
+    "extracted": {
+      "t3_calificacion_trabajo_reparacion": "Bueno"
+    },
+    "intent": "Bueno",
+    "transition": "P4_TRAS_P3_POSITIVO"
+  },
+  "admosa::6480a070::08::P5_TRAS_P4_SI": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::6480a070::09::P5_TRAS_P4_SI": {
+    "confidence": 0.8,
+    "extracted": {
+      "t5_informacion_trabajos_realizados": "No"
+    },
+    "intent": "no",
+    "transition": "P6_TRAS_P5_NO"
+  },
+  "admosa::6480a070::10::P6_TRAS_P5_NO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::6480a070::11::P6_TRAS_P5_NO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::6480a070::12::P7_TRAS_P6_SI": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::6480a070::13::P7_TRAS_P6_SI": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::6480a070::14::P7_TRAS_P6_SI": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::6480a070::15::P7_TRAS_P6_SI": {
+    "confidence": 0.95,
+    "extracted": {
+      "t7_calificacion_atencion_asesor": "Bueno"
+    },
+    "intent": "Bueno",
+    "transition": "P8_TRAS_P7_POSITIVO"
+  },
+  "admosa::6480a070::17::P9_TRAS_P8_POSITIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::6480a070::18::PREGUNTA_10": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "respuesta_obtenida",
+    "transition": null
+  },
+  "admosa::6480a070::19::PREGUNTA_10": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "respuesta_obtenida",
+    "transition": null
+  },
+  "admosa::6480a070::20::COMENTARIOS_FINALES_TRAS_P10": {
+    "confidence": 0.8,
+    "extracted": {
+      "queja_comentario_sugerencia": "Oh, cierto es"
+    },
+    "intent": "respuesta_obtenida",
+    "transition": "CIERRE_ENCUESTA"
+  },
+  "admosa::720dc160::00::SALUDO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "confirma_identidad",
+    "transition": "MOTIVO_LLAMADA"
+  },
+  "admosa::720dc160::01::SALUDO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "confirma_identidad",
+    "transition": "MOTIVO_LLAMADA"
+  },
+  "admosa::720dc160::02::MOTIVO_LLAMADA": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": "PREGUNTA_1"
+  },
+  "admosa::720dc160::04::PREGUNTA_1": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::720dc160::05::PREGUNTA_1": {
+    "confidence": 0.95,
+    "extracted": {
+      "t1_calificacion_tiempo_espera_recepcion": "Bueno"
+    },
+    "intent": "Bueno",
+    "transition": "P2_TRAS_P1_POSITIVO"
+  },
+  "admosa::720dc160::08::P3_TRAS_P2_POSITIVO": {
+    "confidence": 0.95,
+    "extracted": {
+      "t3_calificacion_trabajo_reparacion": "Regular"
+    },
+    "intent": "Regular",
+    "transition": "P4_TRAS_P3_NEGATIVO"
+  },
+  "admosa::720dc160::09::P4_TRAS_P3_NEGATIVO": {
+    "confidence": 0.8,
+    "extracted": {
+      "t4_devolucion_limpia": "No"
+    },
+    "intent": "no",
+    "transition": "P5_TRAS_P4_NO"
+  },
+  "admosa::720dc160::10::P5_TRAS_P4_NO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::720dc160::11::P5_TRAS_P4_NO": {
+    "confidence": 0.8,
+    "extracted": {
+      "t5_informacion_trabajos_realizados": "Si"
+    },
+    "intent": "si",
+    "transition": "P6_TRAS_P5_SI"
+  },
+  "admosa::720dc160::12::P6_TRAS_P5_SI": {
+    "confidence": 0.8,
+    "extracted": {
+      "t6_entrega_repuestos_reemplazados": "No"
+    },
+    "intent": "no",
+    "transition": "P7_TRAS_P6_NO"
+  },
+  "admosa::720dc160::13::P7_TRAS_P6_NO": {
+    "confidence": 0.95,
+    "extracted": {
+      "t7_calificacion_atencion_asesor": "Bueno"
+    },
+    "intent": "Bueno",
+    "transition": "P8_TRAS_P7_POSITIVO"
+  },
+  "admosa::720dc160::15::P9_TRAS_P8_POSITIVO": {
+    "confidence": 0.8,
+    "extracted": {
+      "t9_conformidad_costo_servicio_factura": "Si"
+    },
+    "intent": "conforme",
+    "transition": "COMENTARIOS_FINALES"
+  },
+  "admosa::720dc160::16::COMENTARIOS_FINALES": {
+    "confidence": 0.8,
+    "extracted": {
+      "queja_comentario_sugerencia": "el taller casi tres veces por un problema de la moto desde"
+    },
+    "intent": "respuesta_obtenida",
+    "transition": "CIERRE_ENCUESTA"
+  },
+  "admosa::74d71ef9::01::SALUDO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "confirma_identidad",
+    "transition": "MOTIVO_LLAMADA"
+  },
+  "admosa::74d71ef9::02::ACLARACION_SALUDO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "confirma_identidad",
+    "transition": "MOTIVO_LLAMADA"
+  },
+  "admosa::74d71ef9::03::MOTIVO_LLAMADA": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": "PREGUNTA_1"
+  },
+  "admosa::74d71ef9::04::PREGUNTA_1": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::74d71ef9::05::PREGUNTA_1": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::74d71ef9::06::P2_TRAS_P1_NEGATIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::74d71ef9::08::P2_TRAS_P1_NEGATIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::74d71ef9::10::P3_TRAS_P2_POSITIVO": {
+    "confidence": 0.95,
+    "extracted": {
+      "t3_calificacion_trabajo_reparacion": "Muy bueno"
+    },
+    "intent": "Muy bueno",
+    "transition": "P4_TRAS_P3_POSITIVO"
+  },
+  "admosa::74d71ef9::12::P5_TRAS_P4_NO": {
+    "confidence": 0.8,
+    "extracted": {
+      "t5_informacion_trabajos_realizados": "Si"
+    },
+    "intent": "si",
+    "transition": "P6_TRAS_P5_SI"
+  },
+  "admosa::74d71ef9::13::P6_TRAS_P5_SI": {
+    "confidence": 0.8,
+    "extracted": {
+      "t6_entrega_repuestos_reemplazados": "Si"
+    },
+    "intent": "si",
+    "transition": "P7_TRAS_P6_SI"
+  },
+  "admosa::74d71ef9::14::P7_TRAS_P6_SI": {
+    "confidence": 0.95,
+    "extracted": {
+      "t7_calificacion_atencion_asesor": "Muy bueno"
+    },
+    "intent": "Muy bueno",
+    "transition": "P8_TRAS_P7_POSITIVO"
+  },
+  "admosa::74d71ef9::15::P8_TRAS_P7_POSITIVO": {
+    "confidence": 0.95,
+    "extracted": {
+      "t8_calificacion_orden_limpieza_instalaciones": "Bueno"
+    },
+    "intent": "Bueno",
+    "transition": "P9_TRAS_P8_POSITIVO"
+  },
+  "admosa::74d71ef9::16::P9_TRAS_P8_POSITIVO": {
+    "confidence": 0.95,
+    "extracted": {
+      "t9_conformidad_costo_servicio_factura": "No"
+    },
+    "intent": "no_conforme",
+    "transition": "PREGUNTA_10"
+  },
+  "admosa::74d71ef9::17::PREGUNTA_10": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "respuesta_obtenida",
+    "transition": null
+  },
+  "admosa::74d71ef9::18::COMENTARIOS_FINALES_TRAS_P10": {
+    "confidence": 0.8,
+    "extracted": {
+      "queja_comentario_sugerencia": "Porque en el, o sea que"
+    },
+    "intent": "respuesta_obtenida",
+    "transition": "CIERRE_ENCUESTA"
+  },
+  "admosa::74d71ef9::19::COMENTARIOS_FINALES_TRAS_P10": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "no_tiene_comentarios",
+    "transition": "CIERRE_ENCUESTA"
+  },
+  "admosa::788b8e06::01::SALUDO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "confirma_identidad",
+    "transition": "MOTIVO_LLAMADA"
+  },
+  "admosa::788b8e06::02::MOTIVO_LLAMADA": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::788b8e06::03::ACLARACION_MOTIVO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": null
+  },
+  "admosa::788b8e06::04::ACLARACION_MOTIVO": {
+    "confidence": 0.95,
+    "extracted": null,
+    "intent": "rechaza",
+    "transition": "CIERRE_COMUNICACION"
+  },
+  "admosa::788b8e06::06::ACLARACION_MOTIVO": {
+    "confidence": 0.95,
+    "extracted": null,
+    "intent": "rechaza",
+    "transition": "CIERRE_COMUNICACION"
+  },
+  "admosa::788b8e06::07::ACLARACION_MOTIVO": {
+    "confidence": 0.95,
+    "extracted": null,
+    "intent": "rechaza",
+    "transition": "CIERRE_COMUNICACION"
+  },
+  "admosa::788b8e06::08::ACLARACION_MOTIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::788b8e06::09::ACLARACION_MOTIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::788b8e06::10::ACLARACION_MOTIVO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": null
+  },
+  "admosa::788b8e06::11::ACLARACION_MOTIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::788b8e06::12::ACLARACION_MOTIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::788b8e06::13::ACLARACION_MOTIVO": {
+    "confidence": 0.95,
+    "extracted": null,
+    "intent": "rechaza",
+    "transition": "CIERRE_COMUNICACION"
+  },
+  "admosa::7aecc218::01::SALUDO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "confirma_identidad",
+    "transition": "MOTIVO_LLAMADA"
+  },
+  "admosa::7aecc218::02::MOTIVO_LLAMADA": {
+    "confidence": 0.95,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": "PREGUNTA_1"
+  },
+  "admosa::7aecc218::03::PREGUNTA_1": {
+    "confidence": 0.95,
+    "extracted": {
+      "t1_calificacion_tiempo_espera_recepcion": "Bueno"
+    },
+    "intent": "Bueno",
+    "transition": "P2_TRAS_P1_POSITIVO"
+  },
+  "admosa::7aecc218::04::P2_TRAS_P1_POSITIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::7aecc218::06::P3_TRAS_P2_POSITIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::7aecc218::07::P3_TRAS_P2_POSITIVO": {
+    "confidence": 0.95,
+    "extracted": {
+      "t3_calificacion_trabajo_reparacion": "Muy bueno"
+    },
+    "intent": "Muy bueno",
+    "transition": "P4_TRAS_P3_POSITIVO"
+  },
+  "admosa::7aecc218::08::P4_TRAS_P3_POSITIVO": {
+    "confidence": 0.8,
+    "extracted": {
+      "t4_devolucion_limpia": "Si"
+    },
+    "intent": "si",
+    "transition": "P5_TRAS_P4_SI"
+  },
+  "admosa::7aecc218::09::P5_TRAS_P4_SI": {
+    "confidence": 0.8,
+    "extracted": {
+      "t5_informacion_trabajos_realizados": "Si"
+    },
+    "intent": "si",
+    "transition": "P6_TRAS_P5_SI"
+  },
+  "admosa::7aecc218::10::P6_TRAS_P5_SI": {
+    "confidence": 0.8,
+    "extracted": {
+      "t6_entrega_repuestos_reemplazados": "Si"
+    },
+    "intent": "si",
+    "transition": "P7_TRAS_P6_SI"
+  },
+  "admosa::7aecc218::11::P7_TRAS_P6_SI": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::7aecc218::12::P7_TRAS_P6_SI": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::7aecc218::13::P7_TRAS_P6_SI": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::7aecc218::14::P7_TRAS_P6_SI": {
+    "confidence": 0.95,
+    "extracted": {
+      "t7_calificacion_atencion_asesor": "Muy bueno"
+    },
+    "intent": "Muy bueno",
+    "transition": "P8_TRAS_P7_POSITIVO"
+  },
+  "admosa::7aecc218::15::P8_TRAS_P7_POSITIVO": {
+    "confidence": 0.95,
+    "extracted": {
+      "t8_calificacion_orden_limpieza_instalaciones": "Muy bueno"
+    },
+    "intent": "Muy bueno",
+    "transition": "P9_TRAS_P8_POSITIVO"
+  },
+  "admosa::7aecc218::16::P9_TRAS_P8_POSITIVO": {
+    "confidence": 0.95,
+    "extracted": {
+      "t9_conformidad_costo_servicio_factura": "No"
+    },
+    "intent": "no_conforme",
+    "transition": "PREGUNTA_10"
+  },
+  "admosa::7aecc218::17::PREGUNTA_10": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "respuesta_obtenida",
+    "transition": null
+  },
+  "admosa::7aecc218::18::COMENTARIOS_FINALES_TRAS_P10": {
+    "confidence": 0.8,
+    "extracted": {
+      "queja_comentario_sugerencia": "o sea switch"
+    },
+    "intent": "respuesta_obtenida",
+    "transition": "CIERRE_ENCUESTA"
+  },
+  "admosa::7aecc218::19::COMENTARIOS_FINALES_TRAS_P10": {
+    "confidence": 0.8,
+    "extracted": {
+      "queja_comentario_sugerencia": "Entonces yo ahí pienso que lo más lógico era de que se pusiera"
+    },
+    "intent": "respuesta_obtenida",
+    "transition": "CIERRE_ENCUESTA"
+  },
+  "admosa::7aecc218::20::COMENTARIOS_FINALES_TRAS_P10": {
+    "confidence": 0.8,
+    "extracted": {
+      "queja_comentario_sugerencia": "y la estrella, entonces piensa que lo más lógico era de que se pusiera"
+    },
+    "intent": "respuesta_obtenida",
+    "transition": "CIERRE_ENCUESTA"
+  },
+  "admosa::7aecc218::21::COMENTARIOS_FINALES_TRAS_P10": {
+    "confidence": 0.8,
+    "extracted": {
+      "queja_comentario_sugerencia": "que si yo les estaba con"
+    },
+    "intent": "respuesta_obtenida",
+    "transition": "CIERRE_ENCUESTA"
+  },
+  "admosa::7aecc218::22::COMENTARIOS_FINALES_TRAS_P10": {
+    "confidence": 0.8,
+    "extracted": {
+      "queja_comentario_sugerencia": "sí porque fíjate que si yo le estaba con"
+    },
+    "intent": "respuesta_obtenida",
+    "transition": "CIERRE_ENCUESTA"
+  },
+  "admosa::7aecc218::23::COMENTARIOS_FINALES_TRAS_P10": {
+    "confidence": 0.8,
+    "extracted": {
+      "queja_comentario_sugerencia": "me han cobrado setenta quizá de manobra pero el cambio de cosas"
+    },
+    "intent": "respuesta_obtenida",
+    "transition": "CIERRE_ENCUESTA"
+  },
+  "admosa::7d8a9138::00::SALUDO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "confirma_identidad",
+    "transition": "MOTIVO_LLAMADA"
+  },
+  "admosa::7d8a9138::03::PREGUNTA_1": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::7d8a9138::04::PREGUNTA_1": {
+    "confidence": 0.95,
+    "extracted": {
+      "t1_calificacion_tiempo_espera_recepcion": "Muy bueno"
+    },
+    "intent": "Muy bueno",
+    "transition": "P2_TRAS_P1_POSITIVO"
+  },
+  "admosa::7d8a9138::06::P2_TRAS_P1_POSITIVO": {
+    "confidence": 0.95,
+    "extracted": {
+      "t2_calificacion_tiempo_devolucion": "Muy bueno"
+    },
+    "intent": "Muy bueno",
+    "transition": "P3_TRAS_P2_POSITIVO"
+  },
+  "admosa::7d8a9138::07::P3_TRAS_P2_POSITIVO": {
+    "confidence": 0.95,
+    "extracted": {
+      "t3_calificacion_trabajo_reparacion": "Muy bueno"
+    },
+    "intent": "Muy bueno",
+    "transition": "P4_TRAS_P3_POSITIVO"
+  },
+  "admosa::7d8a9138::08::P4_TRAS_P3_POSITIVO": {
+    "confidence": 0.8,
+    "extracted": {
+      "t4_devolucion_limpia": "No"
+    },
+    "intent": "no",
+    "transition": "P5_TRAS_P4_NO"
+  },
+  "admosa::7d8a9138::09::P5_TRAS_P4_NO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::7d8a9138::10::P6_TRAS_P5_NO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::7d8a9138::14::P8_TRAS_P7_POSITIVO": {
+    "confidence": 0.95,
+    "extracted": {
+      "t8_calificacion_orden_limpieza_instalaciones": "Muy bueno"
+    },
+    "intent": "Muy bueno",
+    "transition": "P9_TRAS_P8_POSITIVO"
+  },
+  "admosa::7d8a9138::16::COMENTARIOS_FINALES": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::8ecbe485::01::SALUDO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "confirma_identidad",
+    "transition": "MOTIVO_LLAMADA"
+  },
+  "admosa::8ecbe485::02::MOTIVO_LLAMADA": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": "PREGUNTA_1"
+  },
+  "admosa::8ecbe485::03::PREGUNTA_1": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::8ecbe485::05::PREGUNTA_1": {
+    "confidence": 0.95,
+    "extracted": {
+      "t1_calificacion_tiempo_espera_recepcion": "Regular"
+    },
+    "intent": "Regular",
+    "transition": "P2_TRAS_P1_NEGATIVO"
+  },
+  "admosa::8ecbe485::06::P2_TRAS_P1_NEGATIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::8ecbe485::07::P2_TRAS_P1_NEGATIVO": {
+    "confidence": 0.95,
+    "extracted": {
+      "t2_calificacion_tiempo_devolucion": "Bueno"
+    },
+    "intent": "Bueno",
+    "transition": "P3_TRAS_P2_POSITIVO"
+  },
+  "admosa::8ecbe485::08::P3_TRAS_P2_POSITIVO": {
+    "confidence": 0.95,
+    "extracted": {
+      "t3_calificacion_trabajo_reparacion": "Regular"
+    },
+    "intent": "Regular",
+    "transition": "P4_TRAS_P3_NEGATIVO"
+  },
+  "admosa::8ecbe485::09::P4_TRAS_P3_NEGATIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::8ecbe485::15::COMENTARIOS_FINALES": {
+    "confidence": 0.8,
+    "extracted": {
+      "queja_comentario_sugerencia": "de media hora es demasiado."
+    },
+    "intent": "respuesta_obtenida",
+    "transition": "CIERRE_ENCUESTA"
+  },
+  "admosa::a111d45c::00::SALUDO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::a111d45c::01::SALUDO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "confirma_identidad",
+    "transition": "MOTIVO_LLAMADA"
+  },
+  "admosa::a111d45c::03::MOTIVO_LLAMADA": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": "PREGUNTA_1"
+  },
+  "admosa::a111d45c::04::PREGUNTA_1": {
+    "confidence": 0.95,
+    "extracted": {
+      "t1_calificacion_tiempo_espera_recepcion": "Regular"
+    },
+    "intent": "Regular",
+    "transition": "P2_TRAS_P1_NEGATIVO"
+  },
+  "admosa::a111d45c::06::P3_TRAS_P2_NEGATIVO": {
+    "confidence": 0.95,
+    "extracted": {
+      "t3_calificacion_trabajo_reparacion": "Bueno"
+    },
+    "intent": "Bueno",
+    "transition": "P4_TRAS_P3_POSITIVO"
+  },
+  "admosa::a111d45c::11::P8_TRAS_P7_NEGATIVO": {
+    "confidence": 0.95,
+    "extracted": {
+      "t8_calificacion_orden_limpieza_instalaciones": "Muy bueno"
+    },
+    "intent": "Muy bueno",
+    "transition": "P9_TRAS_P8_POSITIVO"
+  },
+  "admosa::a111d45c::12::P9_TRAS_P8_POSITIVO": {
+    "confidence": 0.95,
+    "extracted": {
+      "t9_conformidad_costo_servicio_factura": "No"
+    },
+    "intent": "no_conforme",
+    "transition": "PREGUNTA_10"
+  },
+  "admosa::a111d45c::13::PREGUNTA_10": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::a111d45c::15::PREGUNTA_10": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::a111d45c::17::PREGUNTA_10": {
+    "confidence": 0.8,
+    "extracted": {
+      "t10_inconformidad_precio_repuesto_mano_obra": "Ambos"
+    },
+    "intent": "respuesta_obtenida",
+    "transition": "COMENTARIOS_FINALES_TRAS_P10"
+  },
+  "admosa::a111d45c::18::COMENTARIOS_FINALES_TRAS_P10": {
+    "confidence": 0.8,
+    "extracted": {
+      "queja_comentario_sugerencia": "sí tengo una, sí tengo una queja"
+    },
+    "intent": "respuesta_obtenida",
+    "transition": "CIERRE_ENCUESTA"
+  },
+  "admosa::a1a5be95::00::SALUDO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::a1a5be95::01::SALUDO": {
+    "confidence": 0.95,
+    "extracted": null,
+    "intent": "no_es_persona",
+    "transition": "CIERRE_NO_ES_PERSONA"
+  },
+  "admosa::abe6707d::00::SALUDO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "confirma_identidad",
+    "transition": "MOTIVO_LLAMADA"
+  },
+  "admosa::abe6707d::01::SALUDO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "contrapregunta",
+    "transition": "ACLARACION_SALUDO"
+  },
+  "admosa::abe6707d::02::ACLARACION_SALUDO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "confirma_identidad",
+    "transition": "MOTIVO_LLAMADA"
+  },
+  "admosa::abe6707d::03::MOTIVO_LLAMADA": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": "PREGUNTA_1"
+  },
+  "admosa::abe6707d::04::PREGUNTA_1": {
+    "confidence": 0.95,
+    "extracted": {
+      "t1_calificacion_tiempo_espera_recepcion": "Regular"
+    },
+    "intent": "Regular",
+    "transition": "P2_TRAS_P1_NEGATIVO"
+  },
+  "admosa::abe6707d::05::P2_TRAS_P1_NEGATIVO": {
+    "confidence": 0.95,
+    "extracted": {
+      "t2_calificacion_tiempo_devolucion": "Bueno"
+    },
+    "intent": "Bueno",
+    "transition": "P3_TRAS_P2_POSITIVO"
+  },
+  "admosa::abe6707d::06::P3_TRAS_P2_POSITIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::abe6707d::07::P3_TRAS_P2_POSITIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::abe6707d::08::P4_TRAS_P3_NEGATIVO": {
+    "confidence": 0.8,
+    "extracted": {
+      "t4_devolucion_limpia": "No"
+    },
+    "intent": "no",
+    "transition": "P5_TRAS_P4_NO"
+  },
+  "admosa::abe6707d::10::P5_TRAS_P4_NO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::abe6707d::11::P6_TRAS_P5_SI": {
+    "confidence": 0.8,
+    "extracted": {
+      "t6_entrega_repuestos_reemplazados": "No"
+    },
+    "intent": "no",
+    "transition": "P7_TRAS_P6_NO"
+  },
+  "admosa::abe6707d::12::P7_TRAS_P6_NO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::abe6707d::13::P7_TRAS_P6_NO": {
+    "confidence": 0.95,
+    "extracted": {
+      "t7_calificacion_atencion_asesor": "Regular"
+    },
+    "intent": "Regular",
+    "transition": "P8_TRAS_P7_NEGATIVO"
+  },
+  "admosa::abe6707d::15::P8_TRAS_P7_NEGATIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::abe6707d::16::P8_TRAS_P7_NEGATIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::abe6707d::17::P8_TRAS_P7_NEGATIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::abe6707d::18::P9_TRAS_P8_POSITIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::abe6707d::19::COMENTARIOS_FINALES": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::b2fba892::01::SALUDO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::b2fba892::04::PREGUNTA_1": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::b2fba892::05::PREGUNTA_1": {
+    "confidence": 0.95,
+    "extracted": {
+      "t1_calificacion_tiempo_espera_recepcion": "Bueno"
+    },
+    "intent": "Bueno",
+    "transition": "P2_TRAS_P1_POSITIVO"
+  },
+  "admosa::b2fba892::06::P2_TRAS_P1_NEGATIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::b2fba892::07::P2_TRAS_P1_NEGATIVO": {
+    "confidence": 0.95,
+    "extracted": {
+      "t2_calificacion_tiempo_devolucion": "Regular"
+    },
+    "intent": "Regular",
+    "transition": "P3_TRAS_P2_NEGATIVO"
+  },
+  "admosa::b2fba892::09::P3_TRAS_P2_NEGATIVO": {
+    "confidence": 0.95,
+    "extracted": {
+      "t3_calificacion_trabajo_reparacion": "Bueno"
+    },
+    "intent": "Bueno",
+    "transition": "P4_TRAS_P3_POSITIVO"
+  },
+  "admosa::b2fba892::10::P4_TRAS_P3_POSITIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::b2fba892::12::P6_TRAS_P5_NO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::b2fba892::13::P6_TRAS_P5_NO": {
+    "confidence": 0.8,
+    "extracted": {
+      "t6_entrega_repuestos_reemplazados": "Si"
+    },
+    "intent": "si",
+    "transition": "P7_TRAS_P6_SI"
+  },
+  "admosa::b2fba892::14::P7_TRAS_P6_SI": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::b2fba892::15::P7_TRAS_P6_SI": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::b2fba892::16::P7_TRAS_P6_SI": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::b2fba892::17::P8_TRAS_P7_NEGATIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::b2fba892::18::P8_TRAS_P7_NEGATIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::b2fba892::19::P8_TRAS_P7_NEGATIVO": {
+    "confidence": 0.95,
+    "extracted": {
+      "t8_calificacion_orden_limpieza_instalaciones": "Regular"
+    },
+    "intent": "Regular",
+    "transition": "P9_TRAS_P8_NEGATIVO"
+  },
+  "admosa::b2fba892::20::P9_TRAS_P8_NEGATIVO": {
+    "confidence": 0.95,
+    "extracted": {
+      "t9_conformidad_costo_servicio_factura": "No"
+    },
+    "intent": "no_conforme",
+    "transition": "PREGUNTA_10"
+  },
+  "admosa::b2fba892::21::PREGUNTA_10": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::b2fba892::22::COMENTARIOS_FINALES_TRAS_P10": {
+    "confidence": 0.8,
+    "extracted": {
+      "queja_comentario_sugerencia": "no lo que va a ser bien, no lo que va a servir con el cliente porque"
+    },
+    "intent": "respuesta_obtenida",
+    "transition": "CIERRE_ENCUESTA"
+  },
+  "admosa::b77add7d::00::SALUDO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::b77add7d::02::ACLARACION_SALUDO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "confirma_identidad",
+    "transition": "MOTIVO_LLAMADA"
+  },
+  "admosa::b77add7d::03::MOTIVO_LLAMADA": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": "PREGUNTA_1"
+  },
+  "admosa::b77add7d::04::PREGUNTA_1": {
+    "confidence": 0.95,
+    "extracted": {
+      "t1_calificacion_tiempo_espera_recepcion": "Bueno"
+    },
+    "intent": "Bueno",
+    "transition": "P2_TRAS_P1_POSITIVO"
+  },
+  "admosa::b77add7d::05::P2_TRAS_P1_POSITIVO": {
+    "confidence": 0.95,
+    "extracted": {
+      "t2_calificacion_tiempo_devolucion": "Muy bueno"
+    },
+    "intent": "Muy bueno",
+    "transition": "P3_TRAS_P2_POSITIVO"
+  },
+  "admosa::b77add7d::06::P3_TRAS_P2_POSITIVO": {
+    "confidence": 0.95,
+    "extracted": {
+      "t3_calificacion_trabajo_reparacion": "Muy bueno"
+    },
+    "intent": "Muy bueno",
+    "transition": "P4_TRAS_P3_POSITIVO"
+  },
+  "admosa::b77add7d::07::P4_TRAS_P3_POSITIVO": {
+    "confidence": 0.8,
+    "extracted": {
+      "t4_devolucion_limpia": "Si"
+    },
+    "intent": "si",
+    "transition": "P5_TRAS_P4_SI"
+  },
+  "admosa::b77add7d::08::P5_TRAS_P4_SI": {
+    "confidence": 0.8,
+    "extracted": {
+      "t5_informacion_trabajos_realizados": "Si"
+    },
+    "intent": "si",
+    "transition": "P6_TRAS_P5_SI"
+  },
+  "admosa::b77add7d::09::P6_TRAS_P5_SI": {
+    "confidence": 0.8,
+    "extracted": {
+      "t6_entrega_repuestos_reemplazados": "No"
+    },
+    "intent": "no",
+    "transition": "P7_TRAS_P6_NO"
+  },
+  "admosa::b77add7d::12::P8_TRAS_P7_POSITIVO": {
+    "confidence": 0.95,
+    "extracted": {
+      "t8_calificacion_orden_limpieza_instalaciones": "Muy bueno"
+    },
+    "intent": "Muy bueno",
+    "transition": "P9_TRAS_P8_POSITIVO"
+  },
+  "admosa::b77add7d::13::P9_TRAS_P8_POSITIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::b77add7d::14::PREGUNTA_10": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::b77add7d::15::PREGUNTA_10": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "respuesta_obtenida",
+    "transition": null
+  },
+  "admosa::b77add7d::17::COMENTARIOS_FINALES_TRAS_P10": {
+    "confidence": 0.8,
+    "extracted": {
+      "queja_comentario_sugerencia": "Solo una, solo una duda."
+    },
+    "intent": "respuesta_obtenida",
+    "transition": "CIERRE_ENCUESTA"
+  },
+  "admosa::b7fd62b3::00::SALUDO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::b7fd62b3::01::SALUDO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "confirma_identidad",
+    "transition": "MOTIVO_LLAMADA"
+  },
+  "admosa::b7fd62b3::02::MOTIVO_LLAMADA": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": "PREGUNTA_1"
+  },
+  "admosa::b7fd62b3::03::PREGUNTA_1": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::b7fd62b3::04::PREGUNTA_1": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::b7fd62b3::05::PREGUNTA_1": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::b7fd62b3::06::PREGUNTA_1": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::b7fd62b3::07::PREGUNTA_1": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::b7fd62b3::09::PREGUNTA_1": {
+    "confidence": 0.95,
+    "extracted": {
+      "t1_calificacion_tiempo_espera_recepcion": "Muy bueno"
+    },
+    "intent": "Muy bueno",
+    "transition": "P2_TRAS_P1_POSITIVO"
+  },
+  "admosa::b7fd62b3::11::P2_TRAS_P1_POSITIVO": {
+    "confidence": 0.95,
+    "extracted": {
+      "t2_calificacion_tiempo_devolucion": "Bueno"
+    },
+    "intent": "Bueno",
+    "transition": "P3_TRAS_P2_POSITIVO"
+  },
+  "admosa::b7fd62b3::12::P2_TRAS_P1_POSITIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::b7fd62b3::13::P2_TRAS_P1_POSITIVO": {
+    "confidence": 0.95,
+    "extracted": {
+      "t2_calificacion_tiempo_devolucion": "Muy bueno"
+    },
+    "intent": "Muy bueno",
+    "transition": "P3_TRAS_P2_POSITIVO"
+  },
+  "admosa::b7fd62b3::14::P3_TRAS_P2_POSITIVO": {
+    "confidence": 0.95,
+    "extracted": {
+      "t3_calificacion_trabajo_reparacion": "Bueno"
+    },
+    "intent": "Bueno",
+    "transition": "P4_TRAS_P3_POSITIVO"
+  },
+  "admosa::b7fd62b3::15::P4_TRAS_P3_POSITIVO": {
+    "confidence": 0.8,
+    "extracted": {
+      "t4_devolucion_limpia": "Si"
+    },
+    "intent": "si",
+    "transition": "P5_TRAS_P4_SI"
+  },
+  "admosa::b7fd62b3::16::P5_TRAS_P4_SI": {
+    "confidence": 0.8,
+    "extracted": {
+      "t5_informacion_trabajos_realizados": "Si"
+    },
+    "intent": "si",
+    "transition": "P6_TRAS_P5_SI"
+  },
+  "admosa::b7fd62b3::17::P6_TRAS_P5_SI": {
+    "confidence": 0.8,
+    "extracted": {
+      "t6_entrega_repuestos_reemplazados": "Si"
+    },
+    "intent": "si",
+    "transition": "P7_TRAS_P6_SI"
+  },
+  "admosa::b7fd62b3::18::P7_TRAS_P6_SI": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::b7fd62b3::19::P8_TRAS_P7_POSITIVO": {
+    "confidence": 0.95,
+    "extracted": {
+      "t8_calificacion_orden_limpieza_instalaciones": "Muy bueno"
+    },
+    "intent": "Muy bueno",
+    "transition": "P9_TRAS_P8_POSITIVO"
+  },
+  "admosa::b7fd62b3::20::P9_TRAS_P8_POSITIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::b7fd62b3::21::P9_TRAS_P8_POSITIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::b7fd62b3::22::P9_TRAS_P8_POSITIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::b7fd62b3::24::COMENTARIOS_FINALES": {
+    "confidence": 0.8,
+    "extracted": {
+      "queja_comentario_sugerencia": "tal hija, tal hija alguna sugerencia"
+    },
+    "intent": "respuesta_obtenida",
+    "transition": "CIERRE_ENCUESTA"
+  },
+  "admosa::b7fd62b3::25::COMENTARIOS_FINALES": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "no_tiene_comentarios",
+    "transition": "CIERRE_ENCUESTA"
+  },
+  "admosa::c1fc409b::01::SALUDO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "confirma_identidad",
+    "transition": "MOTIVO_LLAMADA"
+  },
+  "admosa::c1fc409b::04::P2_TRAS_P1_POSITIVO": {
+    "confidence": 0.95,
+    "extracted": {
+      "t2_calificacion_tiempo_devolucion": "Bueno"
+    },
+    "intent": "Bueno",
+    "transition": "P3_TRAS_P2_POSITIVO"
+  },
+  "admosa::c1fc409b::05::P3_TRAS_P2_POSITIVO": {
+    "confidence": 0.95,
+    "extracted": {
+      "t3_calificacion_trabajo_reparacion": "Muy bueno"
+    },
+    "intent": "Muy bueno",
+    "transition": "P4_TRAS_P3_POSITIVO"
+  },
+  "admosa::c1fc409b::08::P5_TRAS_P4_SI": {
+    "confidence": 0.8,
+    "extracted": {
+      "t5_informacion_trabajos_realizados": "Si"
+    },
+    "intent": "si",
+    "transition": "P6_TRAS_P5_SI"
+  },
+  "admosa::c1fc409b::09::P6_TRAS_P5_SI": {
+    "confidence": 0.8,
+    "extracted": {
+      "t6_entrega_repuestos_reemplazados": "No"
+    },
+    "intent": "no",
+    "transition": "P7_TRAS_P6_NO"
+  },
+  "admosa::c1fc409b::10::P7_TRAS_P6_NO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::c1fc409b::11::P7_TRAS_P6_NO": {
+    "confidence": 0.95,
+    "extracted": {
+      "t7_calificacion_atencion_asesor": "Muy bueno"
+    },
+    "intent": "Muy bueno",
+    "transition": "P8_TRAS_P7_POSITIVO"
+  },
+  "admosa::c1fc409b::13::P9_TRAS_P8_POSITIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::c1fc409b::14::P9_TRAS_P8_POSITIVO": {
+    "confidence": 0.8,
+    "extracted": {
+      "t9_conformidad_costo_servicio_factura": "Si"
+    },
+    "intent": "conforme",
+    "transition": "COMENTARIOS_FINALES"
+  },
+  "admosa::c1fc409b::15::P9_TRAS_P8_POSITIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::c1fc409b::17::COMENTARIOS_FINALES": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "no_tiene_comentarios",
+    "transition": "CIERRE_ENCUESTA"
+  },
+  "admosa::cbb1cc05::00::SALUDO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "confirma_identidad",
+    "transition": "MOTIVO_LLAMADA"
+  },
+  "admosa::cbb1cc05::01::SALUDO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "confirma_identidad",
+    "transition": "MOTIVO_LLAMADA"
+  },
+  "admosa::cbb1cc05::03::ACLARACION_MOTIVO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": null
+  },
+  "admosa::cbb1cc05::04::ACLARACION_MOTIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::cbb1cc05::05::ACLARACION_MOTIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::cbb1cc05::06::ACLARACION_MOTIVO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": null
+  },
+  "admosa::cbb1cc05::07::ACLARACION_MOTIVO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": null
+  },
+  "admosa::cbb1cc05::09::ACLARACION_MOTIVO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": null
+  },
+  "admosa::cbb1cc05::10::ACLARACION_MOTIVO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": null
+  },
+  "admosa::cbb1cc05::11::ACLARACION_MOTIVO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": null
+  },
+  "admosa::cbb1cc05::13::ACLARACION_MOTIVO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": null
+  },
+  "admosa::e1fc79b2::01::SALUDO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "confirma_identidad",
+    "transition": "MOTIVO_LLAMADA"
+  },
+  "admosa::e1fc79b2::02::MOTIVO_LLAMADA": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": "PREGUNTA_1"
+  },
+  "admosa::e1fc79b2::03::PREGUNTA_1": {
+    "confidence": 0.95,
+    "extracted": {
+      "t1_calificacion_tiempo_espera_recepcion": "Muy bueno"
+    },
+    "intent": "Muy bueno",
+    "transition": "P2_TRAS_P1_POSITIVO"
+  },
+  "admosa::e1fc79b2::05::P2_TRAS_P1_POSITIVO": {
+    "confidence": 0.95,
+    "extracted": {
+      "t2_calificacion_tiempo_devolucion": "Muy bueno"
+    },
+    "intent": "Muy bueno",
+    "transition": "P3_TRAS_P2_POSITIVO"
+  },
+  "admosa::e1fc79b2::06::P3_TRAS_P2_POSITIVO": {
+    "confidence": 0.95,
+    "extracted": {
+      "t3_calificacion_trabajo_reparacion": "Muy bueno"
+    },
+    "intent": "Muy bueno",
+    "transition": "P4_TRAS_P3_POSITIVO"
+  },
+  "admosa::e1fc79b2::07::P4_TRAS_P3_POSITIVO": {
+    "confidence": 0.8,
+    "extracted": {
+      "t4_devolucion_limpia": "Si"
+    },
+    "intent": "si",
+    "transition": "P5_TRAS_P4_SI"
+  },
+  "admosa::e1fc79b2::08::P5_TRAS_P4_SI": {
+    "confidence": 0.8,
+    "extracted": {
+      "t5_informacion_trabajos_realizados": "Si"
+    },
+    "intent": "si",
+    "transition": "P6_TRAS_P5_SI"
+  },
+  "admosa::e1fc79b2::09::P6_TRAS_P5_SI": {
+    "confidence": 0.8,
+    "extracted": {
+      "t6_entrega_repuestos_reemplazados": "Si"
+    },
+    "intent": "si",
+    "transition": "P7_TRAS_P6_SI"
+  },
+  "admosa::e1fc79b2::11::P8_TRAS_P7_POSITIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::e1fc79b2::12::P8_TRAS_P7_POSITIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::e1fc79b2::13::P8_TRAS_P7_POSITIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::e1fc79b2::14::P8_TRAS_P7_POSITIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::e1fc79b2::15::P8_TRAS_P7_POSITIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::e1fc79b2::16::P8_TRAS_P7_POSITIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::e1fc79b2::17::P8_TRAS_P7_POSITIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::e1fc79b2::18::P9_TRAS_P8_POSITIVO": {
+    "confidence": 0.8,
+    "extracted": {
+      "t9_conformidad_costo_servicio_factura": "Si"
+    },
+    "intent": "conforme",
+    "transition": "COMENTARIOS_FINALES"
+  },
+  "admosa::e1fc79b2::19::COMENTARIOS_FINALES": {
+    "confidence": 0.8,
+    "extracted": {
+      "queja_comentario_sugerencia": "que lo bueno pues tiene su precio y con precio y"
+    },
+    "intent": "respuesta_obtenida",
+    "transition": "CIERRE_ENCUESTA"
+  },
+  "admosa::e2971670::01::SALUDO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "confirma_identidad",
+    "transition": "MOTIVO_LLAMADA"
+  },
+  "admosa::e2971670::03::MOTIVO_LLAMADA": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": "PREGUNTA_1"
+  },
+  "admosa::e2971670::06::P3_TRAS_P2_POSITIVO": {
+    "confidence": 0.95,
+    "extracted": {
+      "t3_calificacion_trabajo_reparacion": "Muy bueno"
+    },
+    "intent": "Muy bueno",
+    "transition": "P4_TRAS_P3_POSITIVO"
+  },
+  "admosa::e2971670::07::P4_TRAS_P3_POSITIVO": {
+    "confidence": 0.8,
+    "extracted": {
+      "t4_devolucion_limpia": "No"
+    },
+    "intent": "no",
+    "transition": "P5_TRAS_P4_NO"
+  },
+  "admosa::e2971670::10::P7_TRAS_P6_NO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::e2971670::11::P7_TRAS_P6_NO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::e2971670::12::P7_TRAS_P6_NO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::e2971670::13::P7_TRAS_P6_NO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::e2971670::16::P9_TRAS_P8_POSITIVO": {
+    "confidence": 0.8,
+    "extracted": {
+      "t9_conformidad_costo_servicio_factura": "Si"
+    },
+    "intent": "conforme",
+    "transition": "COMENTARIOS_FINALES"
+  },
+  "admosa::e2971670::17::COMENTARIOS_FINALES": {
+    "confidence": 0.8,
+    "extracted": {
+      "queja_comentario_sugerencia": "ah, um sí que le explique bien a que le expliquen bien a uno cuando es este necesario"
+    },
+    "intent": "respuesta_obtenida",
+    "transition": "CIERRE_ENCUESTA"
+  },
+  "admosa::f646df91::01::SALUDO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::f646df91::02::ACLARACION_SALUDO": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "confirma_identidad",
+    "transition": "MOTIVO_LLAMADA"
+  },
+  "admosa::f646df91::04::PREGUNTA_1": {
+    "confidence": 0.95,
+    "extracted": {
+      "t1_calificacion_tiempo_espera_recepcion": "Bueno"
+    },
+    "intent": "Bueno",
+    "transition": "P2_TRAS_P1_POSITIVO"
+  },
+  "admosa::f646df91::05::P2_TRAS_P1_POSITIVO": {
+    "confidence": 0.95,
+    "extracted": {
+      "t2_calificacion_tiempo_devolucion": "Bueno"
+    },
+    "intent": "Bueno",
+    "transition": "P3_TRAS_P2_POSITIVO"
+  },
+  "admosa::f646df91::07::P3_TRAS_P2_POSITIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::f646df91::08::P3_TRAS_P2_POSITIVO": {
+    "confidence": 0.95,
+    "extracted": {
+      "t3_calificacion_trabajo_reparacion": "Muy bueno"
+    },
+    "intent": "Muy bueno",
+    "transition": "P4_TRAS_P3_POSITIVO"
+  },
+  "admosa::f646df91::10::P5_TRAS_P4_NO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::f646df91::11::P5_TRAS_P4_NO": {
+    "confidence": 0.8,
+    "extracted": {
+      "t5_informacion_trabajos_realizados": "No"
+    },
+    "intent": "no",
+    "transition": "P6_TRAS_P5_NO"
+  },
+  "admosa::f646df91::12::P6_TRAS_P5_NO": {
+    "confidence": 0.8,
+    "extracted": {
+      "t6_entrega_repuestos_reemplazados": "Si"
+    },
+    "intent": "si",
+    "transition": "P7_TRAS_P6_SI"
+  },
+  "admosa::f646df91::13::P7_TRAS_P6_SI": {
+    "confidence": 0.95,
+    "extracted": {
+      "t7_calificacion_atencion_asesor": "Muy bueno"
+    },
+    "intent": "Muy bueno",
+    "transition": "P8_TRAS_P7_POSITIVO"
+  },
+  "admosa::f646df91::14::P7_TRAS_P6_SI": {
+    "confidence": 0.95,
+    "extracted": {
+      "t7_calificacion_atencion_asesor": "Muy bueno"
+    },
+    "intent": "Muy bueno",
+    "transition": "P8_TRAS_P7_POSITIVO"
+  },
+  "admosa::f646df91::15::P8_TRAS_P7_POSITIVO": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "admosa::f646df91::16::P8_TRAS_P7_POSITIVO": {
+    "confidence": 0.95,
+    "extracted": {
+      "t8_calificacion_orden_limpieza_instalaciones": "Muy bueno"
+    },
+    "intent": "Muy bueno",
+    "transition": "P9_TRAS_P8_POSITIVO"
+  },
+  "admosa::f646df91::17::P9_TRAS_P8_POSITIVO": {
+    "confidence": 0.8,
+    "extracted": {
+      "t9_conformidad_costo_servicio_factura": "Si"
+    },
+    "intent": "conforme",
+    "transition": "COMENTARIOS_FINALES"
+  },
+  "admosa::f646df91::18::COMENTARIOS_FINALES": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "no_tiene_comentarios",
+    "transition": "CIERRE_ENCUESTA"
+  },
+  "synth::aceptacion::MOTIVO_LLAMADA::ahora no": {
+    "confidence": 0.95,
+    "extracted": null,
+    "intent": "rechaza",
+    "transition": "CIERRE_NO_DISPONIBLE"
+  },
+  "synth::aceptacion::MOTIVO_LLAMADA::claro que sí": {
+    "confidence": 0.95,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": "PREGUNTA_1"
+  },
+  "synth::aceptacion::MOTIVO_LLAMADA::dale cuénteme": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": "PREGUNTA_1"
+  },
+  "synth::aceptacion::MOTIVO_LLAMADA::eh sí no le escucho bien que voy manejando pero cuénteme": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": "PREGUNTA_1"
+  },
+  "synth::aceptacion::MOTIVO_LLAMADA::estoy ocupado": {
+    "confidence": 0.95,
+    "extracted": null,
+    "intent": "rechaza",
+    "transition": "CIERRE_NO_DISPONIBLE"
+  },
+  "synth::aceptacion::MOTIVO_LLAMADA::está bien": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": "PREGUNTA_1"
+  },
+  "synth::aceptacion::MOTIVO_LLAMADA::no gracias": {
+    "confidence": 0.95,
+    "extracted": null,
+    "intent": "rechaza",
+    "transition": "CIERRE_NO_DISPONIBLE"
+  },
+  "synth::aceptacion::MOTIVO_LLAMADA::no hay problema": {
+    "confidence": 0.95,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": "PREGUNTA_1"
+  },
+  "synth::aceptacion::MOTIVO_LLAMADA::no me interesa": {
+    "confidence": 0.95,
+    "extracted": null,
+    "intent": "rechaza",
+    "transition": "CIERRE_NO_DISPONIBLE"
+  },
+  "synth::aceptacion::MOTIVO_LLAMADA::no puedo": {
+    "confidence": 0.95,
+    "extracted": null,
+    "intent": "rechaza",
+    "transition": "CIERRE_NO_DISPONIBLE"
+  },
+  "synth::aceptacion::MOTIVO_LLAMADA::sí claro": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": "PREGUNTA_1"
+  },
+  "synth::aceptacion::MOTIVO_LLAMADA::va": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "acepta",
+    "transition": "PREGUNTA_1"
+  },
+  "synth::comentario::COMENTARIOS_FINALES::el precio del repuesto me pareció muy caro, deberían revisarlo": {
+    "confidence": 0.8,
+    "extracted": {
+      "queja_comentario_sugerencia": "el precio del repuesto me pareció muy caro, deberían revisarlo"
+    },
+    "intent": "respuesta_obtenida",
+    "transition": "CIERRE_ENCUESTA"
+  },
+  "synth::comentario::COMENTARIOS_FINALES::me atendieron muy mal en caja": {
+    "confidence": 0.8,
+    "extracted": {
+      "queja_comentario_sugerencia": "me atendieron muy mal en caja"
+    },
+    "intent": "respuesta_obtenida",
+    "transition": "CIERRE_ENCUESTA"
+  },
+  "synth::comentario::COMENTARIOS_FINALES::nada": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "no_tiene_comentarios",
+    "transition": "CIERRE_ENCUESTA"
+  },
+  "synth::comentario::COMENTARIOS_FINALES::ninguna sugerencia": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "no_tiene_comentarios",
+    "transition": "CIERRE_ENCUESTA"
+  },
+  "synth::comentario::COMENTARIOS_FINALES::no": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "no_tiene_comentarios",
+    "transition": "CIERRE_ENCUESTA"
+  },
+  "synth::comentario::COMENTARIOS_FINALES::no ninguna": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "no_tiene_comentarios",
+    "transition": "CIERRE_ENCUESTA"
+  },
+  "synth::comentario::COMENTARIOS_FINALES::no tengo comentarios": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "no_tiene_comentarios",
+    "transition": "CIERRE_ENCUESTA"
+  },
+  "synth::comentario::COMENTARIOS_FINALES::todo bien": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "no_tiene_comentarios",
+    "transition": "CIERRE_ENCUESTA"
+  },
+  "synth::comentario::COMENTARIOS_FINALES::una alguna sugerencia ninguna sugerencia nada más": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "no_tiene_comentarios",
+    "transition": "CIERRE_ENCUESTA"
+  },
+  "synth::conformidad::P9_TRAS_P8_POSITIVO::algo elevado": {
+    "confidence": 0.95,
+    "extracted": {
+      "t9_conformidad_costo_servicio_factura": "No"
+    },
+    "intent": "no_conforme",
+    "transition": "PREGUNTA_10"
+  },
+  "synth::conformidad::P9_TRAS_P8_POSITIVO::caro": {
+    "confidence": 0.95,
+    "extracted": {
+      "t9_conformidad_costo_servicio_factura": "No"
+    },
+    "intent": "no_conforme",
+    "transition": "PREGUNTA_10"
+  },
+  "synth::conformidad::P9_TRAS_P8_POSITIVO::cobraron de más": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "synth::conformidad::P9_TRAS_P8_POSITIVO::conforme": {
+    "confidence": 0.8,
+    "extracted": {
+      "t9_conformidad_costo_servicio_factura": "Si"
+    },
+    "intent": "conforme",
+    "transition": "COMENTARIOS_FINALES"
+  },
+  "synth::conformidad::P9_TRAS_P8_POSITIVO::está bien el precio": {
+    "confidence": 0.8,
+    "extracted": {
+      "t9_conformidad_costo_servicio_factura": "Si"
+    },
+    "intent": "conforme",
+    "transition": "COMENTARIOS_FINALES"
+  },
+  "synth::conformidad::P9_TRAS_P8_POSITIVO::malo, está bien": {
+    "confidence": 0.95,
+    "extracted": {
+      "t9_conformidad_costo_servicio_factura": "No"
+    },
+    "intent": "no_conforme",
+    "transition": "PREGUNTA_10"
+  },
+  "synth::conformidad::P9_TRAS_P8_POSITIVO::me parece justo": {
+    "confidence": 0.8,
+    "extracted": {
+      "t9_conformidad_costo_servicio_factura": "Si"
+    },
+    "intent": "conforme",
+    "transition": "COMENTARIOS_FINALES"
+  },
+  "synth::conformidad::P9_TRAS_P8_POSITIVO::me pareció un poquito alto": {
+    "confidence": 0.95,
+    "extracted": {
+      "t9_conformidad_costo_servicio_factura": "No"
+    },
+    "intent": "no_conforme",
+    "transition": "PREGUNTA_10"
+  },
+  "synth::conformidad::P9_TRAS_P8_POSITIVO::no estoy de acuerdo": {
+    "confidence": 0.95,
+    "extracted": {
+      "t9_conformidad_costo_servicio_factura": "No"
+    },
+    "intent": "no_conforme",
+    "transition": "PREGUNTA_10"
+  },
+  "synth::conformidad::P9_TRAS_P8_POSITIVO::razonable": {
+    "confidence": 0.8,
+    "extracted": {
+      "t9_conformidad_costo_servicio_factura": "Si"
+    },
+    "intent": "conforme",
+    "transition": "COMENTARIOS_FINALES"
+  },
+  "synth::conformidad::P9_TRAS_P8_POSITIVO::tengo un inconveniente": {
+    "confidence": 0.95,
+    "extracted": {
+      "t9_conformidad_costo_servicio_factura": "No"
+    },
+    "intent": "no_conforme",
+    "transition": "PREGUNTA_10"
+  },
+  "synth::escala::PREGUNTA_1::buenísimo": {
+    "confidence": 0.95,
+    "extracted": {
+      "t1_calificacion_tiempo_espera_recepcion": "Muy bueno"
+    },
+    "intent": "Muy bueno",
+    "transition": "P2_TRAS_P1_POSITIVO"
+  },
+  "synth::escala::PREGUNTA_1::deficiente": {
+    "confidence": 0.95,
+    "extracted": {
+      "t1_calificacion_tiempo_espera_recepcion": "Malo"
+    },
+    "intent": "Malo",
+    "transition": "P2_TRAS_P1_NEGATIVO"
+  },
+  "synth::escala::PREGUNTA_1::es bueno": {
+    "confidence": 0.95,
+    "extracted": {
+      "t1_calificacion_tiempo_espera_recepcion": "Bueno"
+    },
+    "intent": "Bueno",
+    "transition": "P2_TRAS_P1_POSITIVO"
+  },
+  "synth::escala::PREGUNTA_1::excelente": {
+    "confidence": 0.95,
+    "extracted": {
+      "t1_calificacion_tiempo_espera_recepcion": "Muy bueno"
+    },
+    "intent": "Muy bueno",
+    "transition": "P2_TRAS_P1_POSITIVO"
+  },
+  "synth::escala::PREGUNTA_1::la comunicación con el asesor fue muy buena": {
+    "confidence": 0.95,
+    "extracted": {
+      "t1_calificacion_tiempo_espera_recepcion": "Muy bueno"
+    },
+    "intent": "Muy bueno",
+    "transition": "P2_TRAS_P1_POSITIVO"
+  },
+  "synth::escala::PREGUNTA_1::la comunicación está muy mala": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "synth::escala::PREGUNTA_1::malo": {
+    "confidence": 0.95,
+    "extracted": {
+      "t1_calificacion_tiempo_espera_recepcion": "Malo"
+    },
+    "intent": "Malo",
+    "transition": "P2_TRAS_P1_NEGATIVO"
+  },
+  "synth::escala::PREGUNTA_1::muy bien": {
+    "confidence": 0.95,
+    "extracted": {
+      "t1_calificacion_tiempo_espera_recepcion": "Muy bueno"
+    },
+    "intent": "Muy bueno",
+    "transition": "P2_TRAS_P1_POSITIVO"
+  },
+  "synth::escala::PREGUNTA_1::muy bueno": {
+    "confidence": 0.95,
+    "extracted": {
+      "t1_calificacion_tiempo_espera_recepcion": "Muy bueno"
+    },
+    "intent": "Muy bueno",
+    "transition": "P2_TRAS_P1_POSITIVO"
+  },
+  "synth::escala::PREGUNTA_1::muy malo": {
+    "confidence": 0.95,
+    "extracted": {
+      "t1_calificacion_tiempo_espera_recepcion": "Muy malo"
+    },
+    "intent": "Muy malo",
+    "transition": "P2_TRAS_P1_NEGATIVO"
+  },
+  "synth::escala::PREGUNTA_1::más o menos": {
+    "confidence": 0.95,
+    "extracted": {
+      "t1_calificacion_tiempo_espera_recepcion": "Regular"
+    },
+    "intent": "Regular",
+    "transition": "P2_TRAS_P1_NEGATIVO"
+  },
+  "synth::escala::PREGUNTA_1::ni fu ni fa": {
+    "confidence": 0.95,
+    "extracted": {
+      "t1_calificacion_tiempo_espera_recepcion": "Regular"
+    },
+    "intent": "Regular",
+    "transition": "P2_TRAS_P1_NEGATIVO"
+  },
+  "synth::escala::PREGUNTA_1::no": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "synth::escala::PREGUNTA_1::no le escucho bien": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "synth::escala::PREGUNTA_1::pésimo": {
+    "confidence": 0.95,
+    "extracted": {
+      "t1_calificacion_tiempo_espera_recepcion": "Muy malo"
+    },
+    "intent": "Muy malo",
+    "transition": "P2_TRAS_P1_NEGATIVO"
+  },
+  "synth::escala::PREGUNTA_1::regular": {
+    "confidence": 0.95,
+    "extracted": {
+      "t1_calificacion_tiempo_espera_recepcion": "Regular"
+    },
+    "intent": "Regular",
+    "transition": "P2_TRAS_P1_NEGATIVO"
+  },
+  "synth::escala::PREGUNTA_1::sí": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "transition": null
+  },
+  "synth::identidad::SALUDO::Soy un asistente de llamadas y estoy grabando": {
+    "confidence": 0.95,
+    "extracted": null,
+    "intent": "no_es_persona",
+    "transition": "CIERRE_NO_ES_PERSONA"
+  },
+  "synth::identidad::SALUDO::aló buenas tardes": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "confirma_identidad",
+    "transition": "MOTIVO_LLAMADA"
+  },
+  "synth::identidad::SALUDO::aló sí": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "confirma_identidad",
+    "transition": "MOTIVO_LLAMADA"
+  },
+  "synth::identidad::SALUDO::aquí no vive": {
+    "confidence": 0.95,
+    "extracted": null,
+    "intent": "no_es_persona",
+    "transition": "CIERRE_NO_ES_PERSONA"
+  },
+  "synth::identidad::SALUDO::así es": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "confirma_identidad",
+    "transition": "MOTIVO_LLAMADA"
+  },
+  "synth::identidad::SALUDO::con él habla": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "confirma_identidad",
+    "transition": "MOTIVO_LLAMADA"
+  },
+  "synth::identidad::SALUDO::gracias por favor deje su mensaje después del tono": {
+    "confidence": 0.95,
+    "extracted": null,
+    "intent": "no_es_persona",
+    "transition": "CIERRE_NO_ES_PERSONA"
+  },
+  "synth::identidad::SALUDO::hola cuénteme voy en moto": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "confirma_identidad",
+    "transition": "MOTIVO_LLAMADA"
+  },
+  "synth::identidad::SALUDO::no desconocido": {
+    "confidence": 0.95,
+    "extracted": null,
+    "intent": "no_es_persona",
+    "transition": "CIERRE_NO_ES_PERSONA"
+  },
+  "synth::identidad::SALUDO::no lo conozco": {
+    "confidence": 0.95,
+    "extracted": null,
+    "intent": "no_es_persona",
+    "transition": "CIERRE_NO_ES_PERSONA"
+  },
+  "synth::identidad::SALUDO::no soy yo": {
+    "confidence": 0.95,
+    "extracted": null,
+    "intent": "no_es_persona",
+    "transition": "CIERRE_NO_ES_PERSONA"
+  },
+  "synth::identidad::SALUDO::número equivocado": {
+    "confidence": 0.95,
+    "extracted": null,
+    "intent": "no_es_persona",
+    "transition": "CIERRE_NO_ES_PERSONA"
+  },
+  "synth::identidad::SALUDO::soy un asistente virtual": {
+    "confidence": 0.95,
+    "extracted": null,
+    "intent": "no_es_persona",
+    "transition": "CIERRE_NO_ES_PERSONA"
+  },
+  "synth::identidad::SALUDO::sí así es": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "confirma_identidad",
+    "transition": "MOTIVO_LLAMADA"
+  },
+  "synth::identidad::SALUDO::sí dígame": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "confirma_identidad",
+    "transition": "MOTIVO_LLAMADA"
+  },
+  "synth::identidad::SALUDO::sí soy yo": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "confirma_identidad",
+    "transition": "MOTIVO_LLAMADA"
+  },
+  "synth::identidad::SALUDO::¿con quién tengo el gusto?": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "confirma_identidad",
+    "transition": "MOTIVO_LLAMADA"
+  },
+  "synth::identidad::SALUDO::¿de dónde perdón? ¿de dónde perdón?": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "contrapregunta",
+    "transition": "ACLARACION_SALUDO"
+  },
+  "synth::identidad::SALUDO::¿quién lo busca?": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "confirma_identidad",
+    "transition": "MOTIVO_LLAMADA"
+  },
+  "synth::sino::P5_TRAS_P4_NO::así es": {
+    "confidence": 0.8,
+    "extracted": {
+      "t5_informacion_trabajos_realizados": "Si"
+    },
+    "intent": "si",
+    "transition": "P6_TRAS_P5_SI"
+  },
+  "synth::sino::P5_TRAS_P4_NO::aún no ha sido entregada": {
+    "confidence": 0.8,
+    "extracted": {
+      "t5_informacion_trabajos_realizados": "No"
+    },
+    "intent": "no",
+    "transition": "P6_TRAS_P5_NO"
+  },
+  "synth::sino::P5_TRAS_P4_NO::eh no": {
+    "confidence": 0.8,
+    "extracted": {
+      "t5_informacion_trabajos_realizados": "No"
+    },
+    "intent": "no",
+    "transition": "P6_TRAS_P5_NO"
+  },
+  "synth::sino::P5_TRAS_P4_NO::incorrecto": {
+    "confidence": 0.8,
+    "extracted": {
+      "t5_informacion_trabajos_realizados": "No"
+    },
+    "intent": "no",
+    "transition": "P6_TRAS_P5_NO"
+  },
+  "synth::sino::P5_TRAS_P4_NO::no": {
+    "confidence": 0.8,
+    "extracted": {
+      "t5_informacion_trabajos_realizados": "No"
+    },
+    "intent": "no",
+    "transition": "P6_TRAS_P5_NO"
+  },
+  "synth::sino::P5_TRAS_P4_NO::no me entregaron nada": {
+    "confidence": 0.8,
+    "extracted": {
+      "t5_informacion_trabajos_realizados": "No"
+    },
+    "intent": "no",
+    "transition": "P6_TRAS_P5_NO"
+  },
+  "synth::sino::P5_TRAS_P4_NO::sí": {
+    "confidence": 0.8,
+    "extracted": {
+      "t5_informacion_trabajos_realizados": "Si"
+    },
+    "intent": "si",
+    "transition": "P6_TRAS_P5_SI"
+  },
+  "synth::sino::P5_TRAS_P4_NO::sí me informaron": {
+    "confidence": 0.8,
+    "extracted": {
+      "t5_informacion_trabajos_realizados": "Si"
+    },
+    "intent": "si",
+    "transition": "P6_TRAS_P5_SI"
+  },
+  "synth::sino::P5_TRAS_P4_NO::sí señor": {
+    "confidence": 0.8,
+    "extracted": {
+      "t5_informacion_trabajos_realizados": "Si"
+    },
+    "intent": "si",
+    "transition": "P6_TRAS_P5_SI"
+  },
+  "synth::sino::P5_TRAS_P4_NO::todavía no": {
+    "confidence": 0.8,
+    "extracted": {
+      "t5_informacion_trabajos_realizados": "No"
+    },
+    "intent": "no",
+    "transition": "P6_TRAS_P5_NO"
+  }
+}

@@ -1,0 +1,506 @@
+{
+  "aceptacion::ahora no": {
+    "confidence": 0.95,
+    "extracted": null,
+    "intent": "rechaza",
+    "router_intent": "rechaza"
+  },
+  "aceptacion::claro que sí": {
+    "confidence": 0.95,
+    "extracted": null,
+    "intent": "acepta",
+    "router_intent": "acepta"
+  },
+  "aceptacion::dale cuénteme": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "acepta",
+    "router_intent": "acepta"
+  },
+  "aceptacion::eh sí no le escucho bien que voy manejando pero cuénteme": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "acepta",
+    "router_intent": "acepta"
+  },
+  "aceptacion::estoy ocupado": {
+    "confidence": 0.95,
+    "extracted": null,
+    "intent": "rechaza",
+    "router_intent": "rechaza"
+  },
+  "aceptacion::está bien": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "acepta",
+    "router_intent": "acepta"
+  },
+  "aceptacion::no gracias": {
+    "confidence": 0.95,
+    "extracted": null,
+    "intent": "rechaza",
+    "router_intent": "rechaza"
+  },
+  "aceptacion::no hay problema": {
+    "confidence": 0.95,
+    "extracted": null,
+    "intent": "acepta",
+    "router_intent": "acepta"
+  },
+  "aceptacion::no me interesa": {
+    "confidence": 0.95,
+    "extracted": null,
+    "intent": "rechaza",
+    "router_intent": "rechaza"
+  },
+  "aceptacion::no puedo": {
+    "confidence": 0.95,
+    "extracted": null,
+    "intent": "rechaza",
+    "router_intent": "rechaza"
+  },
+  "aceptacion::sí claro": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "acepta",
+    "router_intent": "acepta"
+  },
+  "aceptacion::va": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "acepta",
+    "router_intent": "acepta"
+  },
+  "comentario::el precio del repuesto me pareció muy caro, deberían revisarlo": {
+    "confidence": 0.8,
+    "extracted": {
+      "comentario": "el precio del repuesto me parecio muy caro deberian revisarlo"
+    },
+    "intent": "respuesta_obtenida",
+    "router_intent": "respuesta_obtenida"
+  },
+  "comentario::me atendieron muy mal en caja": {
+    "confidence": 0.8,
+    "extracted": {
+      "comentario": "me atendieron muy mal en caja"
+    },
+    "intent": "respuesta_obtenida",
+    "router_intent": "respuesta_obtenida"
+  },
+  "comentario::nada": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "no_tiene_comentarios",
+    "router_intent": "no_tiene_comentarios"
+  },
+  "comentario::ninguna sugerencia": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "no_tiene_comentarios",
+    "router_intent": "no_tiene_comentarios"
+  },
+  "comentario::no": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "no_tiene_comentarios",
+    "router_intent": "no_tiene_comentarios"
+  },
+  "comentario::no ninguna": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "no_tiene_comentarios",
+    "router_intent": "no_tiene_comentarios"
+  },
+  "comentario::no tengo comentarios": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "no_tiene_comentarios",
+    "router_intent": "no_tiene_comentarios"
+  },
+  "comentario::todo bien": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "no_tiene_comentarios",
+    "router_intent": "no_tiene_comentarios"
+  },
+  "comentario::una alguna sugerencia ninguna sugerencia nada más": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "no_tiene_comentarios",
+    "router_intent": "no_tiene_comentarios"
+  },
+  "conformidad::algo elevado": {
+    "confidence": 0.95,
+    "extracted": null,
+    "intent": "no_conforme",
+    "router_intent": "no_conforme"
+  },
+  "conformidad::caro": {
+    "confidence": 0.95,
+    "extracted": null,
+    "intent": "no_conforme",
+    "router_intent": "no_conforme"
+  },
+  "conformidad::cobraron de más": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "router_intent": null
+  },
+  "conformidad::conforme": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "conforme",
+    "router_intent": "conforme"
+  },
+  "conformidad::está bien el precio": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "conforme",
+    "router_intent": "conforme"
+  },
+  "conformidad::malo, está bien": {
+    "confidence": 0.95,
+    "extracted": null,
+    "intent": "no_conforme",
+    "router_intent": "no_conforme"
+  },
+  "conformidad::me parece justo": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "conforme",
+    "router_intent": "conforme"
+  },
+  "conformidad::me pareció un poquito alto": {
+    "confidence": 0.95,
+    "extracted": null,
+    "intent": "no_conforme",
+    "router_intent": "no_conforme"
+  },
+  "conformidad::no estoy de acuerdo": {
+    "confidence": 0.95,
+    "extracted": null,
+    "intent": "no_conforme",
+    "router_intent": "no_conforme"
+  },
+  "conformidad::razonable": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "conforme",
+    "router_intent": "conforme"
+  },
+  "conformidad::tengo un inconveniente": {
+    "confidence": 0.95,
+    "extracted": null,
+    "intent": "no_conforme",
+    "router_intent": "no_conforme"
+  },
+  "escala::buenísimo": {
+    "confidence": 0.95,
+    "extracted": {
+      "nivel": "Muy bueno"
+    },
+    "intent": "Muy bueno",
+    "router_intent": "respuesta_positiva"
+  },
+  "escala::deficiente": {
+    "confidence": 0.95,
+    "extracted": {
+      "nivel": "Malo"
+    },
+    "intent": "Malo",
+    "router_intent": "respuesta_negativa"
+  },
+  "escala::es bueno": {
+    "confidence": 0.95,
+    "extracted": {
+      "nivel": "Bueno"
+    },
+    "intent": "Bueno",
+    "router_intent": "respuesta_positiva"
+  },
+  "escala::excelente": {
+    "confidence": 0.95,
+    "extracted": {
+      "nivel": "Muy bueno"
+    },
+    "intent": "Muy bueno",
+    "router_intent": "respuesta_positiva"
+  },
+  "escala::la comunicación con el asesor fue muy buena": {
+    "confidence": 0.95,
+    "extracted": {
+      "nivel": "Muy bueno"
+    },
+    "intent": "Muy bueno",
+    "router_intent": "respuesta_positiva"
+  },
+  "escala::la comunicación está muy mala": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "router_intent": null
+  },
+  "escala::malo": {
+    "confidence": 0.95,
+    "extracted": {
+      "nivel": "Malo"
+    },
+    "intent": "Malo",
+    "router_intent": "respuesta_negativa"
+  },
+  "escala::muy bien": {
+    "confidence": 0.95,
+    "extracted": {
+      "nivel": "Muy bueno"
+    },
+    "intent": "Muy bueno",
+    "router_intent": "respuesta_positiva"
+  },
+  "escala::muy bueno": {
+    "confidence": 0.95,
+    "extracted": {
+      "nivel": "Muy bueno"
+    },
+    "intent": "Muy bueno",
+    "router_intent": "respuesta_positiva"
+  },
+  "escala::muy malo": {
+    "confidence": 0.95,
+    "extracted": {
+      "nivel": "Muy malo"
+    },
+    "intent": "Muy malo",
+    "router_intent": "respuesta_negativa"
+  },
+  "escala::más o menos": {
+    "confidence": 0.95,
+    "extracted": {
+      "nivel": "Regular"
+    },
+    "intent": "Regular",
+    "router_intent": "respuesta_negativa"
+  },
+  "escala::ni fu ni fa": {
+    "confidence": 0.95,
+    "extracted": {
+      "nivel": "Regular"
+    },
+    "intent": "Regular",
+    "router_intent": "respuesta_negativa"
+  },
+  "escala::no": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "router_intent": null
+  },
+  "escala::no le escucho bien": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "router_intent": null
+  },
+  "escala::pésimo": {
+    "confidence": 0.95,
+    "extracted": {
+      "nivel": "Muy malo"
+    },
+    "intent": "Muy malo",
+    "router_intent": "respuesta_negativa"
+  },
+  "escala::regular": {
+    "confidence": 0.95,
+    "extracted": {
+      "nivel": "Regular"
+    },
+    "intent": "Regular",
+    "router_intent": "respuesta_negativa"
+  },
+  "escala::sí": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": "ambigua",
+    "router_intent": null
+  },
+  "identidad::": {
+    "confidence": 0.0,
+    "extracted": null,
+    "intent": null,
+    "router_intent": null
+  },
+  "identidad::Soy un asistente de llamadas y estoy grabando": {
+    "confidence": 0.95,
+    "extracted": null,
+    "intent": "no_es_persona",
+    "router_intent": "no_es_persona"
+  },
+  "identidad::aló buenas tardes": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "confirma_identidad",
+    "router_intent": "confirma_identidad"
+  },
+  "identidad::aló sí": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "confirma_identidad",
+    "router_intent": "confirma_identidad"
+  },
+  "identidad::aquí no vive": {
+    "confidence": 0.95,
+    "extracted": null,
+    "intent": "no_es_persona",
+    "router_intent": "no_es_persona"
+  },
+  "identidad::así es": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "confirma_identidad",
+    "router_intent": "confirma_identidad"
+  },
+  "identidad::con él habla": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "confirma_identidad",
+    "router_intent": "confirma_identidad"
+  },
+  "identidad::gracias por favor deje su mensaje después del tono": {
+    "confidence": 0.95,
+    "extracted": null,
+    "intent": "no_es_persona",
+    "router_intent": "no_es_persona"
+  },
+  "identidad::hola cuénteme voy en moto": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "confirma_identidad",
+    "router_intent": "confirma_identidad"
+  },
+  "identidad::no desconocido": {
+    "confidence": 0.95,
+    "extracted": null,
+    "intent": "no_es_persona",
+    "router_intent": "no_es_persona"
+  },
+  "identidad::no lo conozco": {
+    "confidence": 0.95,
+    "extracted": null,
+    "intent": "no_es_persona",
+    "router_intent": "no_es_persona"
+  },
+  "identidad::no soy yo": {
+    "confidence": 0.95,
+    "extracted": null,
+    "intent": "no_es_persona",
+    "router_intent": "no_es_persona"
+  },
+  "identidad::número equivocado": {
+    "confidence": 0.95,
+    "extracted": null,
+    "intent": "no_es_persona",
+    "router_intent": "no_es_persona"
+  },
+  "identidad::soy un asistente virtual": {
+    "confidence": 0.95,
+    "extracted": null,
+    "intent": "no_es_persona",
+    "router_intent": "no_es_persona"
+  },
+  "identidad::sí así es": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "confirma_identidad",
+    "router_intent": "confirma_identidad"
+  },
+  "identidad::sí dígame": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "confirma_identidad",
+    "router_intent": "confirma_identidad"
+  },
+  "identidad::sí soy yo": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "confirma_identidad",
+    "router_intent": "confirma_identidad"
+  },
+  "identidad::¿con quién tengo el gusto?": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "confirma_identidad",
+    "router_intent": "confirma_identidad"
+  },
+  "identidad::¿de dónde perdón? ¿de dónde perdón?": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "contrapregunta",
+    "router_intent": "respuesta_ambigua"
+  },
+  "identidad::¿quién lo busca?": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "confirma_identidad",
+    "router_intent": "confirma_identidad"
+  },
+  "sino::así es": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "si",
+    "router_intent": "respuesta_si"
+  },
+  "sino::aún no ha sido entregada": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "no",
+    "router_intent": "respuesta_no"
+  },
+  "sino::eh no": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "no",
+    "router_intent": "respuesta_no"
+  },
+  "sino::incorrecto": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "no",
+    "router_intent": "respuesta_no"
+  },
+  "sino::no": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "no",
+    "router_intent": "respuesta_no"
+  },
+  "sino::no me entregaron nada": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "no",
+    "router_intent": "respuesta_no"
+  },
+  "sino::sí": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "si",
+    "router_intent": "respuesta_si"
+  },
+  "sino::sí me informaron": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "si",
+    "router_intent": "respuesta_si"
+  },
+  "sino::sí señor": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "si",
+    "router_intent": "respuesta_si"
+  },
+  "sino::todavía no": {
+    "confidence": 0.8,
+    "extracted": null,
+    "intent": "no",
+    "router_intent": "respuesta_no"
+  }
+}
