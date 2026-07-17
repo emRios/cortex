@@ -5,9 +5,22 @@ from typing import TYPE_CHECKING, Any
 
 from cortex_runtime.errors import RuntimeValidationError
 from cortex_runtime.schemas import RuntimePrepareRequest
+from intent_router_lite.lexicon import (
+    AFIRMA,
+    BASE_LEXICON,
+    NIEGA,
+    _apply_overrides,
+    canonical_json,
+    normalize,
+)
 
 if TYPE_CHECKING:
     from cortex_runtime.repository import RuntimeRepository
+
+# Diseño DISENO_LEXICO_DINAMICO_POR_CAMPANA §9: backends válidos y versiones
+# de formato del léxico soportadas por este runtime.
+_VALID_INTENT_BACKENDS = frozenset({"gotenks", "cortex_heavy", "cortex_lite"})
+_SUPPORTED_LEXICON_SCHEMA_VERSIONS = frozenset({1})
 
 class RuntimeService:
     def __init__(
@@ -57,6 +70,16 @@ class RuntimeService:
         policies = _extract_policies(descriptor, states)
         mappings, incomplete_mappings = _extract_mappings(descriptor)
         router_intents = {m["router_intent"] for m in mappings}
+        cortex_runtime = _extract_cortex_runtime(descriptor)
+        # Se persiste el bloque normalizado + content_sha256 (identidad del
+        # contenido del léxico, mismo cálculo que compile_lexicon) en el
+        # descriptor versionado — auditoría y rollback (§9).
+        descriptor["cortex_runtime"] = {
+            **cortex_runtime,
+            "content_sha256": hashlib.sha256(
+                canonical_json(cortex_runtime["lexicon"]).encode("utf-8")
+            ).hexdigest(),
+        }
 
         report = await self._validate(
             request=request,
@@ -68,6 +91,7 @@ class RuntimeService:
             mappings=mappings,
             incomplete_mappings=incomplete_mappings,
             router_intents=router_intents,
+            cortex_runtime=cortex_runtime,
         )
         validation_passed = report["status"] == "valid"
         row = await self._repo.prepare_runtime(
@@ -186,8 +210,10 @@ class RuntimeService:
         mappings: list[dict[str, Any]],
         incomplete_mappings: list[dict[str, Any]],
         router_intents: set[str],
+        cortex_runtime: dict[str, Any],
     ) -> dict[str, Any]:
         errors: list[dict[str, Any]] = []
+        warnings: list[dict[str, Any]] = []
         for item in incomplete_mappings:
             errors.append(
                 {
@@ -358,10 +384,19 @@ class RuntimeService:
                     }
                 )
 
+        cr_errors, cr_warnings = _validate_cortex_runtime(
+            cortex_runtime=cortex_runtime,
+            states=states,
+            transitions=transitions,
+            dynamic_transitions=dynamic_transitions,
+        )
+        errors.extend(cr_errors)
+        warnings.extend(cr_warnings)
+
         return {
             "status": "invalid" if errors else "valid",
             "errors": errors,
-            "warnings": [],
+            "warnings": warnings,
             "state_count": len(states),
             "mapping_count": len(mappings),
             "router_intent_count": len(router_intents),
@@ -373,16 +408,203 @@ def _extract_states(descriptor: dict[str, Any]) -> list[dict[str, Any]]:
     normalized = []
     for state in states:
         if isinstance(state, str):
-            normalized.append({"state": state, "is_initial": False, "is_terminal": False})
+            normalized.append(
+                {
+                    "state": state,
+                    "is_initial": False,
+                    "is_terminal": False,
+                    "has_extract_fields": False,
+                }
+            )
         elif isinstance(state, dict) and state.get("state"):
             normalized.append(
                 {
                     "state": str(state["state"]),
                     "is_initial": bool(state.get("is_initial", False)),
                     "is_terminal": bool(state.get("is_terminal", False)),
+                    "has_extract_fields": bool(state.get("has_extract_fields", False)),
                 }
             )
     return normalized
+
+
+def _extract_cortex_runtime(descriptor: dict[str, Any]) -> dict[str, Any]:
+    """Bloque root `cortex_runtime` normalizado (diseño §3): backend con
+    default `gotenks` (retrocompat), versión de formato y bloque `lexicon`.
+    Formas malformadas (no-mapping) se tratan como ausentes."""
+    raw = descriptor.get("cortex_runtime")
+    block = raw if isinstance(raw, dict) else {}
+    schema_version = block.get("schema_version")
+    lexicon = block.get("lexicon")
+    return {
+        "intent_backend": str(block.get("intent_backend") or "gotenks"),
+        "schema_version": 1 if schema_version is None else schema_version,
+        "lexicon": lexicon if isinstance(lexicon, dict) else None,
+    }
+
+
+def _validate_cortex_runtime(
+    *,
+    cortex_runtime: dict[str, Any],
+    states: list[dict[str, Any]],
+    transitions: list[dict[str, Any]],
+    dynamic_transitions: list[dict[str, Any]],
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Validación del bloque `cortex_runtime` en publish (diseño §9).
+
+    Reusa `normalize`/`_apply_overrides` del léxico lite — la normalización
+    del gate es exactamente la del matcher. L1: solo transiciones locales
+    (los global nodes quedan fuera del léxico dinámico)."""
+    errors: list[dict[str, Any]] = []
+    warnings: list[dict[str, Any]] = []
+
+    backend = cortex_runtime["intent_backend"]
+    if backend not in _VALID_INTENT_BACKENDS:
+        errors.append({"code": "unknown_intent_backend", "intent_backend": backend})
+    schema_version = cortex_runtime["schema_version"]
+    if schema_version not in _SUPPORTED_LEXICON_SCHEMA_VERSIONS:
+        errors.append(
+            {
+                "code": "unknown_lexicon_schema_version",
+                "schema_version": schema_version,
+            }
+        )
+
+    lexicon = cortex_runtime["lexicon"] or {}
+    raw_intents = lexicon.get("intents")
+    intents = raw_intents if isinstance(raw_intents, dict) else {}
+
+    # Candidatos por estado: router_intents de transiciones locales, tanto
+    # estáticas como @decision_engine (ambas son salidas del estado).
+    candidates_by_state: dict[str, set[str]] = {}
+    for transition in transitions:
+        candidates_by_state.setdefault(transition["from"], set()).add(
+            transition["router_intent"]
+        )
+    for transition in dynamic_transitions:
+        candidates_by_state.setdefault(transition["from"], set()).add(
+            transition["router_intent"]
+        )
+    local_intents = {
+        intent for cands in candidates_by_state.values() for intent in cands
+    }
+    extract_states = {s["state"] for s in states if s.get("has_extract_fields")}
+
+    normalized_by_intent: dict[str, set[str]] = {}
+    total_phrases = 0
+    for intent, spec in intents.items():
+        intent = str(intent)
+        if intent not in local_intents:
+            errors.append({"code": "lexicon_unknown_intent", "intent": intent})
+        # Extracción especializada dinámica es L2: frases sobre un intent
+        # candidato en un estado con extract_fields bloquean el publish (§8.3).
+        for state in sorted(extract_states):
+            if intent in candidates_by_state.get(state, set()):
+                errors.append(
+                    {
+                        "code": "lexicon_scale_not_supported",
+                        "intent": intent,
+                        "state": state,
+                    }
+                )
+        raw_phrases = spec.get("phrases") if isinstance(spec, dict) else None
+        phrases = raw_phrases if isinstance(raw_phrases, list) else []
+        normalized: set[str] = set()
+        for raw in phrases:
+            phrase = raw if isinstance(raw, str) else str(raw)
+            total_phrases += 1
+            if not phrase.strip():
+                errors.append(
+                    {"code": "lexicon_empty_term", "intent": intent, "phrase": phrase}
+                )
+                continue
+            norm = normalize(phrase)
+            if not norm:
+                errors.append(
+                    {
+                        "code": "lexicon_unnormalizable_term",
+                        "intent": intent,
+                        "phrase": phrase,
+                    }
+                )
+                continue
+            normalized.add(norm)
+            if len(norm.split()) == 1:
+                warnings.append(
+                    {
+                        "code": "lexicon_single_token_phrase",
+                        "intent": intent,
+                        "phrase": phrase,
+                    }
+                )
+            if any(
+                guard.pattern.search(norm)
+                for guard in BASE_LEXICON.standard.channel_guards
+            ):
+                warnings.append(
+                    {
+                        "code": "lexicon_shadowed_by_audio_guard",
+                        "intent": intent,
+                        "phrase": phrase,
+                    }
+                )
+        normalized_by_intent[intent] = normalized
+
+    # Colisión: misma frase normalizada en dos intents candidatos del MISMO estado.
+    for state in sorted(candidates_by_state):
+        candidates = sorted(
+            candidates_by_state[state] & normalized_by_intent.keys()
+        )
+        for i, intent_a in enumerate(candidates):
+            for intent_b in candidates[i + 1:]:
+                for phrase in sorted(
+                    normalized_by_intent[intent_a] & normalized_by_intent[intent_b]
+                ):
+                    errors.append(
+                        {
+                            "code": "lexicon_intent_collision",
+                            "state": state,
+                            "intents": [intent_a, intent_b],
+                            "phrase": phrase,
+                        }
+                    )
+
+    raw_generic = lexicon.get("generic")
+    generic = raw_generic if isinstance(raw_generic, dict) else {}
+    overrides_by_group = {
+        group: override if isinstance(override, dict) else None
+        for group, override in (
+            ("afirma", generic.get("afirma")),
+            ("niega", generic.get("niega")),
+        )
+    }
+    for group, base in (("afirma", AFIRMA), ("niega", NIEGA)):
+        override = overrides_by_group[group]
+        if not override:
+            continue
+        base_normalized = {normalize(p) for p in base}
+        for raw in override.get("remove") or ():
+            if normalize(str(raw)) not in base_normalized:
+                warnings.append(
+                    {
+                        "code": "lexicon_remove_not_in_base",
+                        "group": group,
+                        "phrase": raw,
+                    }
+                )
+    afirma_final = {
+        normalize(p) for p in _apply_overrides(AFIRMA, overrides_by_group["afirma"])
+    }
+    niega_final = {
+        normalize(p) for p in _apply_overrides(NIEGA, overrides_by_group["niega"])
+    }
+    for phrase in sorted(afirma_final & niega_final):
+        errors.append({"code": "lexicon_polarity_collision", "phrase": phrase})
+
+    if backend == "cortex_lite" and total_phrases == 0:
+        warnings.append({"code": "lite_intents_without_phrases"})
+
+    return errors, warnings
 
 
 def _descriptor_from_yaml(yaml_blob: str) -> dict[str, Any]:
@@ -463,6 +685,7 @@ def _descriptor_from_yaml(yaml_blob: str) -> dict[str, Any]:
                 "state": state_name,
                 "is_initial": state_name == initial_state,
                 "is_terminal": is_terminal,
+                "has_extract_fields": bool(state_body.get("extract_fields")),
             }
         )
         policies.append(
@@ -519,7 +742,7 @@ def _descriptor_from_yaml(yaml_blob: str) -> dict[str, Any]:
             }
         )
 
-    return {
+    descriptor = {
         "states": states,
         "transitions": transitions,
         "dynamic_transitions": dynamic_transitions,
@@ -528,6 +751,10 @@ def _descriptor_from_yaml(yaml_blob: str) -> dict[str, Any]:
         "mapping_source": "explicit",
         "source": "golden_materialized_yaml",
     }
+    cortex_runtime = document.get("cortex_runtime")
+    if isinstance(cortex_runtime, dict):
+        descriptor["cortex_runtime"] = cortex_runtime
+    return descriptor
 
 
 def _collect_policy_overrides(document: dict[str, Any]) -> dict[str, dict[str, Any]]:
