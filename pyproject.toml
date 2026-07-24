@@ -7,6 +7,10 @@ name = "cortex"
 version = "0.1.0"
 description = "Intelligence layer for GoldenBridge — intent_router + decision_engine + rag"
 requires-python = ">=3.10"
+dependencies = [
+    "scikit-learn==1.7.2",  # pin duro: el bundle v2 se serializó con 1.7.2 (spec-005 #14)
+    "joblib",               # carga de los .joblib del bundle; llega con sklearn, explícito mejor
+]
 
 [tool.setuptools]
 package-dir = {"" = "src"}
